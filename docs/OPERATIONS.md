@@ -31,6 +31,17 @@ The Bible index (`bible-data.json`) only changes if the splitting data is improv
 
 ## 3. Contact, feedback and giving
 
+### Owner queries
+
+[`supabase/admin-queries.sql`](../supabase/admin-queries.sql) has four ready queries for Supabase → SQL Editor:
+
+1. **Totals:** accounts, plans, people active in the last 7 days, readings ticked (no names). Use this one for everyday checks.
+2. **Who has signed up:** first and last name, email, sign-up date, email confirmed, last sign-in.
+3. **Plans and progress per person:** plan name, % read, readings done / total, readings overdue, last ticked, finish date.
+4. **Contact & feedback messages**, newest first.
+
+Queries 2 and 3 show personal, religious data. Use them only to run and support the planner (for example when someone reports a problem), as the privacy notice promises.
+
 ### Reading messages
 
 Messages from the **Contact & feedback** page are stored in Supabase: **Table Editor → feedback** (newest at the bottom; sort by `created_at`). Reply from your dedicated email address if the person left one. Delete messages once they are handled. The website itself can only add messages, never read them.
