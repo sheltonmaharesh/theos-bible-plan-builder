@@ -456,7 +456,7 @@ const ANGEL_CATCH=['That’s the way! Catching up step by step.','Well done! Eve
 const ANGEL_DONE=['Well done! Today’s reading is finished.','Wonderful! Another day in God’s Word.','You did it! Keep going, you’re doing great.','Today’s reading is complete. Praise God!','Faithful again today. That makes me smile!'];
 const angelOn=()=>!LS.get('brp.angelOff',0);
 let angelT=null;
-function angelVisible(){const a=$('angel');if(a)a.hidden=!(angelOn()&&(me||guest)&&view!=='contact')}
+function angelVisible(){const a=$('angel');if(!a)return;a.hidden=!((me||guest)&&view!=='contact');const on=angelOn();$('agBody').hidden=!on;$('agMini').hidden=on;if(!on)$('agBub').hidden=true}
 function pickVerse(kind){
   const recent=LS.get('brp.angelRecent',[]),pool=VERSES.map((v,i)=>i).filter(i=>!kind||VERSES[i][0]===kind);
   let opts=pool.filter(i=>!recent.includes(i));if(!opts.length)opts=pool;
@@ -844,7 +844,8 @@ function bind(){
     if(b.id==='agBody'){if($('agBub').hidden)angelSay({});else angelSay({kind:Math.random()<.5?'word':'strength'});return}
     if(b.id==='agMore'){angelSay({});return}
     if(b.id==='agX'){$('agBub').hidden=true;$('angel').className='angel m-happy';return}
-    if(b.id==='agHide'){LS.set('brp.angelOff',1);$('angel').hidden=true;toast('The angel is hidden. You can bring it back under Account.');return}
+    if(b.id==='agHide'){LS.set('brp.angelOff',1);angelVisible();toast('The angel is resting. Tap the little halo in the corner to bring it back.');return}
+    if(b.id==='agMini'){LS.set('brp.angelOff',0);angelVisible();angelSay({msg:'Hello again! I’m glad to be back.'});return}
     if(ds.rmfile!=null){cFiles.splice(+ds.rmfile,1);renderFiles();return}
     if(ds.tgtab){tgTab=ds.tgtab;openGroup=null;renderTogether();return}
     if(ds.gopen){openGroup=ds.gopen;renderTogether();window.scrollTo(0,0);return}
