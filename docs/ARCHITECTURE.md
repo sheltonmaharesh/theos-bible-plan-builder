@@ -147,9 +147,47 @@ erDiagram
     jsonb data "whole plan: settings, portions, ticks, skips"
     timestamptz updated_at
   }
+  AUTH_USERS ||--o| PROGRESS : "publishes summary"
+  PROGRESS {
+    uuid user_id PK
+    text display_name
+    text plan_name
+    jsonb data "totals + due/done per recent day"
+  }
+  AUTH_USERS ||--o{ GROUPS : "owns"
+  GROUPS ||--o{ GROUP_MEMBERS : "has"
+  AUTH_USERS ||--o{ GROUP_MEMBERS : "is in"
+  GROUPS {
+    uuid id PK
+    text name
+    text code "8-letter invite code"
+    uuid owner FK
+  }
+  GROUP_MEMBERS {
+    uuid group_id PK
+    uuid user_id PK
+    text role "leader or member"
+  }
+  AUTH_USERS ||--o{ PARTNERS : "pairs (a < b)"
+  PARTNERS {
+    uuid a PK
+    uuid b PK
+  }
+  AUTH_USERS ||--o{ PARTNER_INVITES : "creates"
+  PARTNER_INVITES {
+    text code PK
+    uuid owner FK
+    timestamptz expires_at "14 days"
+  }
+  AUTH_USERS ||--o{ FEEDBACK : "may send"
+  FEEDBACK {
+    uuid id PK
+    text topic
+    text message
+  }
 ```
 
-Row Level Security rules allow each signed-in person to read, add, change and delete only rows where `user_id` is their own id. Anonymous visitors have no access. The function `delete_my_account()` deletes the caller’s user, and the plans go with it. The full setup is in [`supabase/schema.sql`](../supabase/schema.sql), and the plan JSON is described in the [design document](DESIGN.md#5-data-model).
+Row Level Security rules allow each signed-in person to read, add, change and delete only rows where `user_id` is their own id. Progress summaries are readable by the person, their group members and their partners only. Groups, memberships and partnerships are created only through database functions that check the invite code. Feedback can be added by anyone and read by no one through the website. Anonymous visitors have no access. The function `delete_my_account()` deletes the caller’s user, and the plans go with it. The full setup is in [`supabase/schema.sql`](../supabase/schema.sql), and the plan JSON is described in the [design document](DESIGN.md#5-data-model).
 
 **Browser storage keys**
 

@@ -7,7 +7,7 @@ How to set the site up, keep it running, update it and back it up.
 ### Supabase (accounts and database)
 
 1. Create a project at supabase.com in the region **Central EU (Frankfurt)**. Turn on “Enable Data API” and “Enable RLS on new tables automatically”. Keep the database password in a password manager.
-2. **SQL Editor → New query**: paste [`supabase/schema.sql`](../supabase/schema.sql) and click **Run**. It should say “Success. No rows returned”.
+2. **SQL Editor → New query**: paste [`supabase/schema.sql`](../supabase/schema.sql) and click **Run**. It should say “Success. No rows returned”. (If you set up an earlier version, run only the new parts: the *Contact & feedback* block and the *Groups and accountability partners* block.)
 3. **Authentication → URL Configuration**:
    - **Site URL**: the website address, e.g. `https://theos-bible-plan.netlify.app`
    - **Redirect URLs**: add the same address followed by `/**`

@@ -170,7 +170,7 @@ const K=()=>me?'brp.u.'+me.id:'brp.plans';
 function synced(){return new Set(LS.get(K()+'.sy',[]))}
 function saveLocal(){LS.set(K(),plans);LS.set(K()+'.cur',cur)}
 // Every change (new plan, tick, untick, skip, rename) lands here; signed-in changes are written to the database
-function persist(p){p.u=Date.now();plans[p.id]=p;saveLocal();if(me){dirty.add(p.id);setSave('saving');clearTimeout(persist.t);persist.t=setTimeout(pushDirty,600)}}
+function persist(p){p.u=Date.now();plans[p.id]=p;saveLocal();if(me){publishSoon();dirty.add(p.id);setSave('saving');clearTimeout(persist.t);persist.t=setTimeout(pushDirty,600)}}
 async function pushDirty(){
   if(!me||saving||!dirty.size)return;saving=true;
   const ids=[...dirty].filter(id=>plans[id]);dirty.clear();
@@ -198,7 +198,7 @@ async function loadCloud(){
   for(const k of Object.keys(plans))if(!seen.has(k)){if(s.has(k)){delete plans[k];s.delete(k)}else dirty.add(k)}
   LS.set(K()+'.sy',[...s]);saveLocal();
   if(!plans[cur])cur=newest();
-  setSave('account');pushDirty();
+  setSave('account');pushDirty();publishSoon();
 }
 const newest=()=>{const a=Object.values(plans).sort((a,b)=>(b.u||0)-(a.u||0));return a[0]?a[0].id:null};
 
@@ -267,7 +267,141 @@ async function onAuth(session){
   if((me&&me.id)===was){renderGreet();return}
   if(me){guest=false;LS.set('brp.guest',0);await loadCloud()}
   else{plans=guest?LS.get('brp.plans',{}):{};cur=guest?LS.get('brp.plans.cur',null):null}
-  plan=null;view='plan';navSel='today';renderAcct();show();guestOffer();
+  plan=null;view='plan';navSel='today';renderAcct();show();guestOffer();handlePending();
+}
+
+// ---------- together: groups & accountability partners ----------
+let G={groups:[],members:[],partners:[],invites:[],prog:{},loaded:false,err:false};
+const appUrl=()=>location.origin+location.pathname;
+function shareName(){const md=me&&me.user_metadata||{};return String(md.share_name||[md.first_name,String(md.last_name||'').slice(0,1)].filter(Boolean).join(' ')||String(me&&me.email||'').split('@')[0]||'Reader').trim().slice(0,60)}
+function sharedPlanId(){const md=me&&me.user_metadata||{};if(md.share_plan==='none')return null;if(md.share_plan&&plans[md.share_plan])return md.share_plan;return newest()}
+// small summary only: totals and, per day for the last ~120 days and next week, how many readings were due and done
+function progressData(p){
+  const t=T0(),from=Math.max(p.s.start,t-120),to=t+7,map=new Map(),ticks=new Set();
+  let tw=0,dw=0,due=0,dueDone=0,last=0;
+  for(const q of p.portions)q.r.forEach((r,i)=>{const x=q.x[i];tw+=r[1];if(x){dw+=r[1];ticks.add(x);if(x>last)last=x}
+    if(q.d<=t){due++;if(x)dueDone++}
+    if(q.d>=from&&q.d<=to){const m=map.get(q.d)||[q.d,0,0];m[1]++;if(x)m[2]++;map.set(q.d,m)}});
+  let st=0,d=ticks.has(t)?t:t-1;while(ticks.has(d)){st++;d--}
+  return {v:1,start:p.s.start,end:p.portions.length?p.portions[p.portions.length-1].d:p.end,tw,dw,due,dueDone,last,streak:st,upd:t,series:[...map.values()].sort((a,b)=>a[0]-b[0])};
+}
+let lastPub='';
+function publishSoon(){if(!me)return;clearTimeout(publishSoon.t);publishSoon.t=setTimeout(publishProgress,1500)}
+async function publishProgress(){
+  if(!me||!sb)return;
+  const pid=sharedPlanId(),p=pid&&plans[pid];
+  const row={user_id:me.id,display_name:shareName(),plan_name:p?p.name.slice(0,80):null,data:p?progressData(p):{v:1,none:true},updated_at:new Date().toISOString()};
+  const key=JSON.stringify([row.display_name,row.plan_name,row.data]);if(key===lastPub)return;
+  const {error}=await sb.from('progress').upsert(row,{onConflict:'user_id'});if(!error)lastPub=key;
+}
+function pstats(d){
+  if(!d||d.none||!d.tw)return null;
+  const t=T0(),S=new Map((d.series||[]).map(x=>[x[0],x]));
+  const td=S.get(t)||[t,0,0],w0=t-((dow(t)+6)%7),week=[];let wd=0,wn=0;
+  for(let x=w0;x<w0+7;x++){const s=S.get(x)||[x,0,0];week.push({d:x,due:s[1],done:s[2]});wd+=s[1];wn+=s[2]}
+  let due=d.due||0,dd=d.dueDone||0;for(const s of d.series||[])if(s[0]>d.upd&&s[0]<=t){due+=s[1];dd+=s[2]}
+  return {today:{due:td[1],done:td[2]},week,wdue:wd,wdone:wn,overall:d.dw/d.tw*100,sched:due?dd/due*100:100,behind:Math.max(0,due-dd),streak:d.last>=t-1?d.streak||0:0,last:d.last||0};
+}
+const pct=n=>(n>0&&n<1?'<1':Math.round(n))+'%';
+function lastTxt(l){const t=T0();if(!l)return 'not started yet';if(l>=t)return 'last ticked today';if(l===t-1)return 'last ticked yesterday';return `last ticked ${fmtD(l)}`}
+async function loadTogether(){
+  if(!me||!sb)return;
+  const [g,m,p,i,pr]=await Promise.all([sb.from('groups').select('id,name,code,owner'),sb.from('group_members').select('group_id,user_id,role'),sb.from('partners').select('a,b'),sb.from('partner_invites').select('code,expires_at'),sb.from('progress').select('user_id,display_name,plan_name,data')]);
+  G.err=!!(g.error||m.error||p.error||pr.error);
+  G.groups=g.data||[];G.members=m.data||[];G.partners=p.data||[];G.invites=i.data||[];G.prog={};(pr.data||[]).forEach(r=>G.prog[r.user_id]=r);G.loaded=true;
+  if(view==='together')renderTogether();
+}
+function nameOf(uid){const r=G.prog[uid];return r&&r.display_name||'A member'}
+function partnerCard(uid){
+  const r=G.prog[uid],s=r&&pstats(r.data),n=esc(nameOf(uid));
+  const head=`<div class="tc-h"><b>${n}</b><button class="btn tiny" data-unpartner="${esc(uid)}">Remove</button></div>`;
+  if(!s)return `<div class="tcard">${head}<p class="small">${r&&r.data&&r.data.none?'Doesn’t share a plan right now.':'No progress shared yet.'}</p></div>`;
+  const td=s.today.due?`${s.today.done} of ${s.today.due}`:'Rest';
+  const days=s.week.map(x=>{const L='MTWTFSS'[(dow(x.d)+6)%7],c=!x.due?'rest':x.done>=x.due?'full':x.done?'part':x.d<T0()?'miss':'todo';return `<i class="${c}" title="${fmtD(x.d)}: ${x.done} of ${x.due}">${L}</i>`}).join('');
+  return `<div class="tcard">${head}<p class="small" style="margin:0 0 10px">${esc(r.plan_name||'')}</p>
+    <div class="tstats"><div><span>Today</span><b>${td}</b></div><div><span>This week</span><b>${s.wdone} of ${s.wdue}</b></div><div><span>Overall</span><b>${pct(s.overall)}</b></div></div>
+    <div class="wk" aria-label="This week">${days}</div>
+    <div class="pb"><i style="width:${Math.min(100,s.overall)}%"></i></div>
+    <p class="small" style="margin:8px 0 0">${s.behind?`<span class="lt">${s.behind} reading${s.behind>1?'s':''} behind</span>`:'On schedule'} · ${lastTxt(s.last)}${s.streak>1?` · ${s.streak}-day streak`:''}</p></div>`;
+}
+function groupCard(g){
+  const ms=G.members.filter(m=>m.group_id===g.id),mine=ms.find(m=>m.user_id===me.id),lead=mine&&mine.role==='leader';
+  const st=ms.map(m=>{const r=G.prog[m.user_id];return r&&pstats(r.data)}).filter(Boolean);
+  const avg=k=>st.length?st.reduce((a,s)=>a+s[k],0)/st.length:0,wd=st.reduce((a,s)=>a+s.wdue,0),wn=st.reduce((a,s)=>a+s.wdone,0),today=st.filter(s=>s.last>=T0()).length;
+  const chips=ms.map(m=>`<span class="mchip">${esc(nameOf(m.user_id))}${m.role==='leader'?' <small>leader</small>':''}${lead&&m.user_id!==me.id?`<button class="x" data-kick="${esc(g.id)}|${esc(m.user_id)}" aria-label="Remove ${esc(nameOf(m.user_id))}">×</button>`:''}</span>`).join('');
+  return `<div class="tcard"><div class="tc-h"><b>${esc(g.name)}</b><span class="small">${ms.length} member${ms.length>1?'s':''}</span></div>
+    ${st.length?`<div class="tstats"><div><span>Group progress</span><b>${pct(avg('overall'))}</b></div><div><span>On schedule</span><b>${pct(avg('sched'))}</b></div><div><span>This week</span><b>${wn} of ${wd}</b></div></div>
+    <div class="pb"><i style="width:${Math.min(100,avg('overall'))}%"></i></div><p class="small" style="margin:8px 0 0">${today} of ${ms.length} read today. Progress is each person’s share of their own plan, averaged.</p>`:'<p class="small">No progress shared in this group yet.</p>'}
+    <div class="mchips">${chips}</div>
+    <div class="acts"><button class="btn tiny pri" data-ginvite="${esc(g.id)}">Invite link</button>${g.owner===me.id?`<button class="btn tiny" data-gdel="${esc(g.id)}">Delete group</button>`:`<button class="btn tiny" data-leave="${esc(g.id)}">Leave group</button>`}</div></div>`;
+}
+function renderTogether(){
+  const box=$('tgBody');
+  if(!me){box.innerHTML=`<h1>Together</h1><p class="lede2">Groups and accountability partners need a free account, so progress can be shared safely.</p><button class="btn pri" id="toAuth">Sign in or create account</button>`;return}
+  const sp=sharedPlanId(),ps=Object.values(plans).sort((a,b)=>(b.u||0)-(a.u||0));
+  const others=G.partners.map(p=>p.a===me.id?p.b:p.a);
+  box.innerHTML=`<p class="greet" id="greetG"></p><h1>Together</h1>
+  <p class="lede2">Read alongside others. Everyone keeps their own plan; progress is compared as a share of each person’s own plan.</p>
+  ${G.err?'<p class="err">Couldn’t load your groups. Please check your connection and try again.</p>':''}
+  <section class="tg"><h2>What others see</h2>
+    <div class="row2" style="max-width:720px"><div><label for="shName">Your name for groups and partners</label><input class="inp" id="shName" maxlength="60" value="${esc(shareName())}"></div>
+    <div><label for="shPlan">Plan you share</label><select class="inp" id="shPlan">${ps.map(p=>`<option value="${esc(p.id)}"${p.id===sp?' selected':''}>${esc(p.name)}</option>`).join('')}<option value="none"${!sp?' selected':''}>Don’t share progress</option></select></div></div>
+    <p class="small">Your groups and partners see only this name, the plan’s name and your numbers (readings due and done, overall %). Never your notes, other plans or your email.</p></section>
+  <section class="tg"><div class="phead"><h2>Accountability partners</h2><button class="btn pri" id="addPartner">Add a partner</button></div>
+    <p class="small" style="margin-top:-10px">You and your partner see each other’s daily, weekly and overall progress.</p>
+    <div class="tgrid">${others.map(partnerCard).join('')||'<p class="small">No partners yet. Tap “Add a partner” and send the link to someone you trust.</p>'}</div>
+    ${G.invites.length?`<div class="small" style="margin-top:12px">${G.invites.map(i=>`<div class="invrow">Partner link waiting, valid until ${fmtS(Math.floor(Date.parse(i.expires_at)/DAY))} <button class="linkbtn" data-pinv="${esc(i.code)}">Copy link</button> <button class="linkbtn" data-pcancel="${esc(i.code)}">Cancel</button></div>`).join('')}</div>`:''}</section>
+  <section class="tg"><div class="phead"><h2>Groups</h2><button class="btn pri" id="newGroup">Create a group</button><button class="btn" id="joinCode">Join with a code</button></div>
+    <div class="tgrid">${G.groups.map(groupCard).join('')||'<p class="small">You’re not in a group yet. Create one for your church, family or friends, or join with a code someone sent you.</p>'}</div></section>`;
+  renderGreet();
+  $('shName').addEventListener('change',async e=>{const v=e.target.value.trim().slice(0,60);if(!v)return;const {data,error}=await sb.auth.updateUser({data:{share_name:v}});if(!error){me=data.user;await publishProgress();loadTogether();toast('Name saved')}});
+  $('shPlan').addEventListener('change',async e=>{const {data,error}=await sb.auth.updateUser({data:{share_plan:e.target.value}});if(!error){me=data.user;await publishProgress();loadTogether();toast(e.target.value==='none'?'You no longer share progress':'Shared plan updated')}});
+}
+// small dialogs
+function ask(o){return new Promise(res=>{
+  $('askT').textContent=o.title;$('askX').textContent=o.text||'';
+  const inp=$('askIn');inp.hidden=!o.input;inp.value=o.value||'';inp.placeholder=o.placeholder||'';inp.maxLength=o.max||60;
+  $('askYes').textContent=o.yes||'OK';$('askNo').textContent=o.no||'Cancel';$('askBox').hidden=false;if(o.input)setTimeout(()=>inp.focus(),50);
+  const done=v=>{$('askBox').hidden=true;$('askYes').onclick=$('askNo').onclick=null;inp.onkeydown=null;res(v)};
+  $('askYes').onclick=()=>done(o.input?inp.value.trim():true);$('askNo').onclick=()=>done(false);
+  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();done(inp.value.trim())}};
+})}
+function showLink(title,text,url,code){
+  $('lnkT').textContent=title;$('lnkX').textContent=text;$('lnkUrl').value=url;$('lnkCode').textContent=code||'';$('lnkCodeRow').hidden=!code;
+  $('lnkShare').hidden=!navigator.share;$('linkBox').hidden=false;
+}
+async function rpcOr(name,args){const {data,error}=await sb.rpc(name,args);if(error){toast(friendly(error));return null}return data}
+function friendly(e){const m=String(e&&e.message||'');return /expired|already used/.test(m)?'That invitation has expired or was already used.':/own invitation/.test(m)?'That’s your own invitation link. Send it to your partner instead.':/no group/.test(m)?'There’s no group with that code.':/not signed in/.test(m)?'Please sign in first.':'Something went wrong: '+m}
+async function addPartner(){
+  const c=await rpcOr('create_partner_invite',{});if(!c)return;await publishProgress();
+  showLink('Invite an accountability partner','Send this link to one person you trust (WhatsApp, Signal, email…). When they open it and accept, you both see each other’s progress. The link works once and is valid for 14 days.',appUrl()+'?partner='+c,'');loadTogether();
+}
+async function newGroup(){
+  const n=await ask({title:'Create a group',text:'Give your group a name, for example your church, family or Bible study.',input:true,placeholder:'Group name',yes:'Create group'});
+  if(!n)return;const d=await rpcOr('create_group',{p_name:n});if(!d)return;const g=Array.isArray(d)?d[0]:d;await publishProgress();await loadTogether();
+  showLink(`“${n}” is ready`,'Share this link, or the code, with the people you want in the group. Anyone with it can join, so share it only with them.',appUrl()+'?join='+g.code,g.code);
+}
+async function joinByCode(c){
+  const {data}=await sb.rpc('peek_group',{p_code:c});const g=data&&data[0];
+  if(!g){toast('There’s no group with that code.');return}
+  const ok=await ask({title:`Join “${g.name}”?`,text:`${g.members} member${g.members===1?'':'s'} so far. Members see who is in the group and the group’s overall progress. Your plan stays your own.`,yes:'Join group',no:'No thanks'});
+  if(!ok)return;if(!(await rpcOr('join_group',{p_code:c})))return;await publishProgress();await loadTogether();toast(`You joined ${g.name}`);
+}
+async function acceptPartner(c){
+  const {data:n}=await sb.rpc('peek_partner',{p_code:c});
+  if(!n){toast('That partner link has expired or was already used.');return}
+  const ok=await ask({title:`${n} invited you`,text:'Become accountability partners? You will see each other’s daily, weekly and overall reading progress. Either of you can stop this at any time.',yes:'Accept',no:'Decline'});
+  if(!ok)return;await publishProgress();const nm=await rpcOr('accept_partner_invite',{p_code:c});if(!nm)return;await loadTogether();toast(`You and ${nm} are now accountability partners`);
+}
+async function handlePending(){
+  const pd=LS.get('brp.pending',null);if(!pd)return;
+  if(!me){if(!$('auth').hidden)authMsg(pd.t==='join'?'Sign in or create a free account to join the group.':'Sign in or create a free account to accept the invitation.');return}
+  LS.set('brp.pending',null);navSel='together';show('together');
+  if(pd.t==='join')await joinByCode(pd.c);else if(pd.t==='partner')await acceptPartner(pd.c);
+}
+function readLinkParams(){
+  try{const q=new URLSearchParams(location.search),j=q.get('join'),p=q.get('partner');
+    if(j||p){const c=String(j||p).toUpperCase().replace(/[^A-Z2-9]/g,'').slice(0,8);if(c.length===8)LS.set('brp.pending',{t:j?'join':'partner',c});history.replaceState(null,'',location.pathname)}}catch(e){}
 }
 
 // ---------- tracker helpers ----------
@@ -440,19 +574,20 @@ function renderCal(){
 function renderSel(){}
 // ---------- views & navigation ----------
 let view='plan',navSel='today';
-const NAV_OF={plan:null,new:'plans',plans:'plans',account:'account'};
+const NAV_OF={plan:null,new:'plans',plans:'plans',account:'account',together:'together',contact:null};
 function markNav(){const k=view==='plan'?navSel:NAV_OF[view];document.querySelectorAll('[data-nav]').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===k?'page':'false'))}
 function firstName(){return me&&me.user_metadata&&String(me.user_metadata.first_name||'').trim()}
 function renderGreet(){
   const h=new Date().getHours(),g=h<12?'Good morning':h<18?'Good afternoon':'Good evening',n=firstName();
   const txt=me?(n?`${g}, ${n}`:g):'';
-  for(const id of ['greetT','greetB','greetP','greetP2']){const el=$(id);if(!el)continue;el.textContent=txt;el.hidden=!txt}
+  for(const id of ['greetT','greetB','greetP','greetP2','greetG']){const el=$(id);if(!el)continue;el.textContent=txt;el.hidden=!txt}
   const ask=$('nameAsk');if(ask)ask.hidden=!(me&&!n);
 }
 function navGo(k){
   navSel=k;
   if(k==='plans')return show('plans');
   if(k==='account')return show('account');
+  if(k==='together')return show('together');
   if(!plan&&!(cur&&plans[cur]))return show(Object.keys(plans).length?'plans':'new');
   show('plan');
   const tgt=k==='today'?$('todayBox'):k==='readings'?$('readings'):null;
@@ -539,13 +674,13 @@ function show(v){
   $('loading').hidden=true;$('siteFoot').hidden=false;$('footGive').hidden=!giveOn();
   const signedOut=!me&&!guest;
   $('contactView').hidden=view!=='contact';
-  if(view==='contact'){$('auth').hidden=true;$('tabs').hidden=signedOut;['builder','tracker','plansView','acctView'].forEach(id=>$(id).hidden=true);renderContact();markNav();return}
+  if(view==='contact'){$('auth').hidden=true;$('tabs').hidden=signedOut;['builder','tracker','plansView','acctView','groupsView'].forEach(id=>$(id).hidden=true);renderContact();markNav();return}
   const out=signedOut;$('auth').hidden=!out;$('tabs').hidden=out;
   plan=cur&&plans[cur]?plans[cur]:null;
   if(!out&&view==='plan'&&!plan)view=Object.keys(plans).length?'plans':'new';
-  $('builder').hidden=out||view!=='new';$('tracker').hidden=out||view!=='plan';$('plansView').hidden=out||view!=='plans';$('acctView').hidden=out||view!=='account';
+  $('builder').hidden=out||view!=='new';$('tracker').hidden=out||view!=='plan';$('plansView').hidden=out||view!=='plans';$('acctView').hidden=out||view!=='account';$('groupsView').hidden=out||view!=='together';
   if(out)return;
-  if(view==='plan'){calM=null;renderTracker()}else if(view==='new'){setBuilderMode();syncForm();preview()}else if(view==='plans')renderPlans();else renderAccount();
+  if(view==='plan'){calM=null;renderTracker()}else if(view==='new'){setBuilderMode();syncForm();preview()}else if(view==='plans')renderPlans();else if(view==='together'){renderTogether();loadTogether()}else renderAccount();
   markNav();renderGreet();
 }
 function renderTracker(){renderHero();renderToday();renderList();renderSel();setSave(me?saveMode:'browser')}
@@ -596,6 +731,16 @@ function bind(){
     const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
     if(ds.atab){authTab(ds.atab);return}
     if(ds.amt!=null){giveAmt=+ds.amt;drawQR();return}
+    if(ds.ginvite){const g=G.groups.find(x=>x.id===ds.ginvite);if(g)showLink(`Invite people to “${g.name}”`,'Share this link, or the code, with the people you want in the group. Anyone with it can join, so share it only with them.',appUrl()+'?join='+g.code,g.code);return}
+    if(ds.pinv){showLink('Invite an accountability partner','Send this link to one person you trust. It works once.',appUrl()+'?partner='+ds.pinv,'');return}
+    if(ds.pcancel){sb.from('partner_invites').delete().eq('code',ds.pcancel).then(loadTogether);return}
+    if(ds.leave||ds.gdel||ds.unpartner||ds.kick){
+      if(!b.dataset.arm){b.dataset.arm=1;b.dataset.txt=b.textContent;b.textContent=ds.kick?'Remove?':'Tap again to confirm';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent=b.dataset.txt}},4000);return}
+      const q=ds.leave?sb.from('group_members').delete().eq('group_id',ds.leave).eq('user_id',me.id)
+        :ds.gdel?sb.from('groups').delete().eq('id',ds.gdel)
+        :ds.kick?sb.from('group_members').delete().eq('group_id',ds.kick.split('|')[0]).eq('user_id',ds.kick.split('|')[1])
+        :sb.from('partners').delete().eq('a',me.id<ds.unpartner?me.id:ds.unpartner).eq('b',me.id<ds.unpartner?ds.unpartner:me.id);
+      q.then(({error})=>{if(error)toast('That didn’t work. Please try again.');loadTogether()});return}
     if(ds.nav){if(editing&&ds.nav!=='plans')editing=null;navGo(ds.nav);return}
     if(ds.edit){startEdit(ds.edit);return}
     if(ds.del){
@@ -630,6 +775,12 @@ function bind(){
       case 'aGuest':guest=true;LS.set('brp.guest',1);plans=LS.get('brp.plans',{});cur=LS.get('brp.plans.cur',null);renderAcct();show('plan');window.scrollTo(0,0);break;
       case 'toAuth':guest=false;LS.set('brp.guest',0);plan=null;renderAcct();show();window.scrollTo(0,0);break;
       case 'signOut':sb.auth.signOut();break;
+      case 'addPartner':addPartner();break;
+      case 'newGroup':newGroup();break;
+      case 'joinCode':ask({title:'Join a group',text:'Type the 8-letter code you were sent.',input:true,placeholder:'e.g. WK5C3PBW',max:12,yes:'Continue'}).then(c=>{c=String(c||'').toUpperCase().replace(/[^A-Z2-9]/g,'');if(c.length===8)joinByCode(c);else if(c)toast('A group code has 8 letters and numbers.')});break;
+      case 'lnkCopy':try{navigator.clipboard.writeText($('lnkUrl').value).then(()=>toast('Link copied'))}catch(_){$('lnkUrl').select()}break;
+      case 'lnkShare':navigator.share&&navigator.share({title:'Theo’s Bible plan builder',text:$('lnkT').textContent,url:$('lnkUrl').value}).catch(()=>{});break;
+      case 'lnkClose':$('linkBox').hidden=true;break;
       case 'toContact':case 'footContact':show('contact');window.scrollTo(0,0);break;
       case 'cBack':show(!me&&!guest?'plan':prevView);window.scrollTo(0,0);break;
       case 'openGive':case 'footGive':openGive(false);break;
@@ -677,7 +828,7 @@ function bind(){
       case 'view':case 'filter':renderList();break;
     }
   });
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('restoreBox').hidden=true;$('giveBox').hidden=true}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('restoreBox').hidden=true;$('giveBox').hidden=true;$('linkBox').hidden=true;if(!$('askBox').hidden)$('askNo').click()}});
   $('restoreFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>5e6){$('restoreErr').textContent='That file is too big to be a plan backup.';$('restoreErr').hidden=false;return}restoreFrom(await f.text());e.target.value=''});
   $('authForm').addEventListener('submit',e=>{e.preventDefault();authSubmit()});
   $('cForm').addEventListener('submit',sendFeedback);
@@ -701,7 +852,7 @@ async function boot(){
   initEngine();
   F=Object.assign(defaults(),LS.get('brp.form',{}));
   guest=!!LS.get('brp.guest',0);
-  buildForm();bind();authTab('in');
+  readLinkParams();buildForm();bind();authTab('in');
   if(!window.supabase){$('loadMsg').textContent='The sign-in service could not be loaded. Please check your connection and reload.';return}
   sb=window.supabase.createClient(SB_URL,SB_KEY);
   sb.auth.onAuthStateChange((ev,session)=>{
@@ -709,7 +860,7 @@ async function boot(){
     setTimeout(()=>onAuth(session),0);
   });
   const {data}=await sb.auth.getSession();
-  if(!data.session){plans=guest?LS.get('brp.plans',{}):{};cur=guest?LS.get('brp.plans.cur',null):null;renderAcct();show('plan')}
+  if(!data.session){plans=guest?LS.get('brp.plans',{}):{};cur=guest?LS.get('brp.plans.cur',null):null;renderAcct();show('plan');handlePending()}
   window.addEventListener('online',pushDirty);
 }
 boot();

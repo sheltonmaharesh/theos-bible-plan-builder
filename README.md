@@ -7,6 +7,7 @@ Build a Bible reading plan that fits your life, then tick it off day by day.
 - **Choose your order:** Bible order, chronological, a daily mix (Old Testament + New Testament + Psalm + Proverbs), or M’Cheyne-style. Add a daily Psalm or daily Proverbs (a few verses, or a chapter a day by date).
 - **Readings that make sense:** days end at chapter ends and section breaks, never mid-sentence, with known bad chapter divisions corrected (Genesis 1–2:3, Isaiah 52:13–53:12 …).
 - **Track it:** tick, skip, catch up, edit a plan without losing progress, progress chart and finish-date timeline.
+- **Together:** groups joined by an invite link or code, with overall group progress; accountability partners who see each other’s daily, weekly and overall progress. Everyone keeps their own plan; progress is compared fairly as a share of each person’s plan.
 - **Contact & feedback and giving:** a message form on every page (no personal email shown) and an optional, gentle giving pop-up with bank-transfer QR code.
 - **Accounts:** sign up with name and email; plans and every tick are saved online and work on any device. Download your data or delete your account at any time.
 
@@ -30,7 +31,7 @@ supabase.js           Supabase client library 2.120.0 (served locally, no CDN)
 qrcode.js             QR code library 1.5.2 for the bank-transfer code
 fonts/                Literata and Inter (served locally, no Google Fonts)
 netlify.toml          hosting settings
-supabase/schema.sql   tables (plans, feedback), privacy rules, delete-account function
+supabase/schema.sql   tables (plans, feedback, progress, groups, partners), privacy rules, functions
 source/               template.html, engine.js, app.js, build.py, tools/build_bible_data.py
 docs/                 design, architecture, operations
 ```
@@ -44,5 +45,8 @@ git commit -am "Describe the change" && git push    # Netlify publishes automati
 ```
 
 ## Credits
+
+Developed by Shelly.
+
 
 Word counts, section headings and paragraphs: Berean Standard Bible (public domain). Fonts: Literata and Inter (SIL Open Font License). Sign-in and database: Supabase (supabase-js, MIT License). QR codes: qrcode-generator (MIT License). Passage links open BibleGateway.
