@@ -165,3 +165,6 @@ revoke all on function public.new_code(), public.create_group(text), public.peek
 grant execute on function public.create_group(text), public.peek_group(text), public.join_group(text),
   public.create_partner_invite(), public.peek_partner(text), public.accept_partner_invite(text),
   public.is_group_member(uuid), public.is_group_leader(uuid), public.can_see_progress(uuid) to authenticated;
+
+-- Tell the website's data service to pick up the new tables and functions right away
+notify pgrst, 'reload schema';
