@@ -453,6 +453,31 @@ details.mo>summary .mbar i{display:block;height:100%;background:var(--gold)}
 .mchip small{color:var(--gink)}.mchip .x{border:0;background:none;cursor:pointer;font-size:16px;color:var(--mute);min-width:24px;min-height:24px}
 .btn.tiny{min-height:36px;padding:0 12px;font-size:14px}
 .invrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tgtabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:18px 0 20px;overflow-x:auto}
+.tgtabs button{border:0;background:none;padding:12px 16px;min-height:44px;font-weight:600;font-size:16px;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.tgtabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--gold)}
+.tcard .po{display:flex;flex-direction:column;gap:10px;text-align:left;border:0;background:none;padding:0;cursor:pointer;color:inherit;width:100%}
+.codebox{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:10px 14px}
+.codebox span{display:block;font-size:13px;color:var(--mute)}.codebox b{font-size:22px;letter-spacing:.12em;font-family:ui-monospace,Menlo,monospace}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpis div{border-top:3px solid var(--gold);padding-top:8px}.kpis span{display:block;font-size:14px;color:var(--mute)}
+.kpis b{display:block;font-family:var(--serif);font-size:clamp(28px,4vw,38px);line-height:1.1}.kpis em{font-style:normal;font-size:13px;color:var(--mute)}
+h2.sec{font-size:24px;margin:30px 0 6px}
+.chart28{display:grid;grid-template-columns:repeat(28,minmax(0,1fr));gap:3px;height:150px;align-items:end;border-bottom:1px solid var(--line)}
+.chart28 .bc{height:100%;display:flex;align-items:flex-end}.chart28 .due{display:flex;align-items:flex-end;width:100%;border:1.5px solid color-mix(in srgb,var(--ox) 45%,transparent);border-bottom:0;border-radius:3px 3px 0 0;min-height:2px}
+.chart28 .done{display:block;width:100%;background:var(--gold);border-radius:2px 2px 0 0}
+.chart28 .now .due{border-color:var(--ox)}
+.ticks28{display:grid;grid-template-columns:repeat(28,minmax(0,1fr));font-size:12px;color:var(--mute);margin-top:4px}.ticks28 span{white-space:nowrap;overflow:visible}
+.wchart{display:grid;gap:6px;max-width:620px}.wrow{display:grid;grid-template-columns:44px minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:14px}
+.wrow em{font-style:normal;color:var(--mute);text-align:right}.wb{height:14px;background:var(--line);border-radius:9px;overflow:hidden}.wb i{display:block;height:100%;background:var(--gold)}
+.cal4{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;max-width:260px}
+.cal4 b{font-size:11px;color:var(--mute);text-align:center;font-weight:500}
+.cal4 i{aspect-ratio:1;border-radius:4px;background:var(--line)}
+.cal4 i.full{background:var(--gold)}.cal4 i.part{background:color-mix(in srgb,var(--gold) 45%,var(--bg))}.cal4 i.miss{background:color-mix(in srgb,var(--late) 30%,var(--bg))}
+.cal4 i.rest{opacity:.5}.cal4 i.fut{background:transparent;border:1px dashed var(--line)}.cal4 i.now{outline:2px solid var(--ox);outline-offset:1px}
+.legend4{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin:2px 0 0}.legend4 i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:3px;vertical-align:-1px;background:var(--line)}
+.legend4 i.full{background:var(--gold)}.legend4 i.part{background:color-mix(in srgb,var(--gold) 45%,var(--bg))}.legend4 i.miss{background:color-mix(in srgb,var(--late) 30%,var(--bg))}.legend4 i.rest{opacity:.5}
 </style>
 <main id="groupsView" class="band" hidden><div class="wrap" id="tgBody"></div></main>
 <!-- ================= CONTACT ================= -->
@@ -462,6 +487,13 @@ details.mo>summary .mbar i{display:block;height:100%;background:var(--gold)}
 .cf textarea{width:100%;min-height:160px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:16px/1.5 Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
 #cOut.ok{background:var(--panel);padding:10px 12px;border-radius:10px}
 .hp{position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden}
+.vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.attach{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cf .attach label.btn{display:inline-flex;margin:0;font-weight:500}
+.flist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.flist li{display:grid;grid-template-columns:48px minmax(0,1fr) auto auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.flist img{width:48px;height:48px;object-fit:cover;border-radius:6px}.flist .pdf{width:48px;height:48px;display:grid;place-items:center;background:var(--panel);border-radius:6px;font-size:12px;font-weight:600}
+.flist .fn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.flist .x{border:0;background:none;font-size:20px;cursor:pointer;color:var(--mute);min-width:36px;min-height:36px}
 </style>
 <main id="contactView" class="band av" hidden>
   <div class="wrap">
@@ -473,6 +505,9 @@ details.mo>summary .mbar i{display:block;height:100%;background:var(--gold)}
       <div><label for="cEmail">Email for a reply (optional)</label><input class="inp" id="cEmail" type="email" autocomplete="email" maxlength="120"></div></div>
       <div><label for="cTopic">About</label><select class="inp" id="cTopic"><option value="feedback">General feedback</option><option value="idea">An idea or wish</option><option value="problem">Something isn’t working</option><option value="question">A question</option><option value="other">Something else</option></select></div>
       <div><label for="cMsg">Message</label><textarea id="cMsg" maxlength="2000" required></textarea></div>
+      <div><div class="lbl" style="font-weight:600;font-size:14px;margin-bottom:6px">Screenshots or files (optional)</div>
+        <div class="attach"><label class="btn tiny" for="cFiles" style="cursor:pointer">Add screenshots or files</label><input type="file" id="cFiles" multiple accept="image/*,application/pdf" class="vh"><span class="small">Up to 3 images or PDFs, 5 MB each. You can also paste a screenshot into the message.</span></div>
+        <ul id="cList" class="flist"></ul></div>
       <div class="hp" aria-hidden="true"><label for="cHp">Leave this empty</label><input id="cHp" tabindex="-1" autocomplete="off"></div>
       <div class="acts"><button class="btn pri" id="cGo" type="submit">Send message</button></div>
       <p id="cOut" hidden role="status"></p>
@@ -508,6 +543,7 @@ details.mo>summary .mbar i{display:block;height:100%;background:var(--gold)}
 <div class="ov" id="giveBox" hidden><div class="dlg give" role="dialog" aria-modal="true" aria-labelledby="gT">
   <h2 id="gT">Support this planner</h2>
   <p style="margin:8px 0">Theo’s Bible plan builder is free, with no ads. If it helps you read the Bible, you can give a gift toward running costs and the phone apps. Giving is completely voluntary and changes nothing in the planner.</p>
+  <p class="small" id="gSoon" hidden style="background:var(--panel);padding:10px 12px;border-radius:10px">Ways to give are being set up and will appear here soon. Thank you for thinking of it!</p>
   <a class="btn pri" id="gLink" target="_blank" rel="noopener" hidden>Give online</a>
   <div class="bank" id="gBank" hidden>
     <div>
@@ -518,7 +554,7 @@ details.mo>summary .mbar i{display:block;height:100%;background:var(--gold)}
     </div>
     <div><div id="gQr"></div><p class="small" style="margin:6px 0 0;text-align:center">Scan with your banking app</p></div>
   </div>
-  <div class="acts" style="margin-top:18px"><button class="btn" id="gClose">Maybe later</button><button class="btn" id="gNever" hidden>Don’t ask again</button></div>
+  <div class="acts" style="margin-top:18px"><button class="btn" id="gClose">Continue for free</button><button class="btn" id="gNever" hidden>Don’t ask again</button></div>
 </div></div>
 <div class="ov" id="askBox" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="askT">
   <h2 id="askT"></h2><p id="askX" style="margin:8px 0 12px"></p>

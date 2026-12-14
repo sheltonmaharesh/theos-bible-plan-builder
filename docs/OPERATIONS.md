@@ -44,7 +44,7 @@ Queries 2 and 3 show personal, religious data. Use them only to run and support 
 
 ### Reading messages
 
-Messages from the **Contact & feedback** page are stored in Supabase: **Table Editor → feedback** (newest at the bottom; sort by `created_at`). Reply from your dedicated email address if the person left one. Delete messages once they are handled. The website itself can only add messages, never read them.
+Messages from the **Contact & feedback** page are stored in Supabase: **Table Editor → feedback** (newest at the bottom; sort by `created_at`). Screenshots and files are in **Storage → feedback**, in a folder per message; the `attachments` column lists the file names for each message. Reply from your dedicated email address if the person left one. Delete messages, and their files in Storage, once they are handled. The website itself can only add messages, never read them.
 
 ### Showing a contact email
 
