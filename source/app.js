@@ -1,5 +1,6 @@
 // ===== App =====
 const $=id=>document.getElementById(id);
+const ic=(k,c='ic')=>`<svg class="${c}" aria-hidden="true"><use href="#i-${k}"/></svg>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -341,7 +342,7 @@ function groupStats(g){
   const days=[];for(let d=t-27;d<=t;d++){let due=0,done=0,comp=0,had=0;for(const x of sh){const s=x.S.get(d);if(s&&s[1]){had++;due+=s[1];done+=Math.min(s[2],s[1]);if(s[2]>=s[1])comp++}}days.push({d,due,done,comp,had})}
   return {ms,sh,overall:avg('overall'),sched:avg('sched'),wdue:sh.reduce((a,x)=>a+x.st.wdue,0),wdone:sh.reduce((a,x)=>a+x.st.wdone,0),today:sh.filter(x=>x.st.today.due&&x.st.today.done>=x.st.today.due).length,todayDue:sh.filter(x=>x.st.today.due).length,days};
 }
-function codeBox(g){return `<div class="codebox"><div><span>Invite code</span><b>${esc(g.code)}</b></div><div class="acts"><button class="btn tiny" data-copy="${esc(g.code)}">Copy code</button><button class="btn tiny" data-copylink="${esc(g.code)}">Copy link</button>${navigator.share?`<button class="btn tiny" data-sharelink="${esc(g.code)}">Share…</button>`:''}</div></div>`}
+function codeBox(g){return `<div class="codebox"><div><span>Invite code</span><b>${esc(g.code)}</b></div><div class="acts"><button class="btn tiny" data-copy="${esc(g.code)}">${ic('copy')}Copy code</button><button class="btn tiny" data-copylink="${esc(g.code)}">${ic('copy')}Copy link</button>${navigator.share?`<button class="btn tiny" data-sharelink="${esc(g.code)}">${ic('share')}Share…</button>`:''}</div></div>`}
 function groupCard(g){
   const s=groupStats(g);
   return `<div class="tcard"><button class="po" data-gopen="${esc(g.id)}"><div class="tc-h"><b>${esc(g.name)}</b><span class="small">${s.ms.length} member${s.ms.length>1?'s':''} ›</span></div>
@@ -357,7 +358,7 @@ function renderGroupPage(g){
   const wbars=week.map(w=>`<div class="wrow"><span>${WDN[dow(w.d)]}</span><div class="wb"><i style="width:${s.sh.length?w.comp/Math.max(1,s.sh.length)*100:0}%"></i></div><em>${w.fut?'–':`${w.comp} of ${w.had||0}`}</em></div>`).join('');
   const chips=s.ms.map(m=>`<span class="mchip">${esc(nameOf(m.user_id))}${m.role==='leader'?' <small>leader</small>':''}${m.user_id===me.id?' <small>you</small>':''}${lead&&m.user_id!==me.id?`<button class="x" data-kick="${esc(g.id)}|${esc(m.user_id)}" aria-label="Remove ${esc(nameOf(m.user_id))}">×</button>`:''}</span>`).join('');
   const done28=s.days.reduce((a,d)=>a+d.done,0),due28=s.days.reduce((a,d)=>a+d.due,0);
-  return `<button class="linkbtn" data-gback>← All groups</button>
+  return `<button class="linkbtn" data-gback>← ${ic('users')}All groups</button>
   <h1 style="margin-top:6px">${esc(g.name)}</h1><p class="lede2">${s.ms.length} member${s.ms.length>1?'s':''} · ${lead?'you lead this group':'you are a member'}</p>
   ${codeBox(g)}
   <div class="kpis">
@@ -366,34 +367,34 @@ function renderGroupPage(g){
     <div><span>Read today</span><b>${s.today} of ${s.todayDue}</b><em>members finished today’s reading</em></div>
     <div><span>This week</span><b>${s.wdone} of ${s.wdue}</b><em>readings done by the group</em></div>
   </div>
-  ${s.sh.length?`<h2 class="sec">Last 4 weeks</h2><p class="small" style="margin:0 0 10px">${done28} of ${due28} readings done by the group (${due28?Math.round(done28/due28*100):0}%). Each bar is a day: the outline is what was due, the gold part what was read.</p>
+  ${s.sh.length?`<h2 class="sec">${ic('bars')}Last 4 weeks</h2><p class="small" style="margin:0 0 10px">${done28} of ${due28} readings done by the group (${due28?Math.round(done28/due28*100):0}%). Each bar is a day: the outline is what was due, the gold part what was read.</p>
   <div class="chart28">${bars}</div><div class="ticks28">${ticks}</div>
-  <h2 class="sec">This week</h2><p class="small" style="margin:0 0 10px">How many members finished their reading each day.</p><div class="wchart">${wbars}</div>`:'<p class="small" style="margin-top:24px">The charts appear once members share their progress (Together → My sharing).</p>'}
-  <h2 class="sec">Members</h2><div class="mchips">${chips}</div>
+  <h2 class="sec">${ic('week')}This week</h2><p class="small" style="margin:0 0 10px">How many members finished their reading each day.</p><div class="wchart">${wbars}</div>`:'<p class="small" style="margin-top:24px">The charts appear once members share their progress (Together → My sharing).</p>'}
+  <h2 class="sec">${ic('users')}Members</h2><div class="mchips">${chips}</div>
   <p class="small">Members see who is in the group and these group totals, never each other’s readings.</p>
   <div class="acts" style="margin-top:18px">${g.owner===me.id?`<button class="btn" data-gdel="${esc(g.id)}">Delete group</button>`:`<button class="btn" data-leave="${esc(g.id)}">Leave group</button>`}</div>`;
 }
 function renderTogether(){
   const box=$('tgBody');
-  if(!me){box.innerHTML=`<h1>Together</h1><p class="lede2">Groups and accountability partners need a free account, so progress can be shared safely.</p><button class="btn pri" id="toAuth">Sign in or create account</button>`;return}
+  if(!me){box.innerHTML=`<h1>${ic('users')}Together</h1><p class="lede2">Groups and accountability partners need a free account, so progress can be shared safely.</p><button class="btn pri" id="toAuth">Sign in or create account</button>`;return}
   const g=openGroup&&G.groups.find(x=>x.id===openGroup);
   if(openGroup&&g){box.innerHTML=renderGroupPage(g);return}
   openGroup=null;
   const sp=sharedPlanId(),ps=Object.values(plans).sort((a,b)=>(b.u||0)-(a.u||0)),others=G.partners.map(p=>p.a===me.id?p.b:p.a);
-  const tabs=`<div class="tgtabs" role="tablist">${[['groups','Groups'],['partners','Accountability'],['sharing','My sharing']].map(([k,l])=>`<button role="tab" data-tgtab="${k}" aria-selected="${tgTab===k}">${l}</button>`).join('')}</div>`;
+  const tabs=`<div class="tgtabs" role="tablist">${[['groups','Groups','users'],['partners','Accountability','partner'],['sharing','My sharing','eye']].map(([k,l,i])=>`<button role="tab" data-tgtab="${k}" aria-selected="${tgTab===k}">${ic(i)} ${l}</button>`).join('')}</div>`;
   let body='';
   if(tgTab==='groups')body=`<p class="lede2">Read alongside your church, family or Bible study. Everyone keeps their own plan; the group sees its overall progress together.</p>
-    <div class="acts" style="margin-bottom:16px"><button class="btn pri" id="newGroup">Create a group</button><button class="btn" id="joinCode">Join with a code</button></div>
+    <div class="acts" style="margin-bottom:16px"><button class="btn pri" id="newGroup">${ic('plus')}Create a group</button><button class="btn" id="joinCode">${ic('join')}Join with a code</button></div>
     <div class="tgrid">${G.groups.map(groupCard).join('')||'<p class="small">You’re not in a group yet. Create one, or join with a code someone sent you.</p>'}</div>`;
   else if(tgTab==='partners')body=`<p class="lede2">One person you trust. You and your accountability partner see each other’s daily, weekly and overall progress.</p>
-    <div class="acts" style="margin-bottom:16px"><button class="btn pri" id="addPartner">Add a partner</button></div>
+    <div class="acts" style="margin-bottom:16px"><button class="btn pri" id="addPartner">${ic('plus')}Add a partner</button></div>
     <div class="tgrid">${others.map(partnerCard).join('')||'<p class="small">No partners yet. Tap “Add a partner” and send the link to someone you trust.</p>'}</div>
     ${G.invites.length?`<div class="small" style="margin-top:14px">${G.invites.map(i=>`<div class="invrow">Partner link waiting, valid until ${fmtS(Math.floor(Date.parse(i.expires_at)/DAY))} <button class="linkbtn" data-pinv="${esc(i.code)}">Copy link</button> <button class="linkbtn" data-pcancel="${esc(i.code)}">Cancel</button></div>`).join('')}</div>`:''}`;
   else body=`<p class="lede2">Choose what your groups and accountability partners see.</p>
     <div class="row2" style="max-width:720px"><div><label for="shName">Your name for groups and partners</label><input class="inp" id="shName" maxlength="60" value="${esc(shareName())}"></div>
     <div><label for="shPlan">Plan you share</label><select class="inp" id="shPlan">${ps.map(p=>`<option value="${esc(p.id)}"${p.id===sp?' selected':''}>${esc(p.name)}</option>`).join('')}<option value="none"${!sp?' selected':''}>Don’t share progress</option></select></div></div>
     <p class="small" style="max-width:720px">They see only this name, the plan’s name and numbers: readings due and done per day for recent weeks, overall %, last day you ticked. Never your readings, other plans or your email.</p>`;
-  box.innerHTML=`<p class="greet" id="greetG"></p><h1>Together</h1>${G.err?'<p class="err">Couldn’t load your groups. Please check your connection and try again.</p>':''}${tabs}${body}`;
+  box.innerHTML=`<p class="greet" id="greetG"></p><h1>${ic('users')}Together</h1>${G.err?'<p class="err">Couldn’t load your groups. Please check your connection and try again.</p>':''}${tabs}${body}`;
   renderGreet();
   if(tgTab==='sharing'){
     $('shName').addEventListener('change',async e=>{const v=e.target.value.trim().slice(0,60);if(!v)return;const {data,error}=await sb.auth.updateUser({data:{share_name:v}});if(!error){me=data.user;await publishProgress();loadTogether();toast('Name saved')}});
@@ -556,7 +557,7 @@ function renderHero(){
   const fin=[fmtS(S.curEnd),S.curEnd>plan.end?`finish now · ${S.curEnd-plan.end} day${S.curEnd-plan.end>1?'s':''} after the planned ${fmtS(plan.end)}`:'finish date'];
   if(S.proj&&S.late)fin[1]+=` · at your pace, ${fmtS(S.proj)}`;
   const left=(S.tw-S.dw)/s.wpm/60;
-  $('tFigs').innerHTML=[S.t<s.start?[`${num(plan.portions.length)} days`,'of readings in this plan']:[`Day ${num(Math.min(S.dayNo,plan.portions.length))} of ${num(plan.portions.length)}`,'reading days'],status,fin,[S.st?`${S.st} day${S.st>1?'s':''}`:`${left<1?Math.round(left*60)+' min':num(left)+' h'}`,S.st?'reading streak':'of reading left']].map(([b,sp,c])=>`<div class="${c||''}"><b>${b}</b><span>${sp}</span></div>`).join('');
+  const FI=['cal','flag','target','flame'];$('tFigs').innerHTML=[S.t<s.start?[`${num(plan.portions.length)} days`,'of readings in this plan']:[`Day ${num(Math.min(S.dayNo,plan.portions.length))} of ${num(plan.portions.length)}`,'reading days'],status,fin,[S.st?`${S.st} day${S.st>1?'s':''}`:`${left<1?Math.round(left*60)+' min':num(left)+' h'}`,S.st?'reading streak':'of reading left']].map(([b,sp,c],i)=>`<div class="${c||''}"><b>${b}</b><span>${ic(i===3&&!S.st?'clock':FI[i])} ${sp}</span></div>`).join('');
   drawChart(S);drawTimeline(S);
 }
 function drawChart(S){
@@ -604,14 +605,14 @@ function renderToday(){
   const S=stats(),t=S.t,P=plan.portions,box=$('todayBox');
   const idx=P.map((p,i)=>i).filter(i=>P[i].d===t);
   let h='<div>';
-  if(S.dw>=S.tw){h+=`<h2>Finished</h2><p>Every reading in this plan is ticked. Well done.</p>`}
-  else if(t<plan.s.start){const i0=0;h+=`<h2>Starts ${fmtD(plan.s.start,true)}</h2><p class="small">Your first reading:</p>${P[i0].r.map((r,ri)=>readHtml(i0,ri)).join('')}`}
-  else if(idx.length){h+=`<h2>Today · ${fmtD(t)}</h2>`+idx.map(i=>P[i].r.map((r,ri)=>readHtml(i,ri)).join('')).join('')+`<p class="small">About ${idx.reduce((a,i)=>a+pw(P[i]),0)/plan.s.wpm<1?'1':Math.round(idx.reduce((a,i)=>a+pw(P[i]),0)/plan.s.wpm)} min</p>`}
-  else{const n=P.findIndex(p=>p.d>t&&!done(p));h+=`<h2>No reading today</h2>`+(n>=0?`<p class="small">Next: ${fmtD(P[n].d)}</p>${P[n].r.map((r,ri)=>readHtml(n,ri)).join('')}`:'')}
-  if(S.late)h+=`<div class="notice"><p style="margin:0 0 10px"><b>${S.lateR} reading${S.lateR>1?'s':''}</b> from earlier days ${S.lateR>1?'are':'is'} still open.</p><div class="acts"><button class="btn" id="restartBtn">Restart from today</button>${plan.end>=t?'<button class="btn" id="spreadBtn">Spread over the days left</button>':''}<button class="btn" id="showOpen">Show them</button></div></div>`;
+  if(S.dw>=S.tw){h+=`<h2>${ic('flag')}Finished</h2><p>Every reading in this plan is ticked. Well done.</p>`}
+  else if(t<plan.s.start){const i0=0;h+=`<h2>${ic('cal')}Starts ${fmtD(plan.s.start,true)}</h2><p class="small">Your first reading:</p>${P[i0].r.map((r,ri)=>readHtml(i0,ri)).join('')}`}
+  else if(idx.length){h+=`<h2>${ic('sun')}Today · ${fmtD(t)}</h2>`+idx.map(i=>P[i].r.map((r,ri)=>readHtml(i,ri)).join('')).join('')+`<p class="small">About ${idx.reduce((a,i)=>a+pw(P[i]),0)/plan.s.wpm<1?'1':Math.round(idx.reduce((a,i)=>a+pw(P[i]),0)/plan.s.wpm)} min</p>`}
+  else{const n=P.findIndex(p=>p.d>t&&!done(p));h+=`<h2>${ic('sun')}No reading today</h2>`+(n>=0?`<p class="small">Next: ${fmtD(P[n].d)}</p>${P[n].r.map((r,ri)=>readHtml(n,ri)).join('')}`:'')}
+  if(S.late)h+=`<div class="notice"><p style="margin:0 0 10px"><b>${S.lateR} reading${S.lateR>1?'s':''}</b> from earlier days ${S.lateR>1?'are':'is'} still open.</p><div class="acts"><button class="btn" id="restartBtn">${ic('sun')}Restart from today</button>${plan.end>=t?`<button class="btn" id="spreadBtn">${ic('route')}Spread over the days left</button>`:''}<button class="btn" id="showOpen">${ic('list')}Show them</button></div></div>`;
   h+='</div><div class="acts">';
   const skippable=idx.filter(i=>!done(P[i]));
-  if(skippable.length)h+=`<button class="btn" data-skip="${skippable[0]}">Skip today</button>`;
+  if(skippable.length)h+=`<button class="btn" data-skip="${skippable[0]}">${ic('flag')}Skip today</button>`;
   h+='</div>';box.innerHTML=h;
 }
 function monthKey(dn){const [y,m]=ymd(dn);return y*12+m}
@@ -759,14 +760,14 @@ function maybeAskGive(){
 }
 function renderAccount(){
   const box=$('acctBody');
-  if(!me){box.innerHTML=`<h1>You’re not signed in</h1><p class="lede2">Right now your plans are saved only in this browser. Create a free account to keep them safe and use them on every device.</p><div class="acts"><button class="btn pri" id="toAuth">Sign in or create account</button><button class="btn" id="exportAll">Download all my plans</button></div><label class="consent" style="display:flex;margin-top:22px;font-size:15px"><input type="checkbox" id="angelTog"${angelOn()?' checked':''}> Show the angel with encouraging verses</label>`;$('angelTog').addEventListener('change',e=>{LS.set('brp.angelOff',e.target.checked?0:1);angelVisible()});return}
+  if(!me){box.innerHTML=`<h1>${ic('user')}You’re not signed in</h1><p class="lede2">Right now your plans are saved only in this browser. Create a free account to keep them safe and use them on every device.</p><div class="acts"><button class="btn pri" id="toAuth">Sign in or create account</button><button class="btn" id="exportAll">Download all my plans</button></div><label class="consent" style="display:flex;margin-top:22px;font-size:15px"><input type="checkbox" id="angelTog"${angelOn()?' checked':''}> Show the angel with encouraging verses</label>`;$('angelTog').addEventListener('change',e=>{LS.set('brp.angelOff',e.target.checked?0:1);angelVisible()});return}
   const md=me.user_metadata||{};
   box.innerHTML=`<h1 id="greetP"></h1><p class="lede2">Signed in as <b>${esc(me.email)}</b></p>
   <form id="nameForm" class="namef"><div><label for="fn">First name</label><input class="inp" id="fn" autocomplete="given-name" maxlength="40" value="${esc(md.first_name||'')}"></div><div><label for="ln">Last name</label><input class="inp" id="ln" autocomplete="family-name" maxlength="60" value="${esc(md.last_name||'')}"></div><button class="btn pri" type="submit">Save name</button></form>
   <label class="consent" style="display:flex;margin-top:22px;font-size:15px"><input type="checkbox" id="angelTog"${angelOn()?' checked':''}> Show the angel with encouraging verses</label>
-  <div class="acts" style="margin-top:18px"><button class="btn" id="signOut">Sign out</button><button class="btn" id="exportAll">Download all my data</button><button class="btn" id="toContact">Contact & feedback</button>${giveOn()?'<button class="btn" id="openGive">Give</button>':''}<a class="btn" href="privacy.html">Privacy notice</a></div>
+  <div class="acts" style="margin-top:18px"><button class="btn" id="signOut">${ic('logout')}Sign out</button><button class="btn" id="exportAll">${ic('download')}Download all my data</button><button class="btn" id="toContact">${ic('mail')}Contact & feedback</button>${giveOn()?`<button class="btn" id="openGive">${ic('gift')}Give</button>`:''}<a class="btn" href="privacy.html">${ic('shield')}Privacy notice</a></div>
   <p class="small" style="max-width:720px">Your plans are stored safely in your account. “Download all my data” saves a copy of your name, email and every plan to your device as one file, which you can also use with “Restore from a backup”.</p>
-  <div class="danger"><h2>Delete account</h2><p class="small">This removes your name, email and every plan and tick for good. Copy a backup first if you want to keep a plan.</p><button class="btn" id="delAcct" style="color:var(--late)">Delete my account</button></div>`;
+  <div class="danger"><h2>${ic('trash')}Delete account</h2><p class="small">This removes your name, email and every plan and tick for good. Copy a backup first if you want to keep a plan.</p><button class="btn" id="delAcct" style="color:var(--late)">Delete my account</button></div>`;
   $('nameForm').addEventListener('submit',saveName);
   $('angelTog').addEventListener('change',e=>{LS.set('brp.angelOff',e.target.checked?0:1);angelVisible();if(e.target.checked)angelSay({msg:'Hello again! I’m glad to be back.'})});
 }
