@@ -160,8 +160,9 @@ function createPlan(){
   for(const p of P){c+=p.r.reduce((a,r)=>a+r[1],0);pc.push(p.d,c)}
   const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   plan={id,name:F.name.trim()||autoName(),s:JSON.parse(JSON.stringify(F)),tracks:last.tracks,portions:P,skipped:[],pc,end:P[P.length-1].d,total:last.total,created:T0(),u:Date.now()};
+  const firstAsk=!LS.get('brp.giveFirst',0)&&!LS.get('brp.giveNever',0);if(firstAsk)LS.set('brp.angelDay',T0());
   plans[id]=plan;cur=id;persist(plan);navSel='today';show('plan');window.scrollTo(0,0);toast('Plan created');
-  if(!LS.get('brp.giveFirst',0)&&!LS.get('brp.giveNever',0)){LS.set('brp.giveFirst',1);setTimeout(()=>{if($('giveBox').hidden)openGive(true)},1800)}
+  if(firstAsk){LS.set('brp.giveFirst',1);setTimeout(()=>{if($('giveBox').hidden)openGive(true)},1800)}
 }
 
 // ---------- storage (online: Supabase) ----------
@@ -447,6 +448,46 @@ function readLinkParams(){
     if(j||p){const c=String(j||p).toUpperCase().replace(/[^A-Z2-9]/g,'').slice(0,8);if(c.length===8)LS.set('brp.pending',{t:j?'join':'partner',c});history.replaceState(null,'',location.pathname)}}catch(e){}
 }
 
+
+// ---------- the angel: encouraging verses (Berean Standard Bible, public domain) ----------
+const VERSES=[["word", "Your word is a lamp to my feet and a light to my path.", "Psalm 119:105"], ["word", "I have hidden Your word in my heart that I might not sin against You.", "Psalm 119:11"], ["word", "This Book of the Law must not depart from your mouth; meditate on it day and night, so that you may be careful to do everything written in it. For then you will prosper and succeed in all you do.", "Joshua 1:8"], ["word", "The grass withers and the flowers fall, but the word of our God stands forever.", "Isaiah 40:8"], ["word", "But Jesus answered, “It is written: ‘Man shall not live on bread alone, but on every word that comes from the mouth of God.’”", "Matthew 4:4"], ["word", "All Scripture is God-breathed and is useful for instruction, for conviction, for correction, and for training in righteousness, so that the man of God may be complete, fully equipped for every good work.", "2 Timothy 3:16–17"], ["word", "For the word of God is living and active. Sharper than any double-edged sword, it pierces even to dividing soul and spirit, joints and marrow. It judges the thoughts and intentions of the heart.", "Hebrews 4:12"], ["word", "But his delight is in the Law of the LORD, and on His law he meditates day and night. He is like a tree planted by streams of water, yielding its fruit in season, whose leaf does not wither, and who prospers in all he does.", "Psalm 1:2–3"], ["word", "Be doers of the word, and not hearers only. Otherwise, you are deceiving yourselves.", "James 1:22"], ["word", "So He said to the Jews who had believed Him, “If you continue in My word, you are truly My disciples. Then you will know the truth, and the truth will set you free.”", "John 8:31–32"], ["word", "For everything that was written in the past was written for our instruction, so that through endurance and the encouragement of the Scriptures, we might have hope.", "Romans 15:4"], ["word", "The Law of the LORD is perfect, reviving the soul; the testimony of the LORD is trustworthy, making wise the simple. The precepts of the LORD are right, bringing joy to the heart; the commandments of the LORD are radiant, giving light to the eyes.", "Psalm 19:7–8"], ["word", "Open my eyes that I may see wondrous things from Your law.", "Psalm 119:18"], ["word", "How sweet are Your words to my taste — sweeter than honey in my mouth!", "Psalm 119:103"], ["word", "But He replied, “Blessed rather are those who hear the word of God and obey it.”", "Luke 11:28"], ["word", "Let the word of Christ richly dwell within you as you teach and admonish one another with all wisdom, and as you sing psalms, hymns, and spiritual songs with gratitude in your hearts to God.", "Colossians 3:16"], ["word", "Your words were found, and I ate them. Your words became my joy and my heart’s delight. For I bear Your name, O LORD God of Hosts.", "Jeremiah 15:16"], ["word", "Like newborn babies, crave pure spiritual milk, so that by it you may grow up in your salvation.", "1 Peter 2:2"], ["strength", "But those who wait upon the LORD will renew their strength; they will mount up with wings like eagles; they will run and not grow weary, they will walk and not faint.", "Isaiah 40:31"], ["strength", "I can do all things through Christ who gives me strength.", "Philippians 4:13"], ["strength", "Let us not grow weary in well-doing, for in due time we will reap a harvest if we do not give up.", "Galatians 6:9"], ["strength", "Therefore, since we are surrounded by such a great cloud of witnesses, let us throw off every encumbrance and the sin that so easily entangles, and let us run with endurance the race set out for us. Let us fix our eyes on Jesus, the author and perfecter of our faith, who for the joy set before Him endured the cross, scorning its shame, and sat down at the right hand of the throne of God.", "Hebrews 12:1–2"], ["strength", "Therefore, my beloved brothers, be steadfast and immovable. Always excel in the work of the Lord, because you know that your labor in the Lord is not in vain.", "1 Corinthians 15:58"], ["strength", "Have I not commanded you to be strong and courageous? Do not be afraid; do not be discouraged, for the LORD your God is with you wherever you go.", "Joshua 1:9"], ["strength", "Do not fear, for I am with you; do not be afraid, for I am your God. I will strengthen you; I will surely help you; I will uphold you with My right hand of righteousness.", "Isaiah 41:10"], ["strength", "Being confident of this, that He who began a good work in you will carry it on to completion until the day of Christ Jesus.", "Philippians 1:6"], ["strength", "Therefore we do not lose heart. Though our outer self is wasting away, yet our inner self is being renewed day by day.", "2 Corinthians 4:16"], ["strength", "God is our refuge and strength, an ever-present help in times of trouble.", "Psalm 46:1"], ["strength", "Then Nehemiah told them, “Go and eat what is rich, drink what is sweet, and send out portions to those who have nothing prepared, since today is holy to our Lord. Do not grieve, for the joy of the LORD is your strength.”", "Nehemiah 8:10"], ["strength", "The LORD your God is among you; He is mighty to save. He will rejoice over you with gladness; He will quiet you with His love; He will rejoice over you with singing.", "Zephaniah 3:17"], ["strength", "Come to Me, all you who are weary and burdened, and I will give you rest.", "Matthew 11:28"], ["strength", "Trust in the LORD with all your heart, and lean not on your own understanding; in all your ways acknowledge Him, and He will make your paths straight.", "Proverbs 3:5–6"], ["strength", "The LORD Himself goes before you; He will be with you. He will never leave you nor forsake you. Do not be afraid or discouraged.", "Deuteronomy 31:8"], ["grace", "Because of the loving devotion of the LORD we are not consumed, for His mercies never fail. They are new every morning; great is Your faithfulness!", "Lamentations 3:22–23"], ["grace", "Behold, I am about to do something new; even now it is coming. Do you not see it? Indeed, I will make a way in the wilderness and streams in the desert.", "Isaiah 43:19"], ["grace", "Do not gloat over me, my enemy! Though I have fallen, I will arise; though I sit in darkness, the LORD will be my light.", "Micah 7:8"], ["grace", "As a father has compassion on his children, so the LORD has compassion on those who fear Him. For He knows our frame; He is mindful that we are dust.", "Psalm 103:13–14"], ["grace", "But He said to me, “My grace is sufficient for you, for My power is perfected in weakness.” Therefore I will boast all the more gladly in my weaknesses, so that the power of Christ may rest on me.", "2 Corinthians 12:9"], ["grace", "Brothers, I do not consider myself yet to have taken hold of it. But one thing I do: Forgetting what is behind and straining toward what is ahead, I press on toward the goal to win the prize of God’s heavenly calling in Christ Jesus.", "Philippians 3:13–14"], ["grace", "For though a righteous man may fall seven times, he still gets up; but the wicked stumble in bad times.", "Proverbs 24:16"], ["grace", "The LORD upholds all who fall and lifts up all who are bowed down.", "Psalm 145:14"], ["grace", "Restore to me the joy of Your salvation, and sustain me with a willing spirit.", "Psalm 51:12"], ["grace", "For His anger is fleeting, but His favor lasts a lifetime. Weeping may stay the night, but joy comes in the morning.", "Psalm 30:5"], ["grace", "Let us then approach the throne of grace with confidence, so that we may receive mercy and find grace to help us in our time of need.", "Hebrews 4:16"], ["grace", "The steps of a man are ordered by the LORD who takes delight in his journey. Though he falls, he will not be overwhelmed, for the LORD is holding his hand.", "Psalm 37:23–24"], ["joy", "This is the day that the LORD has made; we will rejoice and be glad in it.", "Psalm 118:24"], ["joy", "I have fought the good fight, I have finished the race, I have kept the faith.", "2 Timothy 4:7"], ["joy", "You have made known to me the path of life; You will fill me with joy in Your presence, with eternal pleasures at Your right hand.", "Psalm 16:11"], ["joy", "The LORD has done great things for us; we are filled with joy.", "Psalm 126:3"], ["joy", "Taste and see that the LORD is good; blessed is the man who takes refuge in Him!", "Psalm 34:8"]];
+const ANGEL_SKIP=['Oh, a skipped day. That’s okay. His mercies are new every morning, so let’s pick it up again tomorrow.','I’ll miss reading with you today! Rest well, and we’ll carry on together.','Missing a day doesn’t undo your progress. Every step still counts.','Life gets busy. Come back when you can; the Word will be waiting for you.','No guilt, just grace. Tomorrow is a fresh start.'];
+const ANGEL_DONE=['Well done! Today’s reading is finished.','Wonderful! Another day in God’s Word.','You did it! Keep going, you’re doing great.','Today’s reading is complete. Praise God!','Faithful again today. That makes me smile!'];
+const angelOn=()=>!LS.get('brp.angelOff',0);
+let angelT=null;
+function angelVisible(){const a=$('angel');if(a)a.hidden=!(angelOn()&&(me||guest)&&view!=='contact')}
+function pickVerse(kind){
+  const recent=LS.get('brp.angelRecent',[]),pool=VERSES.map((v,i)=>i).filter(i=>!kind||VERSES[i][0]===kind);
+  let opts=pool.filter(i=>!recent.includes(i));if(!opts.length)opts=pool;
+  const i=opts[Math.floor(Math.random()*opts.length)];LS.set('brp.angelRecent',[i].concat(recent).slice(0,12));return VERSES[i];
+}
+function angelSay(o){
+  if(!angelOn())return;angelVisible();
+  const v=o.verse||pickVerse(o.kind),a=$('angel');
+  a.className='angel m-'+(o.mood||'happy');
+  $('agMsg').textContent=o.msg||'';$('agMsg').hidden=!o.msg;$('agVerse').textContent=v[1];$('agRef').textContent='— '+v[2];$('agBub').hidden=false;
+  clearTimeout(angelT);if(o.mood&&o.mood!=='happy')angelT=setTimeout(()=>{a.className='angel m-happy'},o.mood==='sad'?9000:5000);
+}
+function angelDaily(){
+  if(!angelOn()||!plan||LS.get('brp.angelDay',0)===T0())return;
+  LS.set('brp.angelDay',T0());
+  const S=stats(),n=firstName(),hi=n?`, ${n}`:'';
+  const t=T0(),daily=VERSES[(t*7)%VERSES.length];
+  setTimeout(()=>{
+    if(S.dw>=S.tw)angelSay({mood:'cheer',msg:`You finished the whole plan${hi}! What a journey.`,kind:'joy'});
+    else if(S.lateR>=2)angelSay({msg:`Hello${hi}! You’re ${S.lateR} readings behind, and that’s okay. One step today is enough.`,kind:'strength'});
+    else angelSay({msg:`Hello${hi}! Here’s a verse for today.`,verse:daily});
+  },1200);
+}
+function angelAfterTick(pi){
+  if(!angelOn())return;
+  const t=T0(),todays=plan.portions.filter(p=>p.d===t),p=plan.portions[pi];
+  const S=stats();
+  if(S.dw>=S.tw){angelSay({mood:'cheer',msg:'You finished the whole plan! “I have finished the race.” Well done!',kind:'joy'});return}
+  if(p&&p.d===t&&todays.length&&todays.every(done))angelSay({mood:'cheer',msg:ANGEL_DONE[Math.floor(Math.random()*ANGEL_DONE.length)]+(S.st>=7&&S.st%7===0?` That’s ${S.st} days in a row!`:''),kind:'joy'});
+}
+function angelAfterSkip(){angelSay({mood:'sad',msg:ANGEL_SKIP[Math.floor(Math.random()*ANGEL_SKIP.length)],kind:'grace'})}
+
 // ---------- tracker helpers ----------
 const pw=p=>p.r.reduce((a,r)=>a+r[1],0);
 const done=p=>p.x.every(Boolean);
@@ -475,7 +516,7 @@ function skipDay(pi){
   if($('skipMode').value==='keep'&&plan.end>Math.max(t,d0)){
     rebalance(plan,Math.max(t,plan.s.start),plan.end);toast(`${fmtD(d0)} skipped. The rest is spread out so you still finish ${fmtS(plan.end)}.`);
   } else {reflowUndone(pi,d0+1);toast(`${fmtD(d0)} skipped. Readings moved on a day; you now finish ${fmtS(plan.portions[plan.portions.length-1].d)}.`)}
-  persist(plan);renderTracker();
+  persist(plan);renderTracker();angelAfterSkip();
 }
 function unskip(dn){
   plan.skipped=plan.skipped.filter(d=>d!==dn);
@@ -715,14 +756,16 @@ function maybeAskGive(){
 }
 function renderAccount(){
   const box=$('acctBody');
-  if(!me){box.innerHTML=`<h1>You’re not signed in</h1><p class="lede2">Right now your plans are saved only in this browser. Create a free account to keep them safe and use them on every device.</p><div class="acts"><button class="btn pri" id="toAuth">Sign in or create account</button><button class="btn" id="exportAll">Download all my plans</button></div>`;return}
+  if(!me){box.innerHTML=`<h1>You’re not signed in</h1><p class="lede2">Right now your plans are saved only in this browser. Create a free account to keep them safe and use them on every device.</p><div class="acts"><button class="btn pri" id="toAuth">Sign in or create account</button><button class="btn" id="exportAll">Download all my plans</button></div><label class="consent" style="display:flex;margin-top:22px;font-size:15px"><input type="checkbox" id="angelTog"${angelOn()?' checked':''}> Show the angel with encouraging verses</label>`;$('angelTog').addEventListener('change',e=>{LS.set('brp.angelOff',e.target.checked?0:1);angelVisible()});return}
   const md=me.user_metadata||{};
   box.innerHTML=`<h1 id="greetP"></h1><p class="lede2">Signed in as <b>${esc(me.email)}</b></p>
   <form id="nameForm" class="namef"><div><label for="fn">First name</label><input class="inp" id="fn" autocomplete="given-name" maxlength="40" value="${esc(md.first_name||'')}"></div><div><label for="ln">Last name</label><input class="inp" id="ln" autocomplete="family-name" maxlength="60" value="${esc(md.last_name||'')}"></div><button class="btn pri" type="submit">Save name</button></form>
-  <div class="acts" style="margin-top:26px"><button class="btn" id="signOut">Sign out</button><button class="btn" id="exportAll">Download all my data</button><button class="btn" id="toContact">Contact & feedback</button>${giveOn()?'<button class="btn" id="openGive">Give</button>':''}<a class="btn" href="privacy.html">Privacy notice</a></div>
+  <label class="consent" style="display:flex;margin-top:22px;font-size:15px"><input type="checkbox" id="angelTog"${angelOn()?' checked':''}> Show the angel with encouraging verses</label>
+  <div class="acts" style="margin-top:18px"><button class="btn" id="signOut">Sign out</button><button class="btn" id="exportAll">Download all my data</button><button class="btn" id="toContact">Contact & feedback</button>${giveOn()?'<button class="btn" id="openGive">Give</button>':''}<a class="btn" href="privacy.html">Privacy notice</a></div>
   <p class="small" style="max-width:720px">Your plans are stored safely in your account. “Download all my data” saves a copy of your name, email and every plan to your device as one file, which you can also use with “Restore from a backup”.</p>
   <div class="danger"><h2>Delete account</h2><p class="small">This removes your name, email and every plan and tick for good. Copy a backup first if you want to keep a plan.</p><button class="btn" id="delAcct" style="color:var(--late)">Delete my account</button></div>`;
   $('nameForm').addEventListener('submit',saveName);
+  $('angelTog').addEventListener('change',e=>{LS.set('brp.angelOff',e.target.checked?0:1);angelVisible();if(e.target.checked)angelSay({msg:'Hello again! I’m glad to be back.'})});
 }
 async function saveName(e){
   e.preventDefault();
@@ -738,19 +781,19 @@ function show(v){
   $('loading').hidden=true;$('siteFoot').hidden=false;$('footGive').hidden=!giveOn();
   const signedOut=!me&&!guest;
   $('contactView').hidden=view!=='contact';
-  if(view==='contact'){$('auth').hidden=true;$('tabs').hidden=signedOut;['builder','tracker','plansView','acctView','groupsView'].forEach(id=>$(id).hidden=true);renderContact();markNav();return}
-  const out=signedOut;$('auth').hidden=!out;$('tabs').hidden=out;
+  if(view==='contact'){angelVisible();$('auth').hidden=true;$('tabs').hidden=signedOut;['builder','tracker','plansView','acctView','groupsView'].forEach(id=>$(id).hidden=true);renderContact();markNav();return}
+  const out=signedOut;$('auth').hidden=!out;$('tabs').hidden=out;if(out){$('angel').hidden=true}
   plan=cur&&plans[cur]?plans[cur]:null;
   if(!out&&view==='plan'&&!plan)view=Object.keys(plans).length?'plans':'new';
   $('builder').hidden=out||view!=='new';$('tracker').hidden=out||view!=='plan';$('plansView').hidden=out||view!=='plans';$('acctView').hidden=out||view!=='account';$('groupsView').hidden=out||view!=='together';
   if(out)return;
   if(view==='plan'){calM=null;renderTracker()}else if(view==='new'){setBuilderMode();syncForm();preview()}else if(view==='plans')renderPlans();else if(view==='together'){renderTogether();loadTogether()}else renderAccount();
-  markNav();renderGreet();
+  markNav();renderGreet();angelVisible();if(view==='plan')angelDaily();
 }
 function renderTracker(){renderHero();renderToday();renderList();renderSel();setSave(me?saveMode:'browser')}
 
 function tick(pi,ri,on){
-  const p=plan.portions[pi];if(!p)return;p.x[ri]=on?T0():0;persist(plan);if(on)maybeAskGive();
+  const p=plan.portions[pi];if(!p)return;p.x[ri]=on?T0():0;persist(plan);if(on){maybeAskGive();angelAfterTick(pi)}
   renderHero();renderToday();
   if($('view').value==='cal'){renderCal();return}
   const row=$('row'+pi);if(row){const it={d:p.d,i:pi};row.outerHTML=rowHtml(it)}
@@ -795,6 +838,10 @@ function bind(){
     const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
     if(ds.atab){authTab(ds.atab);return}
     if(ds.amt!=null){giveAmt=+ds.amt;drawQR();return}
+    if(b.id==='agBody'){if($('agBub').hidden)angelSay({});else angelSay({kind:Math.random()<.5?'word':'strength'});return}
+    if(b.id==='agMore'){angelSay({});return}
+    if(b.id==='agX'){$('agBub').hidden=true;$('angel').className='angel m-happy';return}
+    if(b.id==='agHide'){LS.set('brp.angelOff',1);$('angel').hidden=true;toast('The angel is hidden. You can bring it back under Account.');return}
     if(ds.rmfile!=null){cFiles.splice(+ds.rmfile,1);renderFiles();return}
     if(ds.tgtab){tgTab=ds.tgtab;openGroup=null;renderTogether();return}
     if(ds.gopen){openGroup=ds.gopen;renderTogether();window.scrollTo(0,0);return}
@@ -855,7 +902,7 @@ function bind(){
       case 'toContact':case 'footContact':show('contact');window.scrollTo(0,0);break;
       case 'cBack':show(!me&&!guest?'plan':prevView);window.scrollTo(0,0);break;
       case 'openGive':case 'footGive':openGive(false);break;
-      case 'gClose':$('giveBox').hidden=true;toast('Enjoy your reading! The planner stays free.');break;
+      case 'gClose':$('giveBox').hidden=true;if(angelOn()&&plan)angelSay({msg:'Enjoy your reading! The planner stays free for you.',kind:'word'});else toast('Enjoy your reading! The planner stays free.');break;
       case 'gNever':LS.set('brp.giveNever',1);$('giveBox').hidden=true;toast('Okay, we won’t ask again. You can always find “Give” at the bottom of the page.');break;
       case 'gCopy':try{navigator.clipboard.writeText(SITE.give.iban.replace(/\s/g,'')).then(()=>toast('IBAN copied'))}catch(_){}break;
       case 'delAcct':if(b.dataset.arm){deleteAccount()}else{b.dataset.arm=1;b.textContent='Tap again: delete my account and all plans for good';setTimeout(()=>{b.dataset.arm='';b.textContent='Delete my account'},5000)}break;

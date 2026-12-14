@@ -7,6 +7,7 @@ Build a Bible reading plan that fits your life, then tick it off day by day.
 - **Choose your order:** Bible order, chronological, a daily mix (Old Testament + New Testament + Psalm + Proverbs), or M’Cheyne-style. Add a daily Psalm or daily Proverbs (a few verses, or a chapter a day by date).
 - **Readings that make sense:** days end at chapter ends and section breaks, never mid-sentence, with known bad chapter divisions corrected (Genesis 1–2:3, Isaiah 52:13–53:12 …).
 - **Track it:** tick, skip, catch up, edit a plan without losing progress, progress chart and finish-date timeline.
+- **The angel:** a floating angel with 50 encouraging verses; it cheers when today’s reading is done and is sad but encouraging after a skip.
 - **Together:** groups joined by an invite link or code, with overall group progress; accountability partners who see each other’s daily, weekly and overall progress. Everyone keeps their own plan; progress is compared fairly as a share of each person’s plan.
 - **Contact & feedback and giving:** a message form on every page (no personal email shown) and an optional, gentle giving pop-up with bank-transfer QR code.
 - **Accounts:** sign up with name and email; plans and every tick are saved online and work on any device. Download your data or delete your account at any time.
