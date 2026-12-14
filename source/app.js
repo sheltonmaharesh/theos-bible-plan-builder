@@ -457,7 +457,7 @@ const ANGEL_CATCH=['That’s the way! Catching up step by step.','Well done! Eve
 const ANGEL_DONE=['Well done! Today’s reading is finished.','Wonderful! Another day in God’s Word.','You did it! Keep going, you’re doing great.','Today’s reading is complete. Praise God!','Faithful again today. That makes me smile!'];
 const angelOn=()=>!LS.get('brp.angelOff',0);
 let angelT=null;
-function angelVisible(){const a=$('angel');if(!a)return;a.hidden=!((me||guest)&&view!=='contact');const on=angelOn();$('agBody').hidden=!on;$('agMini').hidden=on;if(!on)$('agBub').hidden=true}
+function angelVisible(){const a=$('angel');if(!a)return;a.hidden=!((me||guest)&&view!=='contact'&&view!=='about');const on=angelOn();$('agBody').hidden=!on;$('agMini').hidden=on;if(!on)$('agBub').hidden=true}
 function pickVerse(kind){
   const recent=LS.get('brp.angelRecent',[]),pool=VERSES.map((v,i)=>i).filter(i=>!kind||VERSES[i][0]===kind);
   let opts=pool.filter(i=>!recent.includes(i));if(!opts.length)opts=pool;
@@ -690,6 +690,11 @@ function renderPlans(){
     return `<div class="pcard${p.id===cur?' cur':''}"><button class="po" data-open="${esc(p.id)}"><span class="pn">${esc(p.name)}</span><span class="pm">${esc(SNAME[p.s.style]||'')} · ${fmtS(p.s.start)} to ${fmtS(end)}</span><span class="pb"><i style="width:${pct}%"></i></span><span class="ps"><b>${pct}%</b> read · <span class="${late&&dw<tw&&t>=p.s.start?'lt':''}">${st}</span></span></button><div class="pact"><button class="btn" data-edit="${esc(p.id)}">Edit</button><button class="btn" data-del="${esc(p.id)}">Delete</button></div></div>`}).join('')
     :'<p class="small">No plans yet. Create your first one.</p>';
 }
+async function shareApp(){
+  const url=location.origin+'/',text='Theo’s Bible plan builder: a free Bible reading plan that fits your life and adapts when you miss a day.';
+  try{if(navigator.share){await navigator.share({title:'Theo’s Bible plan builder',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text+' '+url);toast('Link copied. Paste it into WhatsApp, email or anywhere.')}catch(e){toast(url)}
+}
 function renderContact(){
   const md=me&&me.user_metadata||{};
   if(!$('cName').value)$('cName').value=[md.first_name,md.last_name].filter(Boolean).join(' ');
@@ -760,16 +765,15 @@ function maybeAskGive(){
 }
 
 // ---------- Themes: colour palette + light / dark / automatic ----------
-const PALS=[["burgundy", "Burgundy & gold", "#5c1a2b", "#7a2338", "#e0ad2a", "#ffffff"], ["navy", "Midnight navy", "#1b2a4a", "#2a3d66", "#e0ad2a", "#ffffff"], ["forest", "Forest green", "#1f4a37", "#2d6249", "#e3b23c", "#fffdf8"], ["ocean", "Ocean teal", "#0f4c5c", "#16677b", "#f2a65e", "#ffffff"], ["royal", "Royal purple", "#3f2466", "#573487", "#e0ad2a", "#ffffff"], ["sand", "Parchment", "#5a3e2b", "#74523a", "#e6b54a", "#fbf6ec"], ["charcoal", "Charcoal", "#2b2d31", "#3c3f45", "#e0ad2a", "#ffffff"]];
+const PALS=[["burgundy", "Burgundy & gold", "Classic"], ["navy", "Midnight navy", "Classic"], ["royal", "Royal purple", "Classic"], ["sand", "Parchment", "Classic"], ["charcoal", "Charcoal", "Classic"], ["snow", "Snow", "Seasonal"], ["christmas", "Christmas", "Seasonal"], ["rose", "Rose", "Pink & pastel"], ["blush", "Blush", "Pink & pastel"], ["lavender", "Lavender", "Pink & pastel"], ["mint", "Mint", "Pink & pastel"], ["peach", "Peach", "Pink & pastel"], ["forest", "Forest green", "Nature"], ["ocean", "Ocean teal", "Nature"], ["meadow", "Meadow", "Nature"], ["autumn", "Autumn", "Nature"], ["rainbow", "Rainbow", "Kids"], ["sky", "Sky & sunshine", "Kids"]];
 const MODES=[['auto','Automatic','auto'],['light','Light','sun'],['dark','Dark','moon']];
 function themeNow(){const t=LS.get('brp.theme',{})||{};return {pal:PALS.some(p=>p[0]===t.pal)?t.pal:'burgundy',mode:['light','dark'].includes(t.mode)?t.mode:'auto'}}
 function applyTheme(t){
   const r=document.documentElement;
   if(t.pal&&t.pal!=='burgundy')r.setAttribute('data-pal',t.pal);else r.removeAttribute('data-pal');
   if(t.mode==='light'||t.mode==='dark')r.setAttribute('data-theme',t.mode);else r.removeAttribute('data-theme');
-  const p=PALS.find(x=>x[0]===t.pal)||PALS[0];
-  const dark=t.mode==='dark'||(t.mode!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
-  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?getComputedStyle(r).getPropertyValue('--bg').trim()||'#111':p[2];
+    const dark=t.mode==='dark'||(t.mode!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  const m=document.querySelector('meta[name=theme-color]');if(m){const c=document.createElement('i');c.style.cssText='position:absolute;color:var(--ox)';document.body.appendChild(c);m.content=getComputedStyle(c).color;c.remove()}
   if(view==='plan'&&plan)try{renderTracker()}catch(e){}
 }
 async function setTheme(part,save=true){
@@ -786,7 +790,7 @@ function appearanceHTML(){
   <div class="tseg" role="group" aria-label="Light or dark">${MODES.map(([k,l,i])=>`<button type="button" data-mode="${k}" aria-pressed="${t.mode===k}">${ic(i)}${l}</button>`).join('')}</div>
   <p class="small" style="margin:8px 0 0">Automatic follows your phone or computer, so it turns dark at night if your device does.</p>
   <p class="small" style="margin:18px 0 0">Colour theme</p>
-  <div class="swatches" role="group" aria-label="Colour theme">${PALS.map(([k,l,ox,ox2,gold,bg])=>`<button type="button" class="sw" data-pal="${k}" aria-pressed="${t.pal===k}"><div class="pv" style="background:linear-gradient(135deg,${ox},${ox2})"><i style="background:${gold}"></i><b style="background:${bg}"></b></div><span>${l}</span></button>`).join('')}</div>
+  ${[...new Set(PALS.map(p=>p[2]))].map(g=>`<p class="swgrp">${g}</p><div class="swatches" role="group" aria-label="${g} themes">${PALS.filter(p=>p[2]===g).map(([k,l])=>`<button type="button" class="sw" data-pal="${k}" aria-pressed="${t.pal===k}"><div class="pv" data-pv="${k}"><i></i><b></b></div><span>${l}</span></button>`).join('')}</div>`).join('')}
   ${me?'<p class="small" style="margin-top:10px">Saved to your account, so your other devices use it too.</p>':''}</section>`;
 }
 function wireAppearance(){
@@ -802,7 +806,7 @@ function renderAccount(){
   <form id="nameForm" class="namef"><div><label for="fn">First name</label><input class="inp" id="fn" autocomplete="given-name" maxlength="40" value="${esc(md.first_name||'')}"></div><div><label for="ln">Last name</label><input class="inp" id="ln" autocomplete="family-name" maxlength="60" value="${esc(md.last_name||'')}"></div><button class="btn pri" type="submit">Save name</button></form>
   <label class="consent" style="display:flex;margin-top:22px;font-size:15px"><input type="checkbox" id="angelTog"${angelOn()?' checked':''}> Show the angel with encouraging verses</label>
   ${appearanceHTML()}
-  <div class="acts" style="margin-top:22px"><button class="btn" id="signOut">${ic('logout')}Sign out</button><button class="btn" id="exportAll">${ic('download')}Download all my data</button><button class="btn" id="toContact">${ic('mail')}Contact & feedback</button>${giveOn()?`<button class="btn" id="openGive">${ic('gift')}Give</button>`:''}<a class="btn" href="privacy.html">${ic('shield')}Privacy notice</a></div>
+  <div class="acts" style="margin-top:22px"><button class="btn" id="signOut">${ic('logout')}Sign out</button><button class="btn" id="exportAll">${ic('download')}Download all my data</button><button class="btn" id="toContact">${ic('mail')}Contact & feedback</button><button class="btn" id="acctAbout">${ic('heart')}Why I built this</button>${giveOn()?`<button class="btn" id="openGive">${ic('gift')}Give</button>`:''}<a class="btn" href="privacy.html">${ic('shield')}Privacy notice</a></div>
   <p class="small" style="max-width:720px">Your plans are stored safely in your account. “Download all my data” saves a copy of your name, email and every plan to your device as one file, which you can also use with “Restore from a backup”.</p>
   <div class="danger"><h2>${ic('trash')}Delete account</h2><p class="small">This removes your name, email and every plan and tick for good. Copy a backup first if you want to keep a plan.</p><button class="btn" id="delAcct" style="color:var(--late)">Delete my account</button></div>`;
   $('nameForm').addEventListener('submit',saveName);
@@ -819,11 +823,11 @@ async function saveName(e){
 }
 let prevView='plan';
 function show(v){
-  if(v&&v!==view){if(view!=='contact')prevView=view;view=v}
+  if(v&&v!==view){if(view!=='contact'&&view!=='about')prevView=view;view=v}
   $('loading').hidden=true;$('siteFoot').hidden=false;$('footGive').hidden=!giveOn();
   const signedOut=!me&&!guest;
-  $('contactView').hidden=view!=='contact';
-  if(view==='contact'){angelVisible();$('auth').hidden=true;$('tabs').hidden=signedOut;['builder','tracker','plansView','acctView','groupsView'].forEach(id=>$(id).hidden=true);renderContact();markNav();return}
+  $('contactView').hidden=view!=='contact';$('aboutView').hidden=view!=='about';
+  if(view==='contact'||view==='about'){angelVisible();$('auth').hidden=true;$('tabs').hidden=signedOut;['builder','tracker','plansView','acctView','groupsView'].forEach(id=>$(id).hidden=true);if(view==='contact')renderContact();markNav();return}
   const out=signedOut;$('auth').hidden=!out;$('tabs').hidden=out;if(out){$('angel').hidden=true}
   plan=cur&&plans[cur]?plans[cur]:null;
   if(!out&&view==='plan'&&!plan)view=Object.keys(plans).length?'plans':'new';
@@ -948,6 +952,11 @@ function bind(){
       case 'lnkShare':navigator.share&&navigator.share({title:'Theo’s Bible plan builder',text:$('lnkT').textContent,url:$('lnkUrl').value}).catch(()=>{});break;
       case 'lnkClose':$('linkBox').hidden=true;break;
       case 'toContact':case 'footContact':show('contact');window.scrollTo(0,0);break;
+      case 'footAbout':case 'authAbout':case 'acctAbout':show('about');window.scrollTo(0,0);break;
+      case 'abBack':show(!me&&!guest?'plan':prevView);window.scrollTo(0,0);break;
+      case 'abContact':show('contact');window.scrollTo(0,0);break;
+      case 'abGive':openGive(false);break;
+      case 'abShare':shareApp();break;
       case 'cBack':show(!me&&!guest?'plan':prevView);window.scrollTo(0,0);break;
       case 'openGive':case 'footGive':openGive(false);break;
       case 'gClose':$('giveBox').hidden=true;if(angelOn()&&plan)angelSay({msg:'Enjoy your reading! The planner stays free for you.',kind:'word'});else toast('Enjoy your reading! The planner stays free.');break;
