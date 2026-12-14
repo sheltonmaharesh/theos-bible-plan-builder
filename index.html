@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theo’s Bible plan builder</title>
+<meta name="description" content="Theo’s Bible plan builder. Build your own Bible reading plan: choose your timeline, books and order, then tick off each day's reading and watch your progress.">
+<meta name="theme-color" content="#5c1a2b">
+<style>
+@font-face{font-family:Literata;font-weight:500;font-display:swap;src:url(fonts/literata-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Literata;font-weight:600 700;font-display:swap;src:url(fonts/literata-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:600 700;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#140d10);--ink:light-dark(#1f1517,#f3ece9);--mute:light-dark(#6c5f62,#b7aaad);--line:light-dark(#ebe3e1,#34262a);--panel:light-dark(#faf6f5,#1c1316);--ox:light-dark(#5c1a2b,#2b0c15);--ox2:light-dark(#7a2338,#3d1220);--gold:#e0ad2a;--gink:light-dark(#8a620c,#e8bd4c);--late:light-dark(#b4401f,#ff8a6a);--serif:"Literata",Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);font-weight:650;line-height:1.08;margin:0}
+button,select,input{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.band{padding-block:clamp(24px,4vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn.pri{background:var(--gold);border-color:var(--gold);color:#2a1a00;font-weight:600}
+.btn.ghost{background:transparent;border-color:color-mix(in srgb,currentColor 35%,transparent);color:inherit}
+.btn:disabled{opacity:.5;cursor:default}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--ox);color:#fff;padding-block:10px;position:relative}
+.top .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:20px;font-weight:650;margin-right:auto}
+.brand svg{flex:none}
+.top select{min-height:44px;border-radius:999px;border:1px solid #ffffff55;background:#ffffff14;color:#fff;padding:0 14px;max-width:260px;font-size:16px}
+.top select option{color:#111;background:#fff}
+</style>
+<header class="top band">
+  <div class="wrap">
+    <div class="brand"><svg width="22" height="30" viewBox="0 0 22 30" aria-hidden="true"><path d="M2 0h18v30l-9-7-9 7z" fill="var(--gold)"/></svg>Theo’s Bible plan builder</div>
+    <select id="planSel" aria-label="Your plans" hidden></select>
+    <button class="btn ghost" id="newBtn" hidden>New plan</button>
+    <div id="acct"></div>
+  </div>
+</header>
+
+<main id="loading" class="band"><div class="wrap"><p id="loadMsg">Loading the Bible text index…</p></div></main>
+
+
+<!-- ================= SIGN IN ================= -->
+<style>
+.ah{background:var(--ox);color:#fff}
+.ah .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
+@media(max-width:860px){.ah .grid{grid-template-columns:minmax(0,1fr)}}
+.ah h1{font-size:clamp(36px,5.6vw,56px);max-width:13ch}
+.ah .lede{color:#f1dbe0;max-width:50ch;margin:14px 0 22px;font-size:17px}
+.feat{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.feat li{display:flex;gap:12px;align-items:flex-start;color:#f6e8eb}
+.feat li::before{content:"";flex:none;width:12px;height:16px;margin-top:5px;background:var(--gold);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
+.card{background:var(--bg);color:var(--ink);border-radius:18px;padding:clamp(18px,3vw,28px);box-shadow:0 24px 60px #0005}
+.card h2{font-size:28px;margin:14px 0 14px}
+.card .inp{margin-bottom:12px}
+.card label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.consent:not([hidden]){display:flex}.consent{gap:10px;align-items:flex-start;font-weight:400!important;font-size:14px!important;margin:4px 0 14px}
+.consent input{margin-top:2px}
+.linkbtn{background:none;border:0;padding:8px 0;color:var(--gink);cursor:pointer;font-size:14px;text-decoration:underline;min-height:36px}
+#aMsg{margin:12px 0 0;font-size:15px}#aMsg.ok{color:var(--ink);background:var(--panel);padding:10px 12px;border-radius:10px}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;margin:18px 0 10px}.or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
+</style>
+<main id="auth" hidden>
+  <section class="ah band">
+    <div class="wrap grid">
+      <div>
+        <h1>Read the whole Bible, your way</h1>
+        <p class="lede">Pick your timeline, your books and your order. Get a daily checklist that keeps whole passages together, and watch your progress grow.</p>
+        <ul class="feat">
+          <li>1 year, 2 years, 50 days, or just the minutes you have each day</li>
+          <li>Bible order, chronological, daily mix, or M’Cheyne-style</li>
+          <li>Tick, skip and catch up; your progress follows you on every device</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="seg" role="group" aria-label="Account" style="margin:0"><button data-atab="in" aria-pressed="true">Sign in</button><button data-atab="up" aria-pressed="false">Create account</button></div>
+        <h2 id="aH">Welcome back</h2>
+        <form id="authForm" novalidate>
+          <label for="aEmail">Email</label>
+          <input class="inp" id="aEmail" type="email" autocomplete="email" required>
+          <label for="aPw" id="aPwL">Password</label>
+          <input class="inp" id="aPw" type="password" autocomplete="current-password" minlength="8" required>
+          <label class="consent" id="aConsent" hidden><input type="checkbox" id="aOk"> <span>I agree that my email and my reading plans are stored to run this service, as described in the <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a>.</span></label>
+          <button class="btn pri" id="aGo" type="submit" style="width:100%;justify-content:center">Sign in</button>
+        </form>
+        <button class="linkbtn" data-atab="reset" id="aForgot">Forgot your password?</button>
+        <p id="aMsg" hidden role="status"></p>
+        <div class="or">or</div>
+        <button class="btn" id="aGuest" style="width:100%;justify-content:center">Try it without an account</button>
+        <p class="small" style="margin:8px 0 0">Without an account, plans are saved only in this browser.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="band" id="moveBox" hidden style="background:var(--panel);padding-block:14px"><div class="wrap acts" style="align-items:center"><span id="moveTxt" style="margin-right:auto"></span><button class="btn pri" id="moveGo">Move them to my account</button><button class="btn" id="moveNo">Not now</button></div></div>
+
+<!-- ================= BUILDER ================= -->
+<style>
+.hero{background:var(--ox);color:#fff;padding-top:8px}
+.hero h1{font-size:clamp(32px,5vw,52px);max-width:16ch}
+.hero .lede{color:#f1dbe0;max-width:62ch;margin:12px 0 0}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:28px}
+.sum div{border-top:1px solid #ffffff40;padding-top:10px}
+.sum b{display:block;font-family:var(--serif);font-size:clamp(24px,3.4vw,38px);font-weight:650;line-height:1.1;color:var(--gold)}
+.sum span{font-size:14px;color:#f1dbe0}
+@media(max-width:720px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,32px);align-items:start}
+@media(max-width:1000px){.steps{grid-template-columns:minmax(0,1fr)}}
+.step h2{font-size:26px;display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.step h2 i{font-style:normal;font-family:Inter,sans-serif;font-size:14px;font-weight:600;color:#fff;background:var(--ox);border-radius:999px;width:28px;height:28px;display:inline-grid;place-items:center;flex:none;transform:translateY(-3px)}
+.step .hint{color:var(--mute);font-size:14px;margin:0 0 14px}
+.fld{margin-bottom:18px}
+.fld>label,.fld>.lbl{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.inp{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px;width:100%}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ox);border-color:var(--ox);color:#fff}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:14px}
+.seg button{min-height:40px;border:0;border-radius:9px;background:none;cursor:pointer;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--ox);color:#fff}
+.dows{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dows .chip{padding:0;min-height:44px}
+.small{font-size:14px;color:var(--mute)}
+.books{border:1px solid var(--line);border-radius:12px;max-height:440px;overflow:auto}
+.bgrp{padding:10px 12px;border-bottom:1px solid var(--line)}
+.bgrp:last-child{border-bottom:0}
+.bgrp header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-weight:600;font-size:14px}
+.bgrp header button{border:0;background:none;color:var(--gink);cursor:pointer;font-size:14px;min-height:32px;font-weight:500}
+.bk{min-height:34px;padding:0 10px;font-size:14px}
+.styles{display:grid;gap:8px}
+.sty{display:block;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left;background:var(--bg);width:100%}
+.sty b{display:block;font-size:16px}
+.sty span{display:block;font-size:14px;color:var(--mute);margin-top:2px}
+.sty[aria-pressed=true]{border-color:var(--ox);box-shadow:inset 0 0 0 1px var(--ox);background:var(--panel)}
+.subopts{display:flex;gap:16px;flex-wrap:wrap;font-size:15px}
+.subopts label{display:flex;gap:8px;align-items:center;min-height:36px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--ox);flex:none;margin:0}
+.preview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(16px,3vw,40px);align-items:start}
+@media(max-width:900px){.preview{grid-template-columns:minmax(0,1fr)}}
+.preview h2{font-size:30px}
+.err{color:var(--late);font-weight:600}
+.pv{border-top:2px solid var(--ink)}
+.pv .r{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.pv .r small{display:block;color:var(--mute);font-size:13px}
+.pv .tr{font-size:12px;font-weight:600;color:var(--gink);margin-right:6px}
+.loadbar{display:flex;align-items:flex-end;gap:2px;height:70px;margin:14px 0 6px}
+.loadbar i{flex:1;background:var(--ox2);border-radius:2px 2px 0 0;min-height:2px}
+.loadbar i.we{background:var(--gold)}
+.create{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:20px}
+</style>
+<main id="builder" hidden>
+  <section class="hero band">
+    <div class="wrap">
+      <h1>Build your Bible reading plan</h1>
+      <p class="lede">Set your timeline, pick your books and choose an order. Readings are cut at chapter ends and section breaks, never mid-story when it can be helped.</p>
+      <div class="sum" id="sum"></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap steps">
+      <!-- step 1 -->
+      <div class="step">
+        <h2><i>1</i>Timeline</h2>
+        <p class="hint">When you start, how fast you go, and which days you read.</p>
+        <div class="fld">
+          <label for="start">Start date</label>
+          <input class="inp" type="date" id="start">
+          <div class="chips" style="margin-top:8px"><button class="chip" data-start="today">Today</button><button class="chip" data-start="monday">Next Monday</button><button class="chip" data-start="jan1">1 January</button></div>
+        </div>
+        <div class="seg" role="group" aria-label="Pace"><button id="paceSpan" aria-pressed="true">Finish within</button><button id="paceMin" aria-pressed="false">Minutes a day</button></div>
+        <div id="spanBox">
+          <div class="fld"><div class="chips" id="spanChips"></div></div>
+          <div class="fld row2">
+            <div><label for="spanDays">Number of days</label><input class="inp" type="number" min="1" max="3650" id="spanDays"></div>
+            <div><label for="endDate">or finish by</label><input class="inp" type="date" id="endDate"></div>
+          </div>
+        </div>
+        <div id="minBox" hidden>
+          <div class="fld row2">
+            <div><label for="minWk">Weekdays (min)</label><input class="inp" type="number" min="0" max="600" id="minWk"></div>
+            <div><label for="minWe">Weekends (min)</label><input class="inp" type="number" min="0" max="600" id="minWe"></div>
+          </div>
+        </div>
+        <div class="fld"><div class="lbl">Reading days</div><div class="dows" id="dows"></div></div>
+        <div class="fld" id="weBox"><label for="weLoad">Weekend portion</label>
+          <select class="inp" id="weLoad"><option value="0.5">Lighter: half a weekday</option><option value="1">Same as weekdays</option><option value="1.5">Heavier: one and a half</option><option value="2">Double: catch up on weekends</option></select></div>
+        <div class="fld"><label for="wpm">Your reading pace</label>
+          <select class="inp" id="wpm"><option value="150">Slow and thoughtful (150 words/min)</option><option value="200">Average (200 words/min)</option><option value="250">Quick (250 words/min)</option></select></div>
+      </div>
+      <!-- step 2 -->
+      <div class="step">
+        <h2><i>2</i>Books</h2>
+        <p class="hint">Choose a set, or tap books to add or skip them.</p>
+        <div class="fld"><div class="chips" id="presets"></div></div>
+        <div class="books" id="books"></div>
+        <p class="small" id="bookCount"></p>
+      </div>
+      <!-- step 3 -->
+      <div class="step">
+        <h2><i>3</i>Plan</h2>
+        <p class="hint">The order you read in, and where the links open.</p>
+        <div class="styles fld" id="styles"></div>
+        <div class="fld" id="dailyBox"><div class="lbl">Every day, alongside</div><div class="subopts"><label><input type="checkbox" id="mixPs"> Psalm each day</label><label><input type="checkbox" id="mixPr"> Proverbs each day</label></div><p class="small" id="dailyNote" style="margin:6px 0 0"></p></div>
+        <div class="fld"><label for="ver">Bible version (for reading links)</label><select class="inp" id="ver"></select></div>
+        <div class="fld"><label for="pname">Plan name</label><input class="inp" id="pname" maxlength="80" placeholder="Named for you if left empty"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" style="background:var(--panel)">
+    <div class="wrap preview">
+      <div>
+        <h2>How it will go</h2>
+        <p class="small" style="margin:6px 0 0" id="loadNote"></p>
+        <div class="loadbar" id="loadbar" aria-hidden="true"></div>
+        <p class="small" id="loadLegend"></p>
+        <p id="warn" class="err" hidden></p>
+        <div class="create"><button class="btn pri" id="createBtn">Create my plan</button><span class="small" id="createNote"></span></div>
+        <p class="small" style="margin-top:18px">Started a plan on another device? <button class="btn" id="restoreOpen2" style="min-height:40px;margin-left:6px">Restore from a backup</button></p>
+      </div>
+      <div>
+        <h3 style="font-size:20px;margin-bottom:10px">Your first week</h3>
+        <div class="pv" id="pv"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= TRACKER ================= -->
+<style>
+.th{background:var(--ox);color:#fff}
+.th .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:900px){.th .grid{grid-template-columns:minmax(0,1fr)}}
+.th .name{font-size:clamp(28px,4.2vw,44px);color:#fff;border-bottom:1px dashed transparent;cursor:text}
+.th .name:hover,.th .name:focus{border-bottom-color:#ffffff66;outline:none}
+.th .meta{color:#f1dbe0;font-size:15px;margin:6px 0 0}
+.big{display:flex;align-items:baseline;gap:14px;margin-top:22px}
+.big b{font-family:var(--serif);font-size:clamp(56px,9vw,96px);line-height:1;color:var(--gold);font-weight:650}
+.big span{color:#f1dbe0}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
+.figs div{border-top:1px solid #ffffff40;padding-top:8px}
+.figs b{display:block;font-family:var(--serif);font-size:24px;line-height:1.15}
+.figs span{font-size:14px;color:#f1dbe0}
+.figs .warn b{color:#ffb39e}
+#chart{width:100%;height:300px;display:block}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:#f1dbe0;margin-top:6px}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.tl{margin-top:26px}
+.tlbar{position:relative;height:16px;border-radius:999px;background:#ffffff22;overflow:hidden}
+.tlbar i{position:absolute;top:0;bottom:0;left:0}
+.tlbar .el{background:#ffffff30}
+.tlbar .dn{background:var(--gold)}
+.tlbar .sk{width:2px;background:#ffb39e}
+.tlbar .ext{background:repeating-linear-gradient(45deg,#ffb39e66 0 6px,transparent 6px 12px)}
+.tlbar .nowm{width:3px;background:#fff}
+.tlax{display:flex;justify-content:space-between;font-size:13px;color:#f1dbe0;margin-top:6px;gap:8px}
+@media(max-width:600px){.tlax span:nth-child(2){display:none}}
+</style>
+<main id="tracker" hidden>
+  <section class="th band">
+    <div class="wrap grid">
+      <div>
+        <h1 class="name" id="tName" contenteditable="plaintext-only" spellcheck="false" aria-label="Plan name, tap to rename"></h1>
+        <p class="meta" id="tMeta"></p>
+        <div class="big"><b id="tPct">0%</b><span id="tPctSub"></span></div>
+        <div class="figs" id="tFigs"></div>
+      </div>
+      <div>
+        <svg id="chart" role="img" aria-label="Progress chart"></svg>
+        <div class="legend"><span><i style="border-color:#ffffff88;border-top-style:dashed"></i>Planned</span><span><i style="border-color:var(--gold)"></i>Read so far</span><span><i style="border-color:var(--gold);border-top-style:dotted"></i>Current schedule</span></div>
+      </div>
+    </div>
+    <div class="wrap tl">
+      <div class="tlbar" id="tlbar"></div>
+      <div class="tlax" id="tlax"></div>
+    </div>
+  </section>
+
+<style>
+.today{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 24px;align-items:start}
+@media(max-width:700px){.today{grid-template-columns:minmax(0,1fr)}}
+.today h2{font-size:30px;margin-bottom:12px}
+.rd{display:flex;gap:12px;align-items:flex-start;padding:8px 0;cursor:pointer}
+.rd input{margin-top:3px;width:22px;height:22px}
+.rd .ref{font-weight:600}
+.rd .ref a{color:inherit;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:3px}
+.rd small{display:block;color:var(--mute);font-size:13px}
+.rd .trk{font-size:12px;font-weight:600;color:var(--gink);display:block}
+.rd.ok .ref{text-decoration:line-through;text-decoration-color:var(--mute);color:var(--mute)}
+.notice{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:14px}
+.notice b{color:var(--late)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+  <section class="band">
+    <div class="wrap today" id="todayBox"></div>
+  </section>
+
+<style>
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:4px}
+.bar h2{font-size:30px;margin-right:auto}
+.bar select{min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
+details.mo{border-bottom:1px solid var(--line)}
+details.mo>summary{list-style:none;cursor:pointer;padding:16px 0;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+details.mo>summary::-webkit-details-marker{display:none}
+details.mo>summary h3{font-size:22px}
+details.mo>summary span{color:var(--mute);font-size:14px}
+details.mo>summary .mbar{flex:1 1 120px;height:6px;background:var(--line);border-radius:9px;overflow:hidden;align-self:center;min-width:80px}
+details.mo>summary .mbar i{display:block;height:100%;background:var(--gold)}
+.row{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:10px 16px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
+.row .dt{font-size:14px;color:var(--mute);line-height:1.35;padding-top:8px}
+.row .dt b{display:block;color:var(--ink);font-size:15px}
+.row.now{background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 16%,transparent),transparent);border-radius:8px}
+.row.late .dt b{color:var(--late)}
+.row.alldone .dt b{color:var(--mute)}
+.row .side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;padding-top:6px;font-size:14px;color:var(--mute)}
+.row .skip{min-height:36px;padding:0 12px;font-size:14px}
+.row.skipped{grid-template-columns:92px minmax(0,1fr) auto;color:var(--mute);background:repeating-linear-gradient(-45deg,transparent 0 8px,color-mix(in srgb,var(--late) 6%,transparent) 8px 16px)}
+@media(max-width:560px){.row{grid-template-columns:72px minmax(0,1fr)}.row .side{grid-column:2;flex-direction:row;align-items:center;justify-content:space-between;padding-top:0}}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}
+.cal .h{font-size:13px;color:var(--mute);text-align:center;padding:4px 0}
+.cal .c{min-height:96px;border:1px solid var(--line);border-radius:8px;padding:6px;font-size:13px;line-height:1.3;display:flex;flex-direction:column;gap:4px;background:var(--bg)}
+.cal .c.out{background:transparent;border-style:dashed;opacity:.5}
+.cal .c .n{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.cal .c.now{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.cal .c.done{background:color-mix(in srgb,var(--gold) 18%,var(--bg))}
+.cal .c.late .n{color:var(--late)}
+.cal .c.sk{color:var(--mute)}
+.calnav{display:flex;align-items:center;gap:10px;margin-top:14px}
+.calnav h3{font-size:22px;flex:1;text-align:center}
+@media(max-width:600px){.cal .c{min-height:64px;padding:4px;font-size:12px}.cal .c .rf{display:none}}
+.foot{color:var(--mute);font-size:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-size:15px;z-index:9;max-width:calc(100vw - 32px)}
+</style>
+  <section class="band" style="padding-top:0">
+    <div class="wrap">
+      <div class="bar">
+        <h2>Your readings</h2>
+        <select id="view" aria-label="View"><option value="list">List</option><option value="cal">Calendar</option></select>
+        <select id="filter" aria-label="Show"><option value="all">All days</option><option value="up">From today on</option><option value="open">Not yet read</option></select>
+        <select id="skipMode" aria-label="When I skip a day"><option value="push">Skip: push plan back</option><option value="keep">Skip: keep finish date</option></select>
+      </div>
+      <div id="list"></div>
+      <div id="calBox" hidden></div>
+      <div class="acts" style="margin-top:28px">
+        <button class="btn" id="copyBtn">Copy plan as text</button>
+        <button class="btn" id="csvBtn">Download CSV</button>
+        <button class="btn" id="editBtn">Make a new plan from these settings</button>
+        <button class="btn" id="backupBtn">Copy backup</button>
+        <button class="btn" id="restoreOpen">Restore from a backup</button>
+        <button class="btn" id="delBtn">Delete this plan</button>
+      </div>
+      <div class="savebox"><p class="foot" id="saveNote" style="margin:0;color:var(--ink)"></p></div>
+      <p class="foot">Reading times are estimates from Berean Standard Bible word counts; section titles come from the same text. The chronological order is an approximation, as in most chronological plans. <a href="privacy.html">Privacy notice</a></p>
+    </div>
+  </section>
+</main>
+<style>
+.ov{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:16px;z-index:8}
+.dlg{background:var(--bg);color:var(--ink);border-radius:16px;padding:22px;max-width:560px;width:100%;box-shadow:0 20px 60px #0006}
+.dlg h2{font-size:26px;margin-bottom:8px}
+.dlg textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:10px;padding:10px;font:14px/1.4 ui-monospace,monospace;background:var(--panel);color:var(--ink)}
+.savebox{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:22px}
+</style>
+<div class="ov" id="restoreBox" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="rT">
+  <h2 id="rT">Restore a plan</h2>
+  <p class="small" style="margin:0 0 10px">On the device that has your plan, tap “Copy backup”, then paste it here. Your ticks, skips and dates come with it.</p>
+  <textarea id="restoreTxt" aria-label="Backup text" placeholder="Paste the backup here"></textarea>
+  <p class="err" id="restoreErr" hidden></p>
+  <div class="acts" style="margin-top:12px"><button class="btn pri" id="restoreGo">Restore</button><button class="btn" id="restoreCancel">Cancel</button></div>
+</div></div>
+<div class="ov" id="acctBox" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="acT">
+  <h2 id="acT">Your account</h2>
+  <p class="small" style="margin:0 0 14px">Signed in as <b id="acctMail"></b></p>
+  <div class="acts"><button class="btn" id="signOut">Sign out</button><button class="btn" id="acctClose">Close</button></div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+  <p class="small" style="margin:0 0 10px">Deleting your account removes your email and every plan and tick for good. Copy a backup first if you want to keep a plan.</p>
+  <button class="btn" id="delAcct" style="color:var(--late)">Delete my account</button>
+</div></div>
+<div class="ov" id="pwBox" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="pwT">
+  <h2 id="pwT">Choose a new password</h2>
+  <input class="inp" id="nPw" type="password" autocomplete="new-password" minlength="8" aria-label="New password">
+  <p class="err" id="nMsg"></p>
+  <button class="btn pri" id="nGo">Save new password</button>
+</div></div>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script src="supabase.js"></script>
+<script>
+{
+let BOOKS,VW,HD,PR,MS;
+// ===== Plan engine: needs BOOKS, VW, HD, PR =====
+let ID, NCH, NV, VP, WDS, HM, PS, MAJ, PSA, PRO, CHRONO, MSS, FIXS, WEAK;
+function initEngine(){
+  ID = {}; BOOKS.forEach((b,i)=>ID[b[0]]=i);
+  NCH = b => VW[b].length;
+  NV = (b,c) => VW[b][c-1].length;
+  VP = VW.map(bk=>bk.map(ch=>{const p=[0];for(const w of ch)p.push(p[p.length-1]+w);return p}));
+  WDS = (b,c,a,z)=>VP[b][c-1][z]-VP[b][c-1][a-1];
+  HM = HD.map(bk=>bk.map(ch=>{const m={};for(const h of ch)m[h[0]]=h;return m}));
+  PS = PR.map(bk=>bk.map(ch=>new Set(ch)));
+  const MAJOR={GEN:[12,25,37],EXO:[15,19,25,32,35],LEV:[8,11,16,17,23],NUM:[10,20,26],DEU:[5,12,27,31],JOS:[13,23],JDG:[3,13,17],'1SA':[8,16,31],'2SA':[11],'1KI':[12,17],'2KI':[2,18],'1CH':[10],'2CH':[10,29],NEH:[8],JOB:[3,38],ISA:[13,24,36,40,56],JER:[26,46],EZK:[25,33,40],DAN:[7],MAT:[5,8,13,26],MRK:[11,14],LUK:[9,19,22],JHN:[13,18],ACT:[13,21],ROM:[9,12],'1CO':[7,12,15],HEB:[11],REV:[4,12,21]};
+  MAJ = BOOKS.map(b=>new Set(MAJOR[b[0]]||[]));
+  PSA=ID.PSA; PRO=ID.PRO;
+  MSS = MS.map(bk=>bk.map(ch=>new Set(ch)));
+  // Chapter divisions that cut a passage in two: the real break is after the verse given, not at the chapter end
+  FIXS=new Map();WEAK=new Set();
+  for(const [bk,c,v,wc] of [['GEN',2,3,1],['ISA',52,12,52],['MRK',9,1,8],['1CO',11,1,10],['2CO',7,1,6],['EPH',5,2,4],['PHP',4,1,3],['COL',4,1,3]]){FIXS.set(ID[bk]+':'+c+':'+v,1);WEAK.add(ID[bk]+':'+wc)}
+  // a chapter that ends mid-sentence (e.g. Deut 31:30 introduces the song in ch. 32): offer the last clean break before it
+  BOOKS.forEach((_,b)=>{for(let c=1;c<NCH(b);c++){const n=NV(b,c);if(!MSS[b][c-1].has(n))continue;WEAK.add(b+':'+c);
+    for(let v=n-1;v>=1;v--)if(!MSS[b][c-1].has(v)&&(PS[b][c-1].has(v+1)||HM[b][c-1][v+1])){FIXS.set(b+':'+c+':'+v,1);break}}});
+  CHRONO = parseChrono(CHRONO_SRC);
+}
+
+// Approximate chronological order (chapter level). Psalms placed with the events they are linked to.
+const CHRONO_SRC = `GEN 1-11|JOB 1-42|GEN 12-50|EXO 1-40|LEV 1-27|NUM 1-36|DEU 1-34|PSA 90|JOS 1-24|JDG 1-21|RUT 1-4|1SA 1-20|PSA 11,59|1SA 21-24|PSA 7,27,31,34,52,56,120,140,141,142|1SA 25-27|PSA 17,35,54,63|1SA 28-31|PSA 18|1CH 1-10|2SA 1-4|PSA 6,8,9,10,14,16,19,21|1CH 11-12|PSA 43,44,45,49,84,85,87|2SA 5|1CH 13-16|PSA 1,2,15,22,23,24,47,68,89,96,100,101,105,132|2SA 6-7|1CH 17|PSA 25,29,33,36,39|2SA 8-9|1CH 18|PSA 50,53,60,75|2SA 10|1CH 19|PSA 20,65,66,67,69,70|2SA 11-12|1CH 20|PSA 32,51,86,122|2SA 13-15|PSA 3,4,12,13,28,55|2SA 16-18|PSA 26,40,58,61,62,64|2SA 19-21|PSA 5,38,41,42|2SA 22-23|PSA 57|2SA 24|1CH 21-22|PSA 30|PSA 108,109,110|1CH 23-27|PSA 131,138,139,143,144,145|1CH 28-29|PSA 127|1KI 1-2|PSA 37,71,94|1KI 3-4|2CH 1|PSA 72|SNG 1-8|PRO 1-24|1KI 5-8|2CH 2-7|PSA 134,136,146,147,148,149,150|1KI 9-11|2CH 8-9|PRO 25-31|ECC 1-12|1KI 12-14|2CH 10-12|1KI 15|2CH 13-16|1KI 16-22|2CH 17-20|2KI 1-8|2CH 21-22|OBA 1|PSA 82,83|2KI 9-12|2CH 23-24|JOL 1-3|2KI 13-14|2CH 25|JON 1-4|2CH 26|AMO 1-9|2KI 15|ISA 1-6|HOS 1-14|2CH 27|ISA 7-12|MIC 1-7|2CH 28|2KI 16-17|ISA 13-27|2KI 18|2CH 29-31|PSA 48|2KI 19|PSA 46,80,135|ISA 28-39|2KI 20|2CH 32|ISA 40-66|2KI 21|2CH 33|NAM 1-3|2KI 22-23|2CH 34-35|ZEP 1-3|JER 1-23|HAB 1-3|JER 24-39|2KI 24-25|2CH 36|JER 40-52|LAM 1-5|PSA 74,79,137|EZK 1-48|DAN 1-12|EZR 1-6|PSA 126|HAG 1-2|ZEC 1-14|PSA 113,114,115,116,117,118,119|EST 1-10|EZR 7-10|NEH 1-13|PSA 1-150|MAL 1-4|LUK 1-2|MAT 1-2|MRK 1|MAT 3-4|LUK 3-4|JHN 1-4|MRK 2-3|MAT 5-7|LUK 5-6|MAT 8-13|LUK 7-8|MRK 4-6|JHN 5-6|MAT 14-18|MRK 7-9|LUK 9-18|JHN 7-11|MAT 19-20|MRK 10|LUK 19|MAT 21-25|MRK 11-13|LUK 20-21|JHN 12-17|MAT 26-28|MRK 14-16|LUK 22-24|JHN 18-21|ACT 1-14|JAS 1-5|ACT 15|GAL 1-6|ACT 16-18|1TH 1-5|2TH 1-3|ACT 19|1CO 1-16|2CO 1-13|ACT 20|ROM 1-16|ACT 21-28|EPH 1-6|PHP 1-4|COL 1-4|PHM 1|1TI 1-6|TIT 1-3|1PE 1-5|2TI 1-4|2PE 1-3|HEB 1-13|JUD 1|1JN 1-5|2JN 1|3JN 1|REV 1-22`;
+// "PSA 1-150" near the end is a catch-all: chapters already placed are skipped, the rest land there.
+function parseChrono(src){
+  const seen=new Set(), out=[];
+  for(const part of src.split('|')){
+    const [bk,rest]=part.trim().split(' '); const b=ID[bk];
+    for(const r of rest.split(',')){
+      const [a,z]=r.split('-').map(Number);
+      for(let c=a;c<=(z||a);c++){const k=b*1000+c; if(seen.has(k))continue; seen.add(k); out.push([b,c]);}
+    }
+  }
+  // anything missed goes at the end in canonical order
+  for(let b=0;b<66;b++)for(let c=1;c<=NCH(b);c++)if(!seen.has(b*1000+c))out.push([b,c]);
+  return out;
+}
+
+const aphor=(b,c)=> b===PRO && c>=10 && c<=29;
+function brkAfter(b,c,v){
+  if(FIXS.has(b+':'+c+':'+v)) return 0.85;
+  if(v>=NV(b,c)){
+    if(c>=NCH(b)) return 1;
+    if(MSS[b][c-1].has(v)) return -0.6;
+    if(WEAK.has(b+':'+c)) return 0.2;
+    if(b===PSA) return 0.8;
+    return MAJ[b].has(c+1)?0.85:0.6;
+  }
+  if(MSS[b][c-1].has(v)) return -1;
+  const h=HM[b][c-1][v+1];
+  if(h) return h[1]===1?0.38:0.3;
+  if(PS[b][c-1].has(v+1)) return aphor(b,c)?0.24:0.14;
+  return aphor(b,c)?0.12:0;
+}
+function mkUnit(b,c,a,z){return {b,c,a,z,w:WDS(b,c,a,z),k:brkAfter(b,c,z)}}
+function splitPiece(b,c,a,z,thr,out,lvl){
+  if(WDS(b,c,a,z)<=thr||a===z){out.push(mkUnit(b,c,a,z));return}
+  // Psalm 119: its 22 eight-verse stanzas are the smallest piece, never cut further
+  if(b===PSA&&c===119&&lvl>0){out.push(mkUnit(b,c,a,z));return}
+  for(let L=lvl;L<3;L++){
+    const pts=[];
+    for(let s=a+1;s<=z;s++) if(!MSS[b][c-1].has(s-1)&&(L===0?HM[b][c-1][s]:L===1?(PS[b][c-1].has(s)||HM[b][c-1][s]):true)) pts.push(s);
+    if(pts.length){let st=a;for(const s of pts){splitPiece(b,c,st,s-1,thr,out,L+1);st=s}splitPiece(b,c,st,z,thr,out,L+1);return}
+  }
+  out.push(mkUnit(b,c,a,z));
+}
+// passages: [b,c1,v1,c2,v2]
+function mergePassages(ps){
+  const out=[];
+  for(const p of ps){
+    const q=out[out.length-1];
+    if(q&&q[0]===p[0]){
+      const nextC = q[4]>=NV(q[0],q[3]) ? q[3]+1 : q[3], nextV = q[4]>=NV(q[0],q[3]) ? 1 : q[4]+1;
+      if(p[1]===nextC&&p[2]===nextV){q[3]=p[3];q[4]=p[4];continue}
+    }
+    out.push(p.slice());
+  }
+  return out;
+}
+function buildUnits(passages,thr){
+  const units=[];
+  for(const [b,c1,v1,c2,v2] of mergePassages(passages)){
+    for(let c=c1;c<=c2;c++){
+      let a=c===c1?v1:1; const z=c===c2?v2:NV(b,c);
+      for(let v=a;v<z;v++)if(FIXS.has(b+':'+c+':'+v)){splitPiece(b,c,a,v,thr,units,0);a=v+1}
+      splitPiece(b,c,a,z,thr,units,0);
+    }
+    const u=units[units.length-1]; if(u) u.k=Math.max(u.k,0.75);
+  }
+  return units;
+}
+function passageWords(ps){let w=0;for(const [b,c1,v1,c2,v2] of ps)for(let c=c1;c<=c2;c++)w+=WDS(b,c,c===c1?v1:1,c===c2?v2:NV(b,c));return w}
+
+// DP partition of units into D consecutive groups, matching per-day targets, preferring good stopping points
+function partition(units,T,lam){
+  const U=units.length,D=T.length,S=U+1;
+  const P=new Float64Array(S);for(let i=0;i<U;i++)P[i+1]=P[i]+units[i].w;
+  let prev=new Float64Array(S).fill(Infinity),cur=new Float64Array(S);prev[0]=0;
+  const back=new Uint16Array(D*S);
+  for(let d=1;d<=D;d++){
+    cur.fill(Infinity);const t=Math.max(T[d-1],1),maxW=2.6*t+1,lo=d,hi=U-(D-d),base=(d-1)*S;
+    for(let i=lo;i<=hi;i++){
+      const kp=lam*(1-units[i-1].k);let best=Infinity,bj=-1;
+      for(let j=i-1;j>=d-1;j--){
+        const W=P[i]-P[j]; if(j<i-1&&(W>maxW||units[j].force))break;
+        const pv=prev[j]; if(pv===Infinity)continue;
+        const dv=(W-t)/t, c=pv+dv*dv+kp;
+        if(c<best){best=c;bj=j}
+      }
+      cur[i]=best;back[base+i]=bj<0?0:i-bj;
+    }
+    const tmp=prev;prev=cur;cur=tmp;
+  }
+  const g=new Array(D);let i=U;
+  for(let d=D;d>=1;d--){const L=back[(d-1)*S+i]||1;g[d-1]=[i-L,i];i-=L}
+  return g;
+}
+// units fewer than days: spread them out, leaving some days empty
+function spread(U,D){const g=[];let k=0;for(let d=0;d<D;d++){const e=Math.round((d+1)*U/D);g.push([k,e]);k=e}return g}
+
+function splitTrack(passages,T,lam=0.35){
+  const total=passageWords(passages),D=T.length; if(!total||!D) return {units:[],groups:T.map(()=>[0,0])};
+  let thr=0.7*Math.min(...T.filter(x=>x>0)), units;
+  for(let n=0;n<12;n++){units=buildUnits(passages,thr); if(units.length>=D*1.15||thr<5)break; thr/=2}
+  if(total/D<5000){
+    // Psalm 119 never fills one day: cut it at its midpoint (v. 88 | 89) and forbid joining the halves
+    const i=units.findIndex(u=>u.b===PSA&&u.c===119&&u.a===1&&u.z===176);
+    if(i>=0)units.splice(i,1,mkUnit(PSA,119,1,88),mkUnit(PSA,119,89,176));
+    for(const u of units)if(u.b===PSA&&u.c===119&&u.z===88){u.force=true;u.k=Math.max(u.k,0.7)}
+  }
+  // small daily streams (a Psalm, a few Proverbs): a complete unit matters more than equal length
+  if(total/D<400) lam=Math.max(lam,0.9);
+  const groups = units.length>=D ? partition(units,T,lam) : spread(units.length,D);
+  return {units,groups};
+}
+function unitsToReading(t,us){
+  const segs=[];let w=0;
+  for(const u of us){
+    w+=u.w;const s=segs[segs.length-1];
+    if(s&&s[0]===u.b){
+      const endC=s[3],endV=s[4],contig=(u.c===endC&&u.a===endV+1)||(u.c===endC+1&&u.a===1&&endV>=NV(s[0],endC));
+      if(contig){s[3]=u.c;s[4]=u.z;continue}
+    }
+    segs.push([u.b,u.c,u.a,u.c,u.z]);
+  }
+  return [t,w].concat(...segs);
+}
+
+// ---- books, orders, tracks ----
+const range=(a,z)=>Array.from({length:z-a+1},(_,i)=>a+i);
+const whole=b=>[b,1,1,NCH(b),NV(b,NCH(b))];
+function canon(list,sel){return list.filter(b=>sel.has(b)).map(whole)}
+function chronoPassages(sel){return CHRONO.filter(([b])=>sel.has(b)).map(([b,c])=>[b,c,1,c,NV(b,c)])}
+function tracksFor(s){
+  const sel=new Set(s.books), all=range(0,65);
+  const daily=s.style==='mix'?[s.mixPs,s.mixPr]:s.style==='mcheyne'?[false,false]:[s.dPs,s.dPr];
+  const psT=!!daily[0]&&sel.has(PSA), prT=!!daily[1]&&sel.has(PRO);
+  // books read in their own daily stream never appear again in the main reading
+  const ex=b=>!(psT&&b===PSA)&&!(prT&&b===PRO);
+  const extra=[psT&&{n:'Psalms',p:[whole(PSA)]},prT&&{n:'Proverbs',p:[whole(PRO)]}].filter(Boolean);
+  const main=n=>extra.length?'Main reading':n;
+  if(s.style==='chrono') return [{n:main('Reading'),p:chronoPassages(sel).filter(([b])=>ex(b))},...extra].filter(t=>t.p.length);
+  if(s.style==='mix'){
+    return [{n:'Old Testament',p:canon(all.filter(b=>b<39&&ex(b)),sel)},{n:'New Testament',p:canon(range(39,65),sel)},...extra].filter(t=>t.p.length);
+  }
+  if(s.style==='mcheyne'){
+    return [{n:'Family · Old Testament',p:canon(range(0,13),sel)},{n:'Family · New Testament',p:canon(range(39,65),sel)},
+      {n:'Private · Old Testament',p:canon(range(14,38),sel)},{n:'Private · NT & Psalms',p:canon([...range(43,65),...range(39,42),PSA],sel)}].filter(t=>t.p.length);
+  }
+  return [{n:main('Reading'),p:canon(all.filter(ex),sel)},...extra].filter(t=>t.p.length);
+}
+// ---- dates (day numbers, UTC-safe) ----
+const DAY=864e5;
+const dnOf=(y,m,d)=>Math.round(Date.UTC(y,m,d)/DAY);
+const todayDn=()=>{const n=new Date();return dnOf(n.getFullYear(),n.getMonth(),n.getDate())};
+const dow=dn=>((dn%7)+11)%7; // 0=Sun
+const isoOf=dn=>new Date(dn*DAY).toISOString().slice(0,10);
+const dnFromIso=s=>{const [y,m,d]=s.split('-').map(Number);return dnOf(y,m-1,d)};
+const isWE=dn=>{const w=dow(dn);return w===0||w===6};
+
+function dayWeight(s,dn){
+  if(!s.dow[dow(dn)]) return 0;
+  if(s.pace==='minutes') return isWE(dn)?s.minWe:s.minWk;
+  return isWE(dn)?s.weLoad:1;
+}
+function readingDays(s,totalWords){
+  const days=[],wts=[];
+  if(s.pace==='minutes'){
+    let cap=0;
+    for(let dn=s.start;dn<s.start+3653&&cap<totalWords;dn++){const w=dayWeight(s,dn);if(w>0){days.push(dn);wts.push(w);cap+=w*s.wpm}}
+  } else {
+    for(let dn=s.start;dn<s.start+s.span;dn++){const w=dayWeight(s,dn);if(w>0){days.push(dn);wts.push(w)}}
+  }
+  return {days,wts};
+}
+
+function buildPortions(tracks,days,wts){
+  const sumW=wts.reduce((a,b)=>a+b,0);
+  const per=tracks.map((tr,ti)=>{
+    const tot=passageWords(tr.p), T=wts.map(w=>tot*w/sumW);
+    return splitTrack(tr.p,T);
+  });
+  const portions=[];
+  days.forEach((d,i)=>{
+    const r=[];
+    per.forEach((x,ti)=>{const [a,z]=x.groups[i]||[0,0]; if(z>a) r.push(unitsToReading(ti,x.units.slice(a,z)))});
+    if(r.length) portions.push({d,r,x:r.map(()=>0)});
+  });
+  return portions;
+}
+
+function generate(s){
+  const tracks=tracksFor(s);
+  const total=tracks.reduce((a,t)=>a+passageWords(t.p),0);
+  if(!total) return {error:'Pick at least one book.'};
+  if(!s.dow.some(Boolean)) return {error:'Pick at least one reading day.'};
+  if(s.pace==='minutes'&&!(s.minWk>0||s.minWe>0)) return {error:'Set how many minutes you can read.'};
+  const {days,wts}=readingDays(s,total);
+  if(!days.length) return {error:'No reading days fall in that time span.'};
+  const portions=buildPortions(tracks,days,wts);
+  return {tracks:tracks.map(t=>t.n),portions,total};
+}
+
+// rebalance unread readings over reading days from `from` to `end`
+function rebalance(plan,from,end){
+  const s=plan.s, keep=[], pend=plan.tracks.map(()=>[]);
+  for(const p of plan.portions){
+    const kr=[],kx=[];
+    p.r.forEach((r,i)=>{
+      if(p.x[i]){kr.push(r);kx.push(p.x[i])}
+      else for(let k=2;k<r.length;k+=5)pend[r[0]].push(r.slice(k,k+5));
+    });
+    if(kr.length)keep.push({d:p.d,r:kr,x:kx});
+  }
+  const days=[],wts=[],skip=new Set(plan.skipped||[]);
+  for(let dn=from;dn<=end;dn++){const w=dayWeight(s,dn);if(w>0&&!skip.has(dn)){days.push(dn);wts.push(w)}}
+  if(!days.length) return false;
+  const sumW=wts.reduce((a,b)=>a+b,0), nu=[];
+  const per=pend.map(ps=>{const tot=passageWords(ps);return tot?splitTrack(ps,wts.map(w=>tot*w/sumW)):null});
+  days.forEach((d,i)=>{
+    const r=[];
+    per.forEach((x,ti)=>{if(!x)return;const [a,z]=x.groups[i]||[0,0];if(z>a)r.push(unitsToReading(ti,x.units.slice(a,z)))});
+    if(r.length)nu.push({d,r,x:r.map(()=>0)});
+  });
+  plan.portions=keep.concat(nu).sort((a,b)=>a.d-b.d);
+  return true;
+}
+
+// ---- labels ----
+function bookName(b,one){const n=BOOKS[b][1];return one&&b===PSA?'Psalm':n}
+function segRef(seg,link){
+  const [b,c1,v1,c2,v2]=seg, full1=v1===1, full2=v2>=NV(b,c2), single=NCH(b)===1;
+  const dash=link?'-':'–';
+  if(single){ if(full1&&full2) return ''; return v1===v2?`1:${v1}`:`1:${v1}${dash}${v2}` }
+  if(full1&&full2) return c1===c2?`${c1}`:`${c1}${dash}${c2}`;
+  if(c1===c2) return v1===v2?`${c1}:${v1}`:`${c1}:${v1}${dash}${v2}`;
+  if(!link&&full2) return `${c1}:${v1}${dash}${c2}`;
+  if(!link&&full1) return `${c1}${dash}${c2}:${v2}`;
+  return `${c1}:${v1}${dash}${c2}:${v2}`;
+}
+function segsOf(r){const s=[];for(let k=2;k<r.length;k+=5)s.push(r.slice(k,k+5));return s}
+function readingLabel(r){
+  const groups=[];
+  for(const s of segsOf(r)){
+    const g=groups[groups.length-1];
+    if(g&&g.b===s[0])g.refs.push(segRef(s));else groups.push({b:s[0],refs:[segRef(s)],segs:[]});
+    groups[groups.length-1].segs.push(s);
+  }
+  return groups.map(g=>{
+    const one=g.segs.length===1&&g.segs[0][1]===g.segs[0][3];
+    const refs=g.refs.filter(Boolean);
+    return (bookName(g.b,one)+' '+refs.join(', ')).trim();
+  }).join('; ');
+}
+function readingLinkQuery(r){return segsOf(r).map(s=>(BOOKS[s[0]][1]+' '+segRef(s,true)).trim()).join('; ')}
+function readingHeads(r,max=3){
+  const out=[];
+  for(const [b,c1,v1,c2,v2] of segsOf(r))
+    for(let c=c1;c<=c2;c++)for(const h of HD[b][c-1]){
+      if(h[1]!==1&&b!==PSA)continue;
+      const v=h[0]; if((c===c1&&v<v1)||(c===c2&&v>v2))continue;
+      if(!out.includes(h[2]))out.push(h[2]);
+    }
+  return out.slice(0,max).concat(out.length>max?[`+${out.length-max} more`]:[]);
+}
+
+// ===== App =====
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WDN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const ymd=dn=>{const d=new Date(dn*DAY);return [d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()]};
+const fmtD=(dn,yr)=>{const [y,m,d]=ymd(dn);return `${WDN[dow(dn)]}, ${MON[m]} ${d}`+(yr?`, ${y}`:'')};
+const fmtS=dn=>{const [y,m,d]=ymd(dn);return `${MON[m]} ${d}, ${y}`};
+const num=n=>Math.round(n).toLocaleString('en-US');
+const VERS=[['NIV','New International Version'],['ESV','English Standard Version'],['KJV','King James Version'],['NKJV','New King James Version'],['NLT','New Living Translation'],['NASB','New American Standard Bible'],['CSB','Christian Standard Bible'],['NRSVUE','NRSV Updated Edition'],['AMP','Amplified Bible'],['MSG','The Message'],['NET','New English Translation'],['WEB','World English Bible'],['LUTH1545','Luther 1545 (German)'],['SCH2000','Schlachter 2000 (German)'],['HOF','Hoffnung für Alle (German)'],['NGU-DE','Neue Genfer Übersetzung (German)'],['BG1940','Bulgarian Bible 1940'],['RVR1960','Reina-Valera 1960 (Spanish)'],['LSG','Louis Segond (French)']];
+const STYLES=[['bible','Bible order','Genesis to Revelation, in the order of your Bible.'],['chrono','Chronological','Events in the order they happened: Psalms beside David’s life, prophets beside the kings they spoke to. The Gospels follow a harmony of the four accounts.'],['mix','Daily mix','Old Testament, New Testament, a Psalm and a few verses of Proverbs every day.'],['mcheyne','M’Cheyne-style','Four readings a day in four streams: the Old Testament once, the New Testament and Psalms twice.']];
+const SNAME={bible:'Bible order',chrono:'Chronological',mix:'Daily mix',mcheyne:'M’Cheyne-style'};
+const SPANS=[[30,'30 days'],[50,'50 days'],[90,'90 days'],[182,'6 months'],[365,'1 year'],[730,'2 years'],[1095,'3 years']];
+const PRESETS=[['Whole Bible',()=>range(0,65)],['Old Testament',()=>range(0,38)],['New Testament',()=>range(39,65)],['Gospels only',()=>range(39,42)],['NT, Psalms & Proverbs',()=>[18,19,...range(39,65)]]];
+const CATS=[];
+let F, plan=null, plans={}, cur=null, last=null, db=null, uid=null, dl=null, calM=null, tmr=null;
+const T0=()=>todayDn();
+let saveMode='account';
+const SAVE_TXT={browser:'You are using the planner without an account, so your plans are saved only in this browser. Create a free account to keep them safe and use them on every device.',
+  account:'Saved to your account. Every tick, skip and plan is stored online, so you can sign in on any phone or computer and carry on.',
+  saving:'Saving to your account…',
+  offline:'Can’t reach the server right now. Your changes are kept on this device and will be saved to your account as soon as you’re back online.'};
+function setSave(m){saveMode=m;const n=$('saveNote');if(n)n.textContent=SAVE_TXT[m]}
+
+function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3200)}
+function presetName(books){const k=[...books].sort((a,b)=>a-b).join();const p=PRESETS.find(p=>p[1]().sort((a,b)=>a-b).join()===k);return p?p[0]:null}
+function defaults(){
+  const t=T0(),[y,m]=ymd(t);
+  return {start:m===11?dnOf(y+1,0,1):t,pace:'span',span:365,dow:[1,1,1,1,1,1,1],weLoad:1,minWk:15,minWe:20,wpm:200,books:range(0,65),style:'bible',mixPs:true,mixPr:true,dPs:false,dPr:false,ver:'NIV',name:''};
+}
+
+// ---------- builder ----------
+function buildForm(){
+  BOOKS.forEach((b,i)=>{let c=CATS.find(c=>c.n===b[3]);if(!c)CATS.push(c={n:b[3],b:[]});c.b.push(i)});
+  $('spanChips').innerHTML=SPANS.map(([d,l])=>`<button class="chip" data-span="${d}">${l}</button>`).join('');
+  $('dows').innerHTML=[1,2,3,4,5,6,0].map(i=>`<button class="chip" data-dow="${i}" aria-label="${WDN[i]}">${WDN[i].slice(0,2)}</button>`).join('');
+  $('presets').innerHTML=PRESETS.map((p,i)=>`<button class="chip" data-preset="${i}">${p[0]}</button>`).join('');
+  $('books').innerHTML=CATS.map((c,ci)=>`<div class="bgrp"><header><span>${esc(c.n)}</span><button data-cat="${ci}">All / none</button></header><div class="chips">${c.b.map(b=>`<button class="chip bk" data-book="${b}">${esc(BOOKS[b][1])}</button>`).join('')}</div></div>`).join('');
+  $('styles').innerHTML=STYLES.map(([k,n,d])=>`<button class="sty" data-style="${k}"><b>${n}</b><span>${d}</span></button>`).join('');
+  $('ver').innerHTML=VERS.map(([c,n])=>`<option value="${c}">${esc(n)} (${c})</option>`).join('');
+}
+function syncForm(){
+  $('start').value=isoOf(F.start);
+  const isSpan=F.pace==='span';
+  $('paceSpan').setAttribute('aria-pressed',isSpan);$('paceMin').setAttribute('aria-pressed',!isSpan);
+  $('spanBox').hidden=!isSpan;$('minBox').hidden=isSpan;$('weBox').hidden=!isSpan;
+  document.querySelectorAll('[data-span]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.span===F.span));
+  $('spanDays').value=F.span;$('endDate').value=isoOf(F.start+F.span-1);
+  $('minWk').value=F.minWk;$('minWe').value=F.minWe;$('weLoad').value=String(F.weLoad);$('wpm').value=String(F.wpm);
+  document.querySelectorAll('[data-dow]').forEach(b=>b.setAttribute('aria-pressed',!!F.dow[+b.dataset.dow]));
+  const sel=new Set(F.books);
+  document.querySelectorAll('[data-book]').forEach(b=>b.setAttribute('aria-pressed',sel.has(+b.dataset.book)));
+  const pn=presetName(F.books);
+  document.querySelectorAll('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',PRESETS[+b.dataset.preset][0]===pn));
+  const ch=F.books.reduce((a,b)=>a+NCH(b),0);
+  $('bookCount').textContent=`${F.books.length} of 66 books · ${num(ch)} chapters${pn?'':' · custom selection'}`;
+  document.querySelectorAll('[data-style]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.style===F.style));
+  const mix=F.style==='mix',ps=mix?F.mixPs:F.dPs,pr=mix?F.mixPr:F.dPr;
+  $('dailyBox').hidden=F.style==='mcheyne';$('mixPs').checked=!!ps;$('mixPr').checked=!!pr;
+  const sel2=new Set(F.books),on=[ps&&sel2.has(PSA)&&'Psalms',pr&&sel2.has(PRO)&&'Proverbs'].filter(Boolean);
+  $('dailyNote').textContent=on.length?`${on.join(' and ')} ${on.length>1?'are':'is'} read only in ${on.length>1?'their':'its'} own short daily reading, never again as a full reading in the ${mix?'Old Testament':'main reading'}.`:mix?'Psalms and Proverbs are read as part of the Old Testament.':'Tick these to add a short Psalm or Proverbs reading to every day.';
+  $('ver').value=F.ver;$('pname').value=F.name;
+}
+function changed(){LS.set('brp.form',F);syncForm();clearTimeout(tmr);tmr=setTimeout(preview,120)}
+function preview(){
+  last=generate(F);
+  const sum=$('sum'),pv=$('pv'),warn=$('warn');
+  if(last.error){sum.innerHTML=`<div><b>—</b><span>${esc(last.error)}</span></div>`;pv.innerHTML='';$('loadbar').innerHTML='';warn.hidden=false;warn.textContent=last.error;$('createBtn').disabled=true;return}
+  $('createBtn').disabled=false;
+  const P=last.portions,wpm=F.wpm,mins=P.map(p=>p.r.reduce((a,r)=>a+r[1],0)/wpm);
+  const wk=[],we=[];P.forEach((p,i)=>(isWE(p.d)?we:wk).push(mins[i]));
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0, rm=m=>m<1?'<1':String(Math.round(m));
+  const perDay=(we.length&&wk.length&&Math.abs(avg(we)-avg(wk))>1.5)?`${rm(avg(wk))} / ${rm(avg(we))} min`:`${rm(avg(mins))} min`;
+  const endD=P[P.length-1].d, hrs=last.total/wpm/60;
+  sum.innerHTML=[[num(P.length),'reading days'],[perDay,we.length&&wk.length&&perDay.includes('/')?'a day, weekdays / weekends':'a day on average'],[fmtS(endD),`finish, ${WDN[dow(endD)]}`],[hrs<1?`${Math.round(hrs*60)} min`:`${num(hrs)} h`,'of reading in all']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+  // load bars
+  const n=Math.min(P.length,140),step=P.length/n,mx=Math.max(...mins);
+  let bars='';for(let i=0;i<n;i++){const a=Math.floor(i*step),z=Math.max(a+1,Math.floor((i+1)*step));let s=0;for(let k=a;k<z;k++)s+=mins[k];const v=s/(z-a);bars+=`<i class="${step===1&&isWE(P[a].d)?'we':''}" style="height:${Math.max(3,v/mx*100)}%"></i>`}
+  $('loadbar').innerHTML=bars;$('loadNote').textContent=step===1?'Each bar is one reading day; its height is the reading time.':`Each bar is about ${Math.round(step)} reading days; its height is the average reading time.`;
+  const iMax=mins.indexOf(mx),iMin=mins.indexOf(Math.min(...mins));
+  $('loadLegend').textContent=`Longest day ${rm(mx)} min (${P[iMax].r.map(readingLabel).join('; ')}). Shortest ${rm(mins[iMin])} min.`+(step===1&&we.length?' Gold bars are weekends.':'');
+  const w=[];
+  if(F.pace==='span'){const days=readingDays(F,1).days.length;if(P.length<days)w.push(`Your selection only fills ${P.length} of ${days} reading days, so some days are left empty.`)}
+  if(avg(mins)<2)w.push('Portions are very short, so many readings are only a few verses.');
+  if(avg(mins)>90)w.push('That is a lot of reading each day. A longer timeline might be kinder.');
+  if(F.pace==='minutes'&&P.length>=3650)w.push('At that pace this would take more than ten years; it stops at ten.');
+  warn.hidden=!w.length;warn.textContent=w.join(' ');
+  pv.innerHTML=P.slice(0,7).map(p=>`<div class="r"><div><b>${fmtD(p.d)}</b></div><div>${p.r.map(r=>`<div>${last.tracks.length>1?`<span class="tr">${esc(last.tracks[r[0]])}</span>`:''}${esc(readingLabel(r))}<small>${esc(readingHeads(r,3).join(' · '))}</small></div>`).join('')}</div><div class="small">${rm(p.r.reduce((a,r)=>a+r[1],0)/wpm)} min</div></div>`).join('');
+  $('createNote').textContent=`${num(P.length)} days of readings, ticked off one by one.`;
+}
+function autoName(){
+  const pn=presetName(F.books)||'Custom selection';
+  const sp=F.pace==='span'?(SPANS.find(s=>s[0]===F.span)||[0,`${F.span} days`])[1]:`${F.minWk} min a day`;
+  const ex=F.style!=='mix'&&F.style!=='mcheyne'?[F.dPs&&'daily Psalm',F.dPr&&'daily Proverbs'].filter(Boolean):[];
+  return `${pn} · ${SNAME[F.style]}${ex.length?' + '+ex.join(' & '):''} · ${sp}`;
+}
+function createPlan(){
+  clearTimeout(tmr);preview();
+  if(!last||last.error)return;
+  const P=last.portions;let c=0;const pc=[];
+  for(const p of P){c+=p.r.reduce((a,r)=>a+r[1],0);pc.push(p.d,c)}
+  const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  plan={id,name:F.name.trim()||autoName(),s:JSON.parse(JSON.stringify(F)),tracks:last.tracks,portions:P,skipped:[],pc,end:P[P.length-1].d,total:last.total,created:T0(),u:Date.now()};
+  plans[id]=plan;cur=id;persist(plan);show();window.scrollTo(0,0);toast('Plan created');
+}
+
+// ---------- storage (online: Supabase) ----------
+const SB_URL='https://zexpezpcexmlfkikbyjl.supabase.co',SB_KEY='sb_publishable_19wO-fPOGZYB_mT85PXbGQ_9jCTFwL2';
+let sb=null,me=null,guest=false,saving=false;const dirty=new Set();
+const K=()=>me?'brp.u.'+me.id:'brp.plans';
+function synced(){return new Set(LS.get(K()+'.sy',[]))}
+function saveLocal(){LS.set(K(),plans);LS.set(K()+'.cur',cur)}
+// Every change (new plan, tick, untick, skip, rename) lands here; signed-in changes are written to the database
+function persist(p){p.u=Date.now();plans[p.id]=p;saveLocal();if(me){dirty.add(p.id);setSave('saving');clearTimeout(persist.t);persist.t=setTimeout(pushDirty,600)}}
+async function pushDirty(){
+  if(!me||saving||!dirty.size)return;saving=true;
+  const ids=[...dirty].filter(id=>plans[id]);dirty.clear();
+  try{
+    if(ids.length){
+      const rows=ids.map(id=>({user_id:me.id,id,data:plans[id],updated_at:new Date(plans[id].u||Date.now()).toISOString()}));
+      const {error}=await sb.from('plans').upsert(rows,{onConflict:'user_id,id'});if(error)throw error;
+      const s=synced();ids.forEach(i=>s.add(i));LS.set(K()+'.sy',[...s]);
+    }
+    setSave('account');
+  }catch(e){ids.forEach(i=>dirty.add(i));setSave('offline');clearTimeout(pushDirty.t);pushDirty.t=setTimeout(pushDirty,20000)}
+  saving=false;if(dirty.size)pushDirty();
+}
+async function cloudDelete(id){
+  dirty.delete(id);const s=synced();s.delete(id);LS.set(K()+'.sy',[...s]);
+  if(me){const {error}=await sb.from('plans').delete().eq('id',id);if(error)toast('Could not delete it online. Please try again.')}
+}
+async function loadCloud(){
+  plans=LS.get(K(),{});cur=LS.get(K()+'.cur',null);
+  const {data,error}=await sb.from('plans').select('id,data');
+  if(error){setSave('offline');return}
+  const seen=new Set(),s=synced();
+  for(const row of data){seen.add(row.id);const v=row.data;if(!v||!v.id)continue;const l=plans[v.id];
+    if(!l||(v.u||0)>=(l.u||0))plans[v.id]=v;else dirty.add(v.id);s.add(v.id)}
+  for(const k of Object.keys(plans))if(!seen.has(k)){if(s.has(k)){delete plans[k];s.delete(k)}else dirty.add(k)}
+  LS.set(K()+'.sy',[...s]);saveLocal();
+  if(!plans[cur])cur=newest();
+  setSave('account');pushDirty();
+}
+const newest=()=>{const a=Object.values(plans).sort((a,b)=>(b.u||0)-(a.u||0));return a[0]?a[0].id:null};
+
+// ---------- account ----------
+function authMsg(t,err){const m=$('aMsg');m.textContent=t;m.className=err?'err':'ok';m.hidden=!t}
+function authTab(t){
+  authTab.cur=t;
+  document.querySelectorAll('[data-atab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.atab===t));
+  $('aConsent').hidden=t!=='up';$('aPw').hidden=t==='reset';$('aPwL').hidden=t==='reset';$('aForgot').hidden=t!=='in';
+  $('aPw').autocomplete=t==='up'?'new-password':'current-password';
+  $('aGo').textContent=t==='up'?'Create account':t==='reset'?'Send reset link':'Sign in';
+  $('aH').textContent=t==='up'?'Create your free account':t==='reset'?'Reset your password':'Welcome back';
+  authMsg('');
+}
+async function authSubmit(){
+  const email=$('aEmail').value.trim(),pw=$('aPw').value,t=authTab.cur,back=location.origin+location.pathname;
+  if(!/^\S+@\S+\.\S+$/.test(email))return authMsg('Please enter a valid email address.',1);
+  if(t!=='reset'&&pw.length<8)return authMsg('The password needs at least 8 characters.',1);
+  if(t==='up'&&!$('aOk').checked)return authMsg('Please agree to the privacy notice to create an account.',1);
+  $('aGo').disabled=true;
+  try{
+    if(t==='up'){
+      const {data,error}=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:back,data:{privacy_accepted:new Date().toISOString()}}});
+      if(error)throw error;
+      if(!data.session)authMsg('Almost done: we sent you an email. Click the link in it to confirm your account, then sign in here.');
+    }else if(t==='in'){
+      const {error}=await sb.auth.signInWithPassword({email,password:pw});
+      if(error)throw error;
+    }else{
+      const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:back});
+      if(error)throw error;
+      authMsg('If an account exists for that email, a reset link is on its way.');
+    }
+  }catch(e){
+    const m=String(e&&e.message||'');
+    authMsg(/confirm/i.test(m)?'Please confirm your email first: click the link we sent you.':/invalid login/i.test(m)?'That email and password don’t match.':/registered|exists/i.test(m)?'There is already an account with this email. Try signing in.':/rate|too many/i.test(m)?'Too many tries. Please wait a few minutes and try again.':'Something went wrong: '+m,1);
+  }
+  $('aGo').disabled=false;
+}
+async function setNewPw(){
+  const pw=$('nPw').value;if(pw.length<8){$('nMsg').textContent='At least 8 characters, please.';return}
+  const {error}=await sb.auth.updateUser({password:pw});
+  if(error){$('nMsg').textContent='Could not change it: '+error.message;return}
+  $('pwBox').hidden=true;toast('Password changed');
+}
+function renderAcct(){
+  const a=$('acct');
+  if(me)a.innerHTML=`<button class="btn ghost" id="acctBtn" aria-haspopup="true">Account</button>`;
+  else if(guest)a.innerHTML=`<button class="btn ghost" id="toAuth">Sign in or create account</button>`;
+  else a.innerHTML='';
+  $('acctMail').textContent=me?me.email:'';
+}
+function guestOffer(){
+  const g=LS.get('brp.plans',{}),n=Object.keys(g).length,box=$('moveBox');
+  if(!me||!n){box.hidden=true;return}
+  box.hidden=false;$('moveTxt').textContent=`This browser has ${n} plan${n>1?'s':''} made without an account.`;
+}
+function moveGuest(){
+  const g=LS.get('brp.plans',{});for(const p of Object.values(g)){plans[p.id]=p;persist(p)}
+  LS.set('brp.plans',{});LS.set('brp.plans.cur',null);$('moveBox').hidden=true;if(!plan){cur=newest();show()}else renderSel();toast('Plans moved to your account');
+}
+async function deleteAccount(){
+  const {error}=await sb.rpc('delete_my_account');
+  if(error){toast('Could not delete the account: '+error.message);return}
+  const k=K();try{localStorage.removeItem(k);localStorage.removeItem(k+'.cur');localStorage.removeItem(k+'.sy')}catch(e){}
+  $('acctBox').hidden=true;await sb.auth.signOut();toast('Your account and all its plans are deleted.');
+}
+async function onAuth(session){
+  const was=me&&me.id;me=session?session.user:null;
+  if((me&&me.id)===was)return;
+  if(me){guest=false;LS.set('brp.guest',0);await loadCloud()}
+  else{plans=guest?LS.get('brp.plans',{}):{};cur=guest?LS.get('brp.plans.cur',null):null}
+  plan=null;renderAcct();show();guestOffer();
+}
+
+// ---------- tracker helpers ----------
+const pw=p=>p.r.reduce((a,r)=>a+r[1],0);
+const done=p=>p.x.every(Boolean);
+function stats(){
+  const t=T0(),P=plan.portions;let dw=0,tw=0,late=0,ahead=0,lateR=0;
+  for(const p of P){p.r.forEach((r,i)=>{tw+=r[1];if(p.x[i])dw+=r[1];else if(p.d<t)lateR++});if(!done(p)&&p.d<t)late++;if(done(p)&&p.d>t)ahead++}
+  const curEnd=P.length?P[P.length-1].d:plan.end;
+  const dayNo=P.filter(p=>p.d<=t).length;
+  // streak
+  const ds=new Set();P.forEach(p=>p.x.forEach(x=>{if(x)ds.add(x)}));
+  let st=0,d=ds.has(t)?t:t-1;while(ds.has(d)){st++;d--}
+  const el=t-plan.s.start+1;let proj=null;
+  if(dw>0&&el>3&&dw<tw)proj=t+Math.ceil((tw-dw)/(dw/el));
+  return {t,dw,tw,late,lateR,ahead,curEnd,dayNo,st,proj};
+}
+function isRD(dn){return dayWeight(plan.s,dn)>0&&!plan.skipped.includes(dn)}
+function reflowUndone(k,from){
+  let d=from;const P=plan.portions;
+  for(let i=k;i<P.length;i++){if(done(P[i]))continue;let g=0;while(!isRD(d)&&g++<3700)d++;P[i].d=d;d++}
+  P.sort((a,b)=>a.d-b.d);
+}
+function skipDay(pi){
+  const p=plan.portions[pi],d0=p.d,t=T0();
+  if(!plan.skipped.includes(d0))plan.skipped.push(d0);
+  if($('skipMode').value==='keep'&&plan.end>Math.max(t,d0)){
+    rebalance(plan,Math.max(t,plan.s.start),plan.end);toast(`${fmtD(d0)} skipped. The rest is spread out so you still finish ${fmtS(plan.end)}.`);
+  } else {reflowUndone(pi,d0+1);toast(`${fmtD(d0)} skipped. Readings moved on a day; you now finish ${fmtS(plan.portions[plan.portions.length-1].d)}.`)}
+  persist(plan);renderTracker();
+}
+function unskip(dn){
+  plan.skipped=plan.skipped.filter(d=>d!==dn);
+  const k=plan.portions.findIndex(p=>p.d>dn&&!done(p));
+  if(k>=0)reflowUndone(k,dn);
+  persist(plan);renderTracker();toast('Skip undone');
+}
+function restartToday(){
+  const t=T0(),k=plan.portions.findIndex(p=>!done(p)&&p.d<t);if(k<0)return;
+  reflowUndone(k,t);persist(plan);renderTracker();toast(`Open readings now start today. You finish ${fmtS(plan.portions[plan.portions.length-1].d)}.`);
+}
+function spreadOut(){
+  const t=T0();
+  if(plan.end<t){toast('Your planned finish date has passed, so use “Restart from today” instead.');return}
+  rebalance(plan,Math.max(t,plan.s.start),plan.end);persist(plan);renderTracker();toast(`Open readings spread over the days left. You still finish ${fmtS(plan.end)}.`);
+}
+function link(r){return `https://www.biblegateway.com/passage/?search=${encodeURIComponent(readingLinkQuery(r))}&version=${encodeURIComponent(plan.s.ver)}`}
+function readHtml(pi,ri){
+  const p=plan.portions[pi],r=p.r[ri],ok=!!p.x[ri],trk=plan.tracks.length>1?plan.tracks[r[0]]:'';
+  return `<label class="rd${ok?' ok':''}"><input type="checkbox" data-p="${pi}" data-r="${ri}"${ok?' checked':''}><span>${trk?`<span class="trk">${esc(trk)}</span>`:''}<span class="ref"><a href="${esc(link(r))}" target="_blank" rel="noopener">${esc(readingLabel(r))}</a></span><small>${esc(readingHeads(r,3).join(' · '))}</small></span></label>`;
+}
+const mins=p=>{const m=pw(p)/plan.s.wpm;return m<1?'<1':String(Math.round(m))};
+
+// ---------- tracker render ----------
+function renderHero(){
+  const S=stats(),s=plan.s,pct=S.tw?S.dw/S.tw*100:0;
+  if(document.activeElement!==$('tName'))$('tName').textContent=plan.name;
+  const pn=presetName(s.books)||`${s.books.length} books`;
+  $('tMeta').textContent=`${SNAME[s.style]} · ${pn} · ${s.ver} · ${fmtS(s.start)} to ${fmtS(plan.end)}`;
+  $('tPct').textContent=(pct>0&&pct<1?'<1':Math.round(pct))+'%';
+  const nDone=plan.portions.filter(done).length;
+  $('tPctSub').textContent=`read · ${num(nDone)} of ${num(plan.portions.length)} days ticked`;
+  const status=S.late?[`${S.late} day${S.late>1?'s':''} behind`,`${S.lateR} open reading${S.lateR>1?'s':''} from earlier days`,'warn']:S.ahead?[`${S.ahead} day${S.ahead>1?'s':''} ahead`,'read ahead of schedule','']:[S.t<s.start?'Not started':'On track',S.t<s.start?`starts ${fmtD(s.start)}`:'all caught up','' ];
+  const fin=[fmtS(S.curEnd),S.curEnd>plan.end?`finish now · ${S.curEnd-plan.end} day${S.curEnd-plan.end>1?'s':''} after the planned ${fmtS(plan.end)}`:'finish date'];
+  if(S.proj&&S.late)fin[1]+=` · at your pace, ${fmtS(S.proj)}`;
+  const left=(S.tw-S.dw)/s.wpm/60;
+  $('tFigs').innerHTML=[S.t<s.start?[`${num(plan.portions.length)} days`,'of readings in this plan']:[`Day ${num(Math.min(S.dayNo,plan.portions.length))} of ${num(plan.portions.length)}`,'reading days'],status,fin,[S.st?`${S.st} day${S.st>1?'s':''}`:`${left<1?Math.round(left*60)+' min':num(left)+' h'}`,S.st?'reading streak':'of reading left']].map(([b,sp,c])=>`<div class="${c||''}"><b>${b}</b><span>${sp}</span></div>`).join('');
+  drawChart(S);drawTimeline(S);
+}
+function drawChart(S){
+  const svg=$('chart'),W=svg.clientWidth||600,H=svg.clientHeight||300,L=42,R=12,Tp=12,B=28;
+  const x0=plan.s.start,x1=Math.max(plan.end,S.curEnd,S.t)+1;
+  const X=d=>L+(d-x0)/(x1-x0)*(W-L-R),Y=f=>Tp+(1-f)*(H-Tp-B),tw=S.tw||1;
+  let g='';
+  for(const f of [0,.25,.5,.75,1])g+=`<line x1="${L}" x2="${W-R}" y1="${Y(f)}" y2="${Y(f)}" stroke="#ffffff22"/><text x="${L-8}" y="${Y(f)+4}" text-anchor="end" font-size="12" fill="#f1dbe0">${f*100}%</text>`;
+  // month ticks
+  const span=x1-x0,stepM=span>800?6:span>400?3:span>120?1:0;
+  const ticks=[];
+  if(stepM){let [y,m]=ymd(x0);m++;if(m>11){m=0;y++}for(;;){const d=dnOf(y,m,1);if(d>=x1)break;if(m%stepM===0)ticks.push([d,m===0?String(y):MON[m]]);m++;if(m>11){m=0;y++}}}
+  else{for(let d=x0;d<x1;d+=Math.max(7,Math.round(span/6)))ticks.push([d,`${MON[ymd(d)[1]]} ${ymd(d)[2]}`])}
+  let lastX=-99;for(const [d,l] of ticks){const x=X(d);if(x-lastX<44)continue;lastX=x;g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="#f1dbe0">${l}</text>`}
+  // planned
+  let pd=`M${X(x0)},${Y(0)}`;for(let i=0;i<plan.pc.length;i+=2)pd+=`L${X(plan.pc[i]+1)},${Y(plan.pc[i+1]/tw)}`;
+  g+=`<path d="${pd}" fill="none" stroke="#ffffff99" stroke-width="2" stroke-dasharray="6 5"/>`;
+  // actual
+  const ev={};plan.portions.forEach(p=>p.x.forEach((x,i)=>{if(x){const d=Math.max(x0,Math.min(x,S.t));ev[d]=(ev[d]||0)+p.r[i][1]}}));
+  let c=0,ad=`M${X(x0)},${Y(0)}`;for(const d of Object.keys(ev).map(Number).sort((a,b)=>a-b)){c+=ev[d];ad+=`L${X(d+1)},${Y(c/tw)}`}
+  const tx=Math.max(x0,Math.min(S.t+1,x1));if(S.t>=x0)ad+=`L${X(tx)},${Y(c/tw)}`;
+  // current schedule
+  const fut={};let carry=0;plan.portions.forEach(p=>p.x.forEach((x,i)=>{if(!x){if(p.d<S.t)carry+=p.r[i][1];else fut[p.d]=(fut[p.d]||0)+p.r[i][1]}}));
+  let cs=S.dw,cd=`M${X(Math.max(x0,S.t))},${Y(cs/tw)}`;
+  if(carry){cs+=carry;cd+=`L${X(Math.max(x0,S.t)+1)},${Y(cs/tw)}`}
+  for(const d of Object.keys(fut).map(Number).sort((a,b)=>a-b)){cs+=fut[d];cd+=`L${X(d+1)},${Y(cs/tw)}`}
+  g+=`<path d="${cd}" fill="none" stroke="var(--gold)" stroke-width="2" stroke-dasharray="2 4" stroke-linecap="round"/>`;
+  g+=`<path d="${ad}" fill="none" stroke="var(--gold)" stroke-width="3.5" stroke-linejoin="round"/>`;
+  if(S.t>=x0&&S.t<=x1){const x=X(S.t+.5);g+=`<line x1="${x}" x2="${x}" y1="${Tp}" y2="${H-B}" stroke="#ffffff" stroke-width="1.5"/><circle cx="${X(tx)}" cy="${Y(S.dw/tw)}" r="5" fill="var(--gold)" stroke="#fff" stroke-width="2"/><text x="${x+6}" y="${Tp+12}" font-size="12" fill="#fff" ${x>W-80?'text-anchor="end" dx="-12"':''}>Today</text>`}
+  const ex=X(S.curEnd+1);g+=`<circle cx="${ex}" cy="${Y(1)}" r="4" fill="var(--gold)"/>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+}
+function drawTimeline(S){
+  const x0=plan.s.start,x1=Math.max(plan.end,S.curEnd,S.t)+1,P=d=>Math.max(0,Math.min(100,(d-x0)/(x1-x0)*100));
+  // where the reader is: date in the plan's own schedule that matches words read
+  let at=x0;for(let i=0;i<plan.pc.length;i+=2){if(plan.pc[i+1]<=S.dw)at=plan.pc[i]+1;else break}
+  let h=`<i class="el" style="width:${P(S.t+1)}%"></i><i class="dn" style="width:${P(at)}%"></i>`;
+  if(S.curEnd>plan.end)h+=`<i class="ext" style="left:${P(plan.end+1)}%;width:${P(S.curEnd+1)-P(plan.end+1)}%"></i>`;
+  for(const d of plan.skipped)h+=`<i class="sk" style="left:${P(d)}%"></i>`;
+  if(S.t>=x0&&S.t<x1)h+=`<i class="nowm" style="left:${P(S.t)}%"></i>`;
+  $('tlbar').innerHTML=h;
+  $('tlax').innerHTML=`<span>Start ${fmtS(x0)}</span><span>${S.dw?`Reading as far as ${fmtS(at)} in the plan`:''}</span><span>${S.curEnd>plan.end?`Planned ${fmtS(plan.end)} · now ${fmtS(S.curEnd)}`:`Finish ${fmtS(plan.end)}`}</span>`;
+}
+function renderToday(){
+  const S=stats(),t=S.t,P=plan.portions,box=$('todayBox');
+  const idx=P.map((p,i)=>i).filter(i=>P[i].d===t);
+  let h='<div>';
+  if(S.dw>=S.tw){h+=`<h2>Finished</h2><p>Every reading in this plan is ticked. Well done.</p>`}
+  else if(t<plan.s.start){const i0=0;h+=`<h2>Starts ${fmtD(plan.s.start,true)}</h2><p class="small">Your first reading:</p>${P[i0].r.map((r,ri)=>readHtml(i0,ri)).join('')}`}
+  else if(idx.length){h+=`<h2>Today · ${fmtD(t)}</h2>`+idx.map(i=>P[i].r.map((r,ri)=>readHtml(i,ri)).join('')).join('')+`<p class="small">About ${idx.reduce((a,i)=>a+pw(P[i]),0)/plan.s.wpm<1?'1':Math.round(idx.reduce((a,i)=>a+pw(P[i]),0)/plan.s.wpm)} min</p>`}
+  else{const n=P.findIndex(p=>p.d>t&&!done(p));h+=`<h2>No reading today</h2>`+(n>=0?`<p class="small">Next: ${fmtD(P[n].d)}</p>${P[n].r.map((r,ri)=>readHtml(n,ri)).join('')}`:'')}
+  if(S.late)h+=`<div class="notice"><p style="margin:0 0 10px"><b>${S.lateR} reading${S.lateR>1?'s':''}</b> from earlier days ${S.lateR>1?'are':'is'} still open.</p><div class="acts"><button class="btn" id="restartBtn">Restart from today</button>${plan.end>=t?'<button class="btn" id="spreadBtn">Spread over the days left</button>':''}<button class="btn" id="showOpen">Show them</button></div></div>`;
+  h+='</div><div class="acts">';
+  const skippable=idx.filter(i=>!done(P[i]));
+  if(skippable.length)h+=`<button class="btn" data-skip="${skippable[0]}">Skip today</button>`;
+  h+='</div>';box.innerHTML=h;
+}
+function monthKey(dn){const [y,m]=ymd(dn);return y*12+m}
+function listItems(){
+  const f=$('filter').value,t=T0(),items=[];
+  plan.portions.forEach((p,i)=>{if(f==='up'&&p.d<t)return;if(f==='open'&&done(p))return;items.push({d:p.d,i})});
+  if(f!=='open')plan.skipped.forEach(d=>{if(f==='up'&&d<t)return;items.push({d,sk:1})});
+  return items.sort((a,b)=>a.d-b.d||(a.sk?-1:1));
+}
+function rowHtml(it){
+  const t=T0();
+  if(it.sk)return `<div class="row skipped"><div class="dt"><b>${fmtD(it.d)}</b></div><div style="padding-top:8px">Skipped. Readings moved on.</div><div class="side"><button class="btn skip" data-unskip="${it.d}">Undo</button></div></div>`;
+  const p=plan.portions[it.i],ad=done(p);
+  return `<div class="row${p.d===t?' now':''}${!ad&&p.d<t?' late':''}${ad?' alldone':''}" id="row${it.i}"><div class="dt"><b>${fmtD(p.d)}</b>Day ${it.i+1}</div><div>${p.r.map((r,ri)=>readHtml(it.i,ri)).join('')}</div><div class="side"><span>${mins(p)} min</span>${ad?'':`<button class="btn skip" data-skip="${it.i}">Skip</button>`}</div></div>`;
+}
+function monthHead(k,its){
+  const ps=its.filter(x=>!x.sk).map(x=>plan.portions[x.i]),dn=ps.filter(done).length;
+  return `<h3>${MONL[k%12]} ${Math.floor(k/12)}</h3><span>${dn} of ${ps.length} days read</span><span class="mbar"><i style="width:${ps.length?dn/ps.length*100:0}%"></i></span>`;
+}
+function renderList(){
+  if($('view').value==='cal'){$('list').hidden=true;$('calBox').hidden=false;renderCal();return}
+  $('list').hidden=false;$('calBox').hidden=true;
+  const items=listItems(),groups=new Map(),t=T0();
+  for(const it of items){const k=monthKey(it.d);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(it)}
+  const keys=[...groups.keys()],tk=monthKey(t);
+  let openK=keys.filter(k=>k===tk||k===monthKey(t+20));if(!openK.length)openK=keys.slice(0,1);
+  if($('filter').value==='open')openK=keys.slice(0,2);
+  $('list').innerHTML=keys.length?keys.map(k=>`<details class="mo" data-k="${k}"${openK.includes(k)?' open':''}><summary>${monthHead(k,groups.get(k))}</summary><div class="mb">${openK.includes(k)?groups.get(k).map(rowHtml).join(''):''}</div></details>`).join(''):'<p class="small" style="padding:16px 0">Nothing to show here.</p>';
+  renderList.groups=groups;
+}
+function renderCal(){
+  const P=plan.portions,t=T0();
+  if(calM==null){calM=monthKey(Math.max(Math.min(t,P[P.length-1].d),P[0].d))}
+  const y=Math.floor(calM/12),m=calM%12,first=dnOf(y,m,1),lastD=dnOf(m===11?y+1:y,(m+1)%12,1)-1;
+  const byD=new Map();P.forEach((p,i)=>{if(!byD.has(p.d))byD.set(p.d,[]);byD.get(p.d).push(i)});
+  const sk=new Set(plan.skipped);
+  let h=`<div class="calnav"><button class="btn" id="calPrev" aria-label="Previous month">‹</button><h3>${MONL[m]} ${y}</h3><button class="btn" id="calNext" aria-label="Next month">›</button></div><div class="cal">`+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="h">${d}</div>`).join('');
+  const lead=(dow(first)+6)%7;
+  for(let i=0;i<lead;i++)h+='<div class="c out"></div>';
+  for(let d=first;d<=lastD;d++){
+    const ids=byD.get(d)||[],ad=ids.length&&ids.every(i=>done(P[i])),late=ids.some(i=>!done(P[i]))&&d<t;
+    const refs=ids.map(i=>P[i].r.map(readingLabel).join('; ')).join('; ');
+    h+=`<div class="c${d===t?' now':''}${ad?' done':''}${late?' late':''}${sk.has(d)?' sk':''}"><div class="n"><span>${ymd(d)[2]}</span>${ids.length?`<input type="checkbox" data-day="${d}" aria-label="Mark ${fmtD(d)} read"${ad?' checked':''}>`:''}</div><div class="rf">${sk.has(d)?'Skipped':esc(refs)}</div></div>`;
+  }
+  $('calBox').innerHTML=h+'</div>';
+}
+function renderSel(){
+  const ps=Object.values(plans).sort((a,b)=>(a.created||0)-(b.created||0)||(a.u-b.u));
+  const s=$('planSel');s.hidden=!ps.length;$('newBtn').hidden=!ps.length;
+  s.innerHTML=ps.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')+(plan?'':'<option value="" selected>New plan…</option>');
+  if(plan)s.value=plan.id;
+}
+function renderTracker(){renderHero();renderToday();renderList();renderSel();setSave(me?saveMode:'browser')}
+function show(){
+  $('loading').hidden=true;
+  const out=!me&&!guest;$('auth').hidden=!out;
+  if(out){$('builder').hidden=true;$('tracker').hidden=true;$('planSel').hidden=true;$('newBtn').hidden=true;return}
+  plan=cur&&plans[cur]?plans[cur]:null;
+  $('builder').hidden=!!plan;$('tracker').hidden=!plan;
+  if(plan){calM=null;renderTracker()}else{renderSel();syncForm();preview()}
+}
+function tick(pi,ri,on){
+  const p=plan.portions[pi];if(!p)return;p.x[ri]=on?T0():0;persist(plan);
+  renderHero();renderToday();
+  if($('view').value==='cal'){renderCal();return}
+  const row=$('row'+pi);if(row){const it={d:p.d,i:pi};row.outerHTML=rowHtml(it)}
+  const k=monthKey(p.d),det=document.querySelector(`details.mo[data-k="${k}"]`);
+  if(det&&renderList.groups)det.querySelector('summary').innerHTML=monthHead(k,renderList.groups.get(k)||[]);
+}
+function parseBackup(txt){
+  try{
+    const o=JSON.parse(txt.trim()),p=o&&o.plan;
+    if(!p||typeof p.id!=='string'||!/^[\w-]{1,40}$/.test(p.id)||!Array.isArray(p.portions)||!p.portions.length||!p.s||!Array.isArray(p.tracks))return null;
+    const okNum=x=>typeof x==='number'&&isFinite(x);
+    for(const q of p.portions){if(!okNum(q.d)||!Array.isArray(q.r)||!Array.isArray(q.x))return null;
+      for(const r of q.r){if(!Array.isArray(r)||r.length<7||(r.length-2)%5||!r.every(okNum))return null;for(let k=2;k<r.length;k+=5){const b=r[k];if(b<0||b>65||!VW[b][r[k+1]-1]||!VW[b][r[k+3]-1])return null}}}
+    if(!Array.isArray(p.pc))p.pc=[];if(!Array.isArray(p.skipped))p.skipped=[];
+    p.name=String(p.name||'Restored plan').slice(0,80);p.tracks=p.tracks.map(String);p.s.ver=String(p.s.ver||'NIV').replace(/[^\w-]/g,'');
+    p.sy=0;return p;
+  }catch(e){return null}
+}
+function planText(){return plan.portions.map((p,i)=>`${isoOf(p.d)}\tDay ${i+1}\t${p.r.map(r=>(plan.tracks.length>1?plan.tracks[r[0]]+': ':'')+readingLabel(r)).join(' | ')}\t${mins(p)} min\t${done(p)?'done':''}`).join('\n')}
+
+// ---------- events ----------
+function bind(){
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
+    if(ds.atab){authTab(ds.atab);return}
+    if(ds.span){F.span=+ds.span;F.pace='span';changed()}
+    else if(ds.dow){const i=+ds.dow;F.dow[i]=F.dow[i]?0:1;changed()}
+    else if(ds.preset){F.books=PRESETS[+ds.preset][1]();changed()}
+    else if(ds.book){const k=+ds.book,s=new Set(F.books);s.has(k)?s.delete(k):s.add(k);F.books=[...s].sort((a,b)=>a-b);changed()}
+    else if(ds.cat){const c=CATS[+ds.cat].b,s=new Set(F.books),all=c.every(x=>s.has(x));c.forEach(x=>all?s.delete(x):s.add(x));F.books=[...s].sort((a,b)=>a-b);changed()}
+    else if(ds.style){F.style=ds.style;changed()}
+    else if(ds.start){const t=T0(),[y]=ymd(t);F.start=ds.start==='today'?t:ds.start==='monday'?t+((8-dow(t))%7||7):dnOf(ymd(t)[1]===0&&ymd(t)[2]===1?y:y+1,0,1);changed()}
+    else if(ds.skip!=null){skipDay(+ds.skip)}
+    else if(ds.unskip!=null){unskip(+ds.unskip)}
+    else switch(b.id){
+      case 'paceSpan':F.pace='span';changed();break;
+      case 'paceMin':F.pace='minutes';changed();break;
+      case 'createBtn':createPlan();break;
+      case 'newBtn':plan=null;cur=null;saveLocal();show();window.scrollTo(0,0);break;
+      case 'editBtn':F=JSON.parse(JSON.stringify(plan.s));F.name='';F.start=T0();plan=null;cur=null;show();window.scrollTo(0,0);toast('Settings copied. Adjust them and create a new plan.');break;
+      case 'restartBtn':restartToday();break;
+      case 'spreadBtn':spreadOut();break;
+      case 'showOpen':$('filter').value='open';$('view').value='list';renderList();$('list').scrollIntoView({behavior:'smooth'});break;
+      case 'calPrev':calM--;renderCal();break;
+      case 'calNext':calM++;renderCal();break;
+      case 'copyBtn':try{navigator.clipboard.writeText(planText()).then(()=>toast('Plan copied. Paste it into a sheet or a note.'),()=>toast('Copying was blocked here.'))}catch(_){toast('Copying was blocked here.')}break;
+      case 'csvBtn':{const rows=[['Date','Day','Readings','Minutes','Done']].concat(plan.portions.map((p,i)=>[isoOf(p.d),i+1,p.r.map(r=>(plan.tracks.length>1?plan.tracks[r[0]]+': ':'')+readingLabel(r)).join(' | '),mins(p),done(p)?'yes':'']));
+        const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+        const el=document.createElement('a');el.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));el.download=(plan.name.replace(/[^\w \-]+/g,'').trim().slice(0,60)||'bible-plan')+'.csv';document.body.appendChild(el);el.click();el.remove();break}
+      case 'aGuest':guest=true;LS.set('brp.guest',1);plans=LS.get('brp.plans',{});cur=LS.get('brp.plans.cur',null);renderAcct();show();window.scrollTo(0,0);break;
+      case 'toAuth':guest=false;LS.set('brp.guest',0);plan=null;renderAcct();show();window.scrollTo(0,0);break;
+      case 'acctBtn':$('acctBox').hidden=false;break;
+      case 'acctClose':$('acctBox').hidden=true;break;
+      case 'signOut':$('acctBox').hidden=true;sb.auth.signOut();break;
+      case 'delAcct':if(b.dataset.arm){deleteAccount()}else{b.dataset.arm=1;b.textContent='Tap again: delete my account and all plans for good';setTimeout(()=>{b.dataset.arm='';b.textContent='Delete my account'},5000)}break;
+      case 'nGo':setNewPw();break;
+      case 'moveGo':moveGuest();break;
+      case 'moveNo':$('moveBox').hidden=true;break;
+      case 'backupBtn':try{navigator.clipboard.writeText(JSON.stringify({brp:1,plan})).then(()=>toast('Backup copied. Paste it into “Restore from a backup” on your other device.'),()=>toast('Copying was blocked here.'))}catch(_){toast('Copying was blocked here.')}break;
+      case 'restoreOpen':case 'restoreOpen2':$('restoreTxt').value='';$('restoreErr').hidden=true;$('restoreBox').hidden=false;$('restoreTxt').focus();break;
+      case 'restoreCancel':$('restoreBox').hidden=true;break;
+      case 'restoreGo':{const p=parseBackup($('restoreTxt').value);
+        if(!p){$('restoreErr').textContent='That doesn’t look like a plan backup. Copy it again and paste the whole text.';$('restoreErr').hidden=false;break}
+        plans[p.id]=p;cur=p.id;persist(p);$('restoreBox').hidden=true;show();window.scrollTo(0,0);toast('Plan restored');break}
+      case 'delBtn':
+        if(b.dataset.arm){const id=plan.id;delete plans[id];cloudDelete(id);cur=newest();saveLocal();show();toast('Plan deleted')}
+        else{b.dataset.arm=1;b.textContent='Tap again to delete for good';setTimeout(()=>{b.dataset.arm='';b.textContent='Delete this plan'},4000)}
+        break;
+    }
+  });
+  document.addEventListener('change',e=>{
+    const el=e.target;
+    if(el.dataset.p!=null){tick(+el.dataset.p,+el.dataset.r,el.checked);return}
+    if(el.dataset.day!=null){const d=+el.dataset.day;plan.portions.forEach(p=>{if(p.d===d)p.x=p.x.map(()=>el.checked?T0():0)});persist(plan);renderHero();renderToday();renderCal();return}
+    switch(el.id){
+      case 'start':if(el.value){F.start=dnFromIso(el.value);changed()}break;
+      case 'spanDays':{const v=Math.max(1,Math.min(3650,+el.value||1));F.span=v;changed();break}
+      case 'endDate':if(el.value){const v=dnFromIso(el.value)-F.start+1;if(v>=1){F.span=Math.min(3650,v);changed()}}break;
+      case 'minWk':F.minWk=Math.max(0,+el.value||0);changed();break;
+      case 'minWe':F.minWe=Math.max(0,+el.value||0);changed();break;
+      case 'weLoad':F.weLoad=+el.value;changed();break;
+      case 'wpm':F.wpm=+el.value;changed();break;
+      case 'mixPs':F.style==='mix'?F.mixPs=el.checked:F.dPs=el.checked;changed();break;
+      case 'mixPr':F.style==='mix'?F.mixPr=el.checked:F.dPr=el.checked;changed();break;
+      case 'ver':F.ver=el.value;changed();break;
+      case 'pname':F.name=el.value;LS.set('brp.form',F);break;
+            case 'planSel':if(el.value){cur=el.value;saveLocal();show()}break;
+      case 'view':case 'filter':renderList();break;
+    }
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('restoreBox').hidden=true;$('acctBox').hidden=true}});
+  $('authForm').addEventListener('submit',e=>{e.preventDefault();authSubmit()});
+  $('tName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
+  $('tName').addEventListener('blur',e=>{const v=e.target.textContent.trim().slice(0,80);if(v&&plan&&v!==plan.name){plan.name=v;persist(plan);renderSel()}else if(plan)e.target.textContent=plan.name});
+  document.addEventListener('toggle',e=>{
+    const d=e.target;if(!d.classList||!d.classList.contains('mo')||!d.open)return;
+    const mb=d.querySelector('.mb');if(mb&&!mb.innerHTML&&renderList.groups)mb.innerHTML=(renderList.groups.get(+d.dataset.k)||[]).map(rowHtml).join('');
+  },true);
+  const ro=new ResizeObserver(()=>{if(plan&&!$('tracker').hidden)drawChart(stats())});ro.observe($('chart'));
+}
+
+async function boot(){
+  try{
+    const res=await fetch('bible-data.json');
+    const rd=res.body&&res.body.getReader?res.body.getReader():null;let txt;
+    if(rd){const parts=[];let got=0;const dec=new TextDecoder();for(;;){const {done:dn,value}=await rd.read();if(dn)break;got+=value.length;parts.push(dec.decode(value,{stream:true}));$('loadMsg').textContent=`Loading the Bible text index… ${Math.round(got/1024)} KB`}parts.push(dec.decode());txt=parts.join('')}
+    else txt=await res.text();
+    const D=JSON.parse(txt);BOOKS=D.BOOKS;VW=D.VW;HD=D.HD;PR=D.PR;MS=D.MS||[];
+  }catch(e){$('loadMsg').textContent='The Bible index could not be loaded. Please reload the page.';return}
+  initEngine();
+  F=Object.assign(defaults(),LS.get('brp.form',{}));
+  guest=!!LS.get('brp.guest',0);
+  buildForm();bind();authTab('in');
+  if(!window.supabase){$('loadMsg').textContent='The sign-in service could not be loaded. Please check your connection and reload.';return}
+  sb=window.supabase.createClient(SB_URL,SB_KEY);
+  sb.auth.onAuthStateChange((ev,session)=>{
+    if(ev==='PASSWORD_RECOVERY'){$('pwBox').hidden=false;$('nPw').focus()}
+    setTimeout(()=>onAuth(session),0);
+  });
+  const {data}=await sb.auth.getSession();
+  if(!data.session){plans=guest?LS.get('brp.plans',{}):{};cur=guest?LS.get('brp.plans.cur',null):null;renderAcct();show()}
+  window.addEventListener('online',pushDirty);
+}
+boot();
+
+}
+</script>
+</body>
+</html>
