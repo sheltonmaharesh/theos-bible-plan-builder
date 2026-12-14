@@ -11,6 +11,7 @@ Build a Bible reading plan that fits your life, then tick it off day by day.
 - **Together:** groups joined by an invite link or code, with overall group progress; accountability partners who see each other’s daily, weekly and overall progress. Everyone keeps their own plan; progress is compared fairly as a share of each person’s plan.
 - **Contact & feedback and giving:** a message form on every page (no personal email shown) and an optional, gentle giving pop-up with bank-transfer QR code.
 - **Themes:** light, dark or automatic (follows your phone), in 18 colour themes: classic, seasonal (falling snow, Christmas), pink & pastel, nature and kids.
+- **Quick start:** ready-made plans such as Gospels in 30 days and New Testament in 90 days.
 - **Kids and preteens:** story plans with child-friendly titles (Bible stories, Jesus stories, The big story, Luke & Acts, Proverbs).
 - **Print or save as PDF:** a printable plan with a tick box for every reading.
 - **About the app** and **Why I built this:** how the planner works, and the story behind it.
@@ -36,6 +37,7 @@ supabase.js           Supabase client library 2.120.0 (served locally, no CDN)
 qrcode.js             QR code library 1.5.2 for the bank-transfer code
 fonts/                Literata and Inter (served locally, no Google Fonts)
 _headers              hosting settings (Cloudflare Pages)
+_redirects            page addresses (/story, /about, ...) all serve index.html
 supabase/schema.sql   tables (plans, feedback, progress, groups, partners, heartbeat), privacy rules, functions
 .github/workflows/    keep-alive.yml: daily call that stops the free database pausing
 source/               template.html, engine.js, app.js, build.py, tools/build_bible_data.py

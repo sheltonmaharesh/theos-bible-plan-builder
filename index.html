@@ -10,11 +10,11 @@
 try{if(/\.netlify\.app$/.test(location.hostname)){var g=localStorage.getItem('brp.guest')==='1',pl=JSON.parse(localStorage.getItem('brp.plans')||'{}');if(g&&Object.keys(pl).length)window.__moved=1;else location.replace('https://theos-bible-plan.pages.dev'+location.pathname+location.search+location.hash)}}catch(e){}</script>
 <script>try{var t=JSON.parse(localStorage.getItem('brp.theme')||'{}'),r=document.documentElement;if(t.pal&&t.pal!=='burgundy')r.setAttribute('data-pal',t.pal);if(t.mode==='light'||t.mode==='dark')r.setAttribute('data-theme',t.mode)}catch(e){}</script>
 <style>
-@font-face{font-family:Literata;font-weight:500;font-display:swap;src:url(fonts/literata-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:Literata;font-weight:600 700;font-display:swap;src:url(fonts/literata-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:Inter;font-weight:600 700;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Literata;font-weight:500;font-display:swap;src:url(/fonts/literata-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Literata;font-weight:600 700;font-display:swap;src:url(/fonts/literata-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(/fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(/fonts/inter-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:600 700;font-display:swap;src:url(/fonts/inter-latin-600-normal.woff2) format("woff2")}
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#140d10);--ink:light-dark(#1f1517,#f3ece9);--mute:light-dark(#6c5f62,#b7aaad);--line:light-dark(#ebe3e1,#34262a);--panel:light-dark(#faf6f5,#1c1316);--ox:light-dark(#5c1a2b,#2b0c15);--ox2:light-dark(#7a2338,#3d1220);--gink:light-dark(#8a620c,#e8bd4c);--onox:#f1dbe0;--onox2:#f7ebed;--gold:#e0ad2a;--navon:light-dark(#5c1a2b,#e0ad2a);--g1:#7a2338;--g2:#5c1a2b;--band2:light-dark(#661d30,#310e19);--pat:none;--patsz:auto;--motif:var(--m-book);--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none;--late:light-dark(#b4401f,#ff8a6a);--serif:"Literata",Georgia,serif;--m-book:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Cg fill=%22none%22 stroke=%22%23fff%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-opacity=%22.13%22 stroke-width=%225%22%3E%3Cpath d=%22M100 58c-22-14-50-16-72-10v104c22-6 50-4 72 10 22-14 50-16 72-10V48c-22-6-50-4-72 10z%22/%3E%3Cpath d=%22M100 58v104%22/%3E%3Cpath d=%22M44 74c14-3 28-2 40 3M44 96c14-3 28-2 40 3M116 77c12-5 26-6 40-3M116 99c12-5 26-6 40-3%22/%3E%3C/g%3E%3C/svg%3E");--m-star:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Cg fill=%22%23f0c24b%22 fill-opacity=%22.16%22%3E%3Cpath d=%22M100 22l14 50 50 14-50 14-14 50-14-50-50-14 50-14z%22/%3E%3C/g%3E%3Cg fill=%22%23fff%22 fill-opacity=%22.14%22%3E%3Ccircle cx=%22160%22 cy=%2240%22 r=%224%22/%3E%3Ccircle cx=%2240%22 cy=%22150%22 r=%223%22/%3E%3Ccircle cx=%22168%22 cy=%22150%22 r=%222.5%22/%3E%3C/g%3E%3C/svg%3E");--m-heart:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Cpath d=%22M100 168C60 138 26 112 26 76c0-24 18-42 40-42 15 0 27 8 34 20 7-12 19-20 34-20 22 0 40 18 40 42 0 36-34 62-74 92z%22 fill=%22%23fff%22 fill-opacity=%22.09%22/%3E%3Cpath d=%22M152 40c-9-7-21-4-24 6-3-10-15-13-24-6%22 fill=%22none%22 stroke=%22%23fff%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-opacity=%22.15%22 stroke-width=%224%22/%3E%3C/svg%3E");--m-flower:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Cellipse cx=%22134.0%22 cy=%2296.0%22 rx=%2224.5%22 ry=%2216.3%22 transform=%22rotate(0 134.0 96.0)%22 fill=%22%23fff%22 fill-opacity=%220.1%22/%3E%3Cellipse cx=%22110.5%22 cy=%22128.3%22 rx=%2224.5%22 ry=%2216.3%22 transform=%22rotate(72 110.5 128.3)%22 fill=%22%23fff%22 fill-opacity=%220.1%22/%3E%3Cellipse cx=%2272.5%22 cy=%22116.0%22 rx=%2224.5%22 ry=%2216.3%22 transform=%22rotate(144 72.5 116.0)%22 fill=%22%23fff%22 fill-opacity=%220.1%22/%3E%3Cellipse cx=%2272.5%22 cy=%2276.0%22 rx=%2224.5%22 ry=%2216.3%22 transform=%22rotate(216 72.5 76.0)%22 fill=%22%23fff%22 fill-opacity=%220.1%22/%3E%3Cellipse cx=%22110.5%22 cy=%2263.7%22 rx=%2224.5%22 ry=%2216.3%22 transform=%22rotate(288 110.5 63.7)%22 fill=%22%23fff%22 fill-opacity=%220.1%22/%3E%3Ccircle cx=%22100%22 cy=%2296%22 r=%2218%22 fill=%22%23fff%22 fill-opacity=%22.14%22/%3E%3Cellipse cx=%22172.0%22 cy=%22160.0%22 rx=%228.6%22 ry=%225.8%22 transform=%22rotate(0 172.0 160.0)%22 fill=%22%23fff%22 fill-opacity=%220.1%22/%3E%3Cellipse cx=%22163.7%22 cy=%22171.4%22 rx=%228.6%22 ry=%225.8%22 transform=%22rotate(72 163.7 171.4)%22 fill=%22%23fff%22 fill-opacity=%220.1%22/%3E%3Cellipse cx=%22150.3%22 cy=%22167.1%22 rx=%228.6%22 ry=%225.8%22 transform=%22rotate(144 150.3 167.1)%22 fill=%22%23fff%22 fill-opacity=%220.1%22/%3E%3Cellipse cx=%22150.3%22 cy=%22152.9%22 rx=%228.6%22 ry=%225.8%22 transform=%22rotate(216 150.3 152.9)%22 fill=%22%23fff%22 fill-opacity=%220.1%22/%3E%3Cellipse cx=%22163.7%22 cy=%22148.6%22 rx=%228.6%22 ry=%225.8%22 transform=%22rotate(288 163.7 148.6)%22 fill=%22%23fff%22 fill-opacity=%220.1%22/%3E%3Ccircle cx=%22160%22 cy=%22160%22 r=%226%22 fill=%22%23fff%22 fill-opacity=%22.14%22/%3E%3C/svg%3E");--m-leaf:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Cpath d=%22M30 170C40 80 100 30 176 26c-4 76-54 136-146 144z%22 fill=%22%23fff%22 fill-opacity=%22.09%22/%3E%3Cpath d=%22M30 170C70 120 110 80 160 42M70 128c-2-14 0-28 4-40M100 100c14 0 28-2 40-8%22 fill=%22none%22 stroke=%22%23fff%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-opacity=%22.14%22 stroke-width=%224%22/%3E%3C/svg%3E");--m-pine:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Cpath d=%22M100 18l44 56h-22l34 42h-24l30 40H38l30-40H44l34-42H56z%22 fill=%22%23fff%22 fill-opacity=%22.09%22/%3E%3Cpath d=%22M100 156v28%22 fill=%22none%22 stroke=%22%23fff%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-opacity=%22.14%22 stroke-width=%2210%22/%3E%3C/svg%3E");--m-wave:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Cg fill=%22none%22 stroke=%22%23fff%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-opacity=%22.13%22 stroke-width=%227%22%3E%3Cpath d=%22M10 80q22-22 45 0t45 0 45 0 45 0%22/%3E%3Cpath d=%22M10 116q22-22 45 0t45 0 45 0 45 0%22/%3E%3Cpath d=%22M10 152q22-22 45 0t45 0 45 0 45 0%22/%3E%3C/g%3E%3C/svg%3E");--m-maple:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Cpath d=%22M100 20l12 34 26-14-6 32 32-4-18 26 22 16-34 6 6 30-32-20-8 40-8-40-32 20 6-30-34-6 22-16-18-26 32 4-6-32 26 14z%22 fill=%22%23ffc15e%22 fill-opacity=%22.14%22/%3E%3Cpath d=%22M100 120v60%22 fill=%22none%22 stroke=%22%23fff%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-opacity=%22.16%22 stroke-width=%225%22/%3E%3C/svg%3E");--m-rainbow:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Cpath d=%22M20 160a80 80 0 0 1 160 0%22 fill=%22none%22 stroke=%22%23ff6b6b%22 stroke-opacity=%22.32%22 stroke-width=%2211%22/%3E%3Cpath d=%22M32 160a68 68 0 0 1 136 0%22 fill=%22none%22 stroke=%22%23ffa94d%22 stroke-opacity=%22.32%22 stroke-width=%2211%22/%3E%3Cpath d=%22M44 160a56 56 0 0 1 112 0%22 fill=%22none%22 stroke=%22%23ffd43b%22 stroke-opacity=%22.32%22 stroke-width=%2211%22/%3E%3Cpath d=%22M56 160a44 44 0 0 1 88 0%22 fill=%22none%22 stroke=%22%2369db7c%22 stroke-opacity=%22.32%22 stroke-width=%2211%22/%3E%3Cpath d=%22M68 160a32 32 0 0 1 64 0%22 fill=%22none%22 stroke=%22%234dabf7%22 stroke-opacity=%22.32%22 stroke-width=%2211%22/%3E%3Cpath d=%22M80 160a20 20 0 0 1 40 0%22 fill=%22none%22 stroke=%22%239775fa%22 stroke-opacity=%22.32%22 stroke-width=%2211%22/%3E%3Cg fill=%22%23fff%22 fill-opacity=%22.22%22%3E%3Cpath d=%22M8 166a16 16 0 0 1 30-8 14 14 0 0 1 24 10H8z%22/%3E%3Cpath d=%22M140 166a16 16 0 0 1 30-8 14 14 0 0 1 24 10h-54z%22/%3E%3C/g%3E%3C/svg%3E");--m-sun:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Ccircle cx=%22100%22 cy=%22100%22 r=%2234%22 fill=%22%23ffe066%22 fill-opacity=%22.62%22/%3E%3Cg stroke=%22%23ffe066%22 stroke-opacity=%22.6%22 stroke-width=%227%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M150.0 100.0L170.0 100.0%22/%3E%3Cpath d=%22M143.3 125.0L160.6 135.0%22/%3E%3Cpath d=%22M125.0 143.3L135.0 160.6%22/%3E%3Cpath d=%22M100.0 150.0L100.0 170.0%22/%3E%3Cpath d=%22M75.0 143.3L65.0 160.6%22/%3E%3Cpath d=%22M56.7 125.0L39.4 135.0%22/%3E%3Cpath d=%22M50.0 100.0L30.0 100.0%22/%3E%3Cpath d=%22M56.7 75.0L39.4 65.0%22/%3E%3Cpath d=%22M75.0 56.7L65.0 39.4%22/%3E%3Cpath d=%22M100.0 50.0L100.0 30.0%22/%3E%3Cpath d=%22M125.0 56.7L135.0 39.4%22/%3E%3Cpath d=%22M143.3 75.0L160.6 65.0%22/%3E%3C/g%3E%3Cpath d=%22M120 170a18 18 0 0 1 34-9 16 16 0 0 1 27 11h-61z%22 fill=%22%23fff%22 fill-opacity=%22.18%22/%3E%3C/svg%3E");--m-peachsun:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Ccircle cx=%22100%22 cy=%22100%22 r=%2240%22 fill=%22%23fff%22 fill-opacity=%22.10%22/%3E%3Cg stroke=%22%23fff%22 stroke-opacity=%22.12%22 stroke-width=%226%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M156.0 100.0L174.0 100.0%22/%3E%3Cpath d=%22M139.6 139.6L152.3 152.3%22/%3E%3Cpath d=%22M100.0 156.0L100.0 174.0%22/%3E%3Cpath d=%22M60.4 139.6L47.7 152.3%22/%3E%3Cpath d=%22M44.0 100.0L26.0 100.0%22/%3E%3Cpath d=%22M60.4 60.4L47.7 47.7%22/%3E%3Cpath d=%22M100.0 44.0L100.0 26.0%22/%3E%3Cpath d=%22M139.6 60.4L152.3 47.7%22/%3E%3C/g%3E%3C/svg%3E")}
 [data-pv=burgundy]{--bg:light-dark(#ffffff,#140d10);--ink:light-dark(#1f1517,#f3ece9);--mute:light-dark(#6c5f62,#b7aaad);--line:light-dark(#ebe3e1,#34262a);--panel:light-dark(#faf6f5,#1c1316);--ox:light-dark(#5c1a2b,#2b0c15);--ox2:light-dark(#7a2338,#3d1220);--gink:light-dark(#8a620c,#e8bd4c);--onox:#f1dbe0;--onox2:#f7ebed;--gold:#e0ad2a;--navon:light-dark(#5c1a2b,#e0ad2a);--g1:#7a2338;--g2:#5c1a2b;--band2:light-dark(#661d30,#310e19);--pat:none;--patsz:auto;--motif:var(--m-book);--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
 :root[data-pal=navy],[data-pv=navy]{--bg:light-dark(#ffffff,#0c1018);--ink:light-dark(#141a26,#e9edf5);--mute:light-dark(#5a6375,#a3acbd);--line:light-dark(#e2e7f0,#253048);--panel:light-dark(#f5f7fb,#121826);--ox:light-dark(#1b2a4a,#0f182b);--ox2:light-dark(#2a3d66,#1a2742);--gink:light-dark(#86600c,#e8bd4c);--onox:#d9e2f3;--onox2:#eaeff8;--gold:#e0ad2a;--navon:light-dark(#1b2a4a,#e0ad2a);--g1:#2a3d66;--g2:#1b2a4a;--band2:light-dark(#203154,#131d33);--pat:none;--patsz:auto;--motif:var(--m-book);--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
@@ -120,6 +120,14 @@ a{color:inherit}
   #printDoc .end{margin-top:12pt;font-size:9pt;color:#5f5753;text-align:center;position:relative;z-index:1}
 }
 .moved{background:#fff3cd;color:#3d2e00;padding:12px max(5vw,16px);font-size:15px;border-bottom:1px solid #e9d48a}.moved a{color:#3d2e00}
+.spd{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-top:12px;font-size:15px;color:var(--mute)}
+.spd label{display:flex;align-items:center;gap:8px}.spd select{min-height:38px;padding:4px 10px;font-size:14px;width:auto;max-width:100%}
+.quick{margin:0 0 18px}.quick .qh{display:flex;align-items:center;gap:8px;font-size:22px;margin:0 0 4px}.quick .qh .ic{color:var(--gink)}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:10px}
+.qb{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;padding:10px 12px;text-align:left;font:inherit;cursor:pointer;display:grid;gap:2px;min-height:56px}
+.qb b{font-size:15px}.qb span{font-size:13px;color:var(--mute)}.qb.kid b::before{content:"★ ";color:var(--gink)}
+.qb:hover{border-color:var(--gink)}.qb[aria-pressed=true]{border-color:var(--gink);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 40%,transparent)}
+.dedic{font-family:var(--serif);font-style:italic;font-size:18px;color:var(--ink);border-left:3px solid var(--gold);padding:2px 0 2px 14px;margin:0 0 24px}
 </style>
 </head>
 <body>
@@ -151,7 +159,7 @@ h1 .ic,h2 .ic,h3 .ic{width:.9em;height:.9em;margin-right:.32em;color:var(--hic,v
 </style>
 <header class="top band">
   <div class="wrap">
-    <div class="brand"><svg width="22" height="30" viewBox="0 0 22 30" aria-hidden="true"><path d="M2 0h18v30l-9-7-9 7z" fill="var(--gold)"/></svg>Theo’s Bible plan builder</div>
+    <a class="brand" href="/story" data-route title="Why I built this" style="color:inherit;text-decoration:none"><svg width="22" height="30" viewBox="0 0 22 30" aria-hidden="true"><path d="M2 0h18v30l-9-7-9 7z" fill="var(--gold)"/></svg>Theo’s Bible plan builder</a>
     <nav id="tabs" hidden aria-label="Main"><button data-nav="today" aria-current="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18M9 15.5l2 2 4-4"/></svg><span>Today</span></button><button data-nav="readings" aria-current="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg><span>Readings</span></button><button data-nav="progress" aria-current="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg><span>Progress</span></button><button data-nav="plans" aria-current="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v17H7.5A2.5 2.5 0 0 0 5 21.5z"/><path d="M5 21.5A2.5 2.5 0 0 1 7.5 19H19M9 7h6"/></svg><span>My plans</span></button><button data-nav="together" aria-current="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5c1-3.6 3.5-5.6 6.5-5.6s5.5 2 6.5 5.6"/><path d="M15.5 4.6a3.5 3.5 0 0 1 0 6.8M17.8 15c1.9.8 3.1 2.7 3.7 5.5"/></svg><span>Together</span></button><button data-nav="account" aria-current="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.6-4 4.6-6 8-6s6.4 2 8 6"/></svg><span id=navAcctL>Account</span></button></nav>
   </div>
 </header>
@@ -202,7 +210,7 @@ h1 .ic,h2 .ic,h3 .ic{width:.9em;height:.9em;margin-right:.32em;color:var(--hic,v
           <input class="inp" id="aEmail" type="email" autocomplete="email" required>
           <label for="aPw" id="aPwL">Password</label>
           <input class="inp" id="aPw" type="password" autocomplete="current-password" minlength="8" required>
-          <label class="consent" id="aConsent" hidden><input type="checkbox" id="aOk"> <span>I agree that my email and my reading plans are stored to run this service, as described in the <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a>.</span></label>
+          <label class="consent" id="aConsent" hidden><input type="checkbox" id="aOk"> <span>I agree that my email and my reading plans are stored to run this service, as described in the <a href="/privacy.html" target="_blank" rel="noopener">privacy notice</a>.</span></label>
           <button class="btn pri" id="aGo" type="submit" style="width:100%;justify-content:center">Sign in</button>
         </form>
         <button class="linkbtn" data-atab="reset" id="aForgot">Forgot your password?</button>
@@ -286,6 +294,11 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--ox);flex:none;mar
 
   <section class="band">
     <div class="wrap steps">
+      <div class="quick" id="quickBox">
+        <h2 class="qh"><svg class="ic" aria-hidden="true"><use href="#i-flame"/></svg>Quick start</h2>
+        <p class="hint">Pick a ready-made plan, then change anything below if you like.</p>
+        <div class="qgrid" id="quick"></div>
+      </div>
       <!-- step 1 -->
       <div class="step">
         <h2><i>1</i><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Timeline</h2>
@@ -313,7 +326,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--ox);flex:none;mar
         <div class="fld" id="weBox"><label for="weLoad">Weekend portion</label>
           <select class="inp" id="weLoad"><option value="0.5">Lighter: half a weekday</option><option value="1">Same as weekdays</option><option value="1.5">Heavier: one and a half</option><option value="2">Double: catch up on weekends</option></select></div>
         <div class="fld"><label for="wpm">Your reading pace</label>
-          <select class="inp" id="wpm"><option value="110">Reading with a child (110 words/min)</option><option value="150">Slow and thoughtful (150 words/min)</option><option value="200">Average (200 words/min)</option><option value="250">Quick (250 words/min)</option></select></div>
+          <select class="inp" id="wpm"></select></div>
       </div>
       <!-- step 2 -->
       <div class="step">
@@ -485,7 +498,7 @@ details.mo>summary .mbar i{display:block;height:100%;background:var(--gold)}
         <button class="btn" id="delBtn"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Delete this plan</button>
       </div>
       <div class="savebox"><p class="foot" id="saveNote" style="margin:0;color:var(--ink)"></p></div>
-      <p class="foot">Reading times are estimates from Berean Standard Bible word counts; section titles come from the same text. The chronological order is an approximation, as in most chronological plans. <a href="privacy.html">Privacy notice</a></p>
+      <p class="foot">Reading times are estimates from Berean Standard Bible word counts; section titles come from the same text. The chronological order is an approximation, as in most chronological plans. <a href="/privacy.html">Privacy notice</a></p>
     </div>
   </section>
 </main>
@@ -621,6 +634,7 @@ h2.sec{font-size:24px;margin:30px 0 6px}
     <button class="linkbtn" id="abBack">← Back</button>
     <h1>Why I built this</h1>
     <p class="by">A note from Shelly</p>
+    <p class="dedic">Dedicated to my wife, Benni, and to all my brothers and sisters in Christ.</p>
     <div class="story">
       <p>For years I wondered why I couldn’t stay with my Bible reading. At work, in a leadership role in tech, I set goals, plan the work and see it through. Yet with God’s Word, my good intentions kept fading after a few weeks.</p>
       <p>Over time I realised the problem wasn’t desire. It was <b>structure</b>.</p>
@@ -673,7 +687,7 @@ h2.sec{font-size:24px;margin:30px 0 6px}
       <div><b><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>Free and private</b><span>No ads. Your plans are stored securely in the EU, you can download them any time, and you can delete your account yourself.</span></div>
     </div>
     <h2 class="aph"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg>About the name</h2>
-    <p style="max-width:70ch;margin:0">The planner is named after Theo, the author’s son. “Theo” also comes from the Greek word for God, as in <b>theology</b>: with so many different teachings in the world, the aim is to stay rooted in the Word itself and learn from Scripture, guided by the Holy Spirit. <button class="linkbtn" id="apStory2" style="font-size:inherit;padding:0">Read the full story</button></p>
+    <p style="max-width:70ch;margin:0">The planner is dedicated to the author’s wife, Benni, and to all brothers and sisters in Christ, and named after Theo, their son. “Theo” also comes from the Greek word for God, as in <b>theology</b>: with so many different teachings in the world, the aim is to stay rooted in the Word itself and learn from Scripture, guided by the Holy Spirit. <button class="linkbtn" id="apStory2" style="font-size:inherit;padding:0">Read the full story</button></p>
     <h2 class="aph"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Good to know</h2>
     <ul class="gtk">
       <li>The app doesn’t contain the Bible text itself. Each reading links to BibleGateway in the version you choose.</li>
@@ -717,7 +731,7 @@ h2.sec{font-size:24px;margin:30px 0 6px}
       <p id="cOut" hidden role="status"></p>
     </form>
     <p class="small" id="cMail" hidden style="margin-top:22px">You can also email us at <a id="cMailA"></a>.</p>
-    <p class="small" style="margin-top:8px">Messages are kept only to answer and improve the planner. See the <a href="privacy.html">privacy notice</a>.</p>
+    <p class="small" style="margin-top:8px">Messages are kept only to answer and improve the planner. See the <a href="/privacy.html">privacy notice</a>.</p>
   </div>
 </main>
 
@@ -731,7 +745,7 @@ h2.sec{font-size:24px;margin:30px 0 6px}
 .sitefoot span{margin-right:auto;font-family:var(--serif);font-weight:600;color:var(--ink)}
 .sitefoot .dev{font-family:Inter,system-ui,sans-serif;font-weight:400;color:var(--mute);font-size:14px;margin-left:8px}
 </style>
-<footer class="sitefoot band" id="siteFoot" hidden><div class="wrap"><span>Theo’s Bible plan builder <small class="dev">Developed by Shelly</small></span><button class="linkbtn" id="footApp"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>About the app</button><button class="linkbtn" id="footAbout"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg>Why I built this</button><button class="linkbtn" id="footContact"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Contact & feedback</button><button class="linkbtn" id="footGive" hidden><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Give</button><a href="privacy.html"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>Privacy notice</a></div></footer>
+<footer class="sitefoot band" id="siteFoot" hidden><div class="wrap"><span>Theo’s Bible plan builder <small class="dev">Developed by Shelly</small></span><button class="linkbtn" id="footApp"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>About the app</button><button class="linkbtn" id="footAbout"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg>Why I built this</button><button class="linkbtn" id="footContact"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Contact & feedback</button><button class="linkbtn" id="footGive" hidden><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Give</button><a href="/privacy.html"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>Privacy notice</a></div></footer>
 
 <!-- ================= GIVE ================= -->
 <style>
@@ -872,8 +886,8 @@ h2.sec{font-size:24px;margin:30px 0 6px}
 </div></div>
 <div class="toast" id="toast" hidden role="status"></div>
 
-<script src="supabase.js"></script>
-<script src="qrcode.js"></script>
+<script src="/supabase.js"></script>
+<script src="/qrcode.js"></script>
 <script>
 {
 let BOOKS,VW,HD,PR,MS;
@@ -1627,6 +1641,9 @@ const fmtS=dn=>{const [y,m,d]=ymd(dn);return `${MON[m]} ${d}, ${y}`};
 const num=n=>Math.round(n).toLocaleString('en-US');
 const VERS=[['NIV','New International Version'],['ESV','English Standard Version'],['KJV','King James Version'],['NKJV','New King James Version'],['NLT','New Living Translation'],['NASB','New American Standard Bible'],['CSB','Christian Standard Bible'],['NRSVUE','NRSV Updated Edition'],['AMP','Amplified Bible'],['MSG','The Message'],['NET','New English Translation'],['WEB','World English Bible'],['LUTH1545','Luther 1545 (German)'],['SCH2000','Schlachter 2000 (German)'],['HOF','Hoffnung für Alle (German)'],['NGU-DE','Neue Genfer Übersetzung (German)'],['BG1940','Bulgarian Bible 1940'],['RVR1960','Reina-Valera 1960 (Spanish)'],['LSG','Louis Segond (French)']];
 const STYLES=[['bible','Bible order','Genesis to Revelation, in the order of your Bible.'],['chrono','Chronological','Events in the order they happened: Psalms beside David’s life, prophets beside the kings they spoke to. The Gospels follow a harmony of the four accounts.'],['mix','Daily mix','Old Testament, New Testament, a Psalm and a few verses of Proverbs every day.'],['mcheyne','M’Cheyne-style','Four readings a day in four streams: the Old Testament once, the New Testament and Psalms twice.'],['kids','Bible stories','95 favourite Bible stories, one a day, from Creation to the new heaven and earth. Each story is kept whole and has a child-friendly title. Lovely to read together.'],['kidjesus','Jesus stories','40 stories from the life of Jesus, from the angel’s visit to Mary to Jesus going up to heaven. Short readings, perfect for bedtime.'],['preteen','The big story','164 key readings that walk through the whole Bible story, from Genesis to Revelation, with titles that show where each part fits.'],['preluke','Luke & Acts: Jesus and His church','The life of Jesus in Luke, then the adventure of the early church in Acts. About a chapter a day.'],['preprov','Proverbs for growing up','Wisdom for friends, words, work and choices: one chapter of Proverbs a day for a month.']];
+const WPMS=[[110,'Reading with a child'],[130,'Careful, with time to reflect'],[150,'Unhurried (recommended)'],[200,'Average'],[250,'Quick']];
+const wpmOpts=v=>WPMS.map(([w,l])=>`<option value="${w}"${w===v?' selected':''}>${l} (${w} words/min)</option>`).join('');
+const upMin=w=>Math.max(1,Math.ceil(w));
 const SNAME={bible:'Bible order',chrono:'Chronological',mix:'Daily mix',mcheyne:'M’Cheyne-style',kids:'Kids: Bible stories',kidjesus:'Kids: Jesus stories',preteen:'Preteens: The big story',preluke:'Preteens: Luke & Acts',preprov:'Preteens: Proverbs'};
 const SPANS=[[30,'30 days'],[50,'50 days'],[90,'90 days'],[182,'6 months'],[365,'1 year'],[730,'2 years'],[1095,'3 years']];
 const PRESETS=[['Whole Bible',()=>range(0,65)],['Old Testament',()=>range(0,38)],['New Testament',()=>range(39,65)],['Gospels only',()=>range(39,42)],['NT, Psalms & Proverbs',()=>[18,19,...range(39,65)]]];
@@ -1658,7 +1675,7 @@ function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout
 function presetName(books){const k=[...books].sort((a,b)=>a-b).join();const p=PRESETS.find(p=>p[1]().sort((a,b)=>a-b).join()===k);return p?p[0]:null}
 function defaults(){
   const t=T0(),[y,m]=ymd(t);
-  return {start:m===11?dnOf(y+1,0,1):t,pace:'span',span:365,dow:[1,1,1,1,1,1,1],weLoad:1,minWk:15,minWe:20,wpm:200,books:range(0,65),style:'bible',mixPs:true,mixPr:true,dPs:false,dPr:false,prMode:'verses',ver:'NIV',name:''};
+  return {start:m===11?dnOf(y+1,0,1):t,pace:'span',span:365,dow:[1,1,1,1,1,1,1],weLoad:1,minWk:15,minWe:20,wpm:150,books:range(0,65),style:'bible',mixPs:true,mixPr:true,dPs:false,dPr:false,prMode:'verses',ver:'NIV',name:''};
 }
 
 // ---------- builder ----------
@@ -1668,6 +1685,7 @@ function buildForm(){
   $('dows').innerHTML=[1,2,3,4,5,6,0].map(i=>`<button class="chip" data-dow="${i}" aria-label="${WDN[i]}">${WDN[i].slice(0,2)}</button>`).join('');
   $('presets').innerHTML=PRESETS.map((p,i)=>`<button class="chip" data-preset="${i}">${p[0]}</button>`).join('');
   $('books').innerHTML=CATS.map((c,ci)=>`<div class="bgrp"><header><span>${esc(c.n)}</span><button data-cat="${ci}">All / none</button></header><div class="chips">${c.b.map(b=>`<button class="chip bk" data-book="${b}">${esc(BOOKS[b][1])}</button>`).join('')}</div></div>`).join('');
+  renderQuick();
   $('styles').innerHTML=STYLES.map(([k,n,d])=>(k==='kids'?`<p class="swgrp" style="grid-column:1/-1;margin:6px 0 0">For kids (ages 6–9)</p>`:k==='preteen'?`<p class="swgrp" style="grid-column:1/-1;margin:6px 0 0">For preteens (ages 10–13)</p>`:'')+`<button class="sty${STORY_SRC[k]?' kid':''}" data-style="${k}"><b>${n}</b><span>${d}</span></button>`).join('');
   $('ver').innerHTML=VERS.map(([c,n])=>`<option value="${c}">${esc(n)} (${c})</option>`).join('');
 }
@@ -1678,7 +1696,7 @@ function syncForm(){
   $('spanBox').hidden=!isSpan;$('minBox').hidden=isSpan;$('weBox').hidden=!isSpan;
   document.querySelectorAll('[data-span]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.span===F.span));
   $('spanDays').value=F.span;$('endDate').value=isoOf(F.start+F.span-1);
-  $('minWk').value=F.minWk;$('minWe').value=F.minWe;$('weLoad').value=String(F.weLoad);$('wpm').value=String(F.wpm);
+  $('minWk').value=F.minWk;$('minWe').value=F.minWe;$('weLoad').value=String(F.weLoad);if(!WPMS.some(x=>x[0]===F.wpm))F.wpm=150;$('wpm').innerHTML=wpmOpts(F.wpm);
   document.querySelectorAll('[data-dow]').forEach(b=>b.setAttribute('aria-pressed',!!F.dow[+b.dataset.dow]));
   const sel=new Set(F.books);
   document.querySelectorAll('[data-book]').forEach(b=>b.setAttribute('aria-pressed',sel.has(+b.dataset.book)));
@@ -1704,7 +1722,7 @@ function preview(){
   $('createBtn').disabled=false;
   const P=last.portions,wpm=F.wpm,mins=P.map(p=>p.r.reduce((a,r)=>a+r[1],0)/wpm);
   const wk=[],we=[];P.forEach((p,i)=>(isWE(p.d)?we:wk).push(mins[i]));
-  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0, rm=m=>m<1?'<1':String(Math.round(m));
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0, rm=m=>String(upMin(m));
   const perDay=(we.length&&wk.length&&Math.abs(avg(we)-avg(wk))>1.5)?`${rm(avg(wk))} / ${rm(avg(we))} min`:`${rm(avg(mins))} min`;
   const endD=P[P.length-1].d, hrs=last.total/wpm/60;
   sum.innerHTML=[[num(P.length),'reading days'],[perDay,we.length&&wk.length&&perDay.includes('/')?'a day, weekdays / weekends':'a day on average'],[fmtS(endD),`finish, ${WDN[dow(endD)]}`],[hrs<1?`${Math.round(hrs*60)} min`:`${num(hrs)} h`,'of reading in all']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
@@ -1722,6 +1740,25 @@ function preview(){
   warn.hidden=!w.length;warn.textContent=w.join(' ');
   pv.innerHTML=P.slice(0,7).map(p=>`<div class="r"><div><b>${fmtD(p.d)}</b></div><div>${p.r.map(r=>`<div>${last.tracks.length>1?`<span class="tr">${esc(last.tracks[r[0]])}</span>`:''}${esc(readingLabel(r))}<small>${esc(headsFor(r,F,3).join(' · '))}</small></div>`).join('')}</div><div class="small">${rm(p.r.reduce((a,r)=>a+r[1],0)/wpm)} min</div></div>`).join('');
   $('createNote').textContent=`${num(P.length)} days of readings, ticked off one by one.`;
+}
+
+// ready-made plans: [label, note, settings]
+const QUICK=[
+ ['Bible in a year','Whole Bible, Bible order',{style:'bible',books:range(0,65),pace:'span',span:365}],
+ ['Gospels in 30 days','Matthew, Mark, Luke and John',{style:'bible',books:range(39,42),pace:'span',span:30,dPs:false,dPr:false}],
+ ['New Testament in 90 days','Matthew to Revelation',{style:'bible',books:range(39,65),pace:'span',span:90,dPs:false,dPr:false}],
+ ['Chronological year','In the order events happened',{style:'chrono',books:range(0,65),pace:'span',span:365}],
+ ['Psalms & Proverbs in 30 days','Prayer and wisdom',{style:'bible',books:[18,19],pace:'span',span:30,dPs:false,dPr:false}],
+ ['Kids: Bible stories','Ages 6–9 · 95 stories',{style:'kids'}],
+ ['Kids: Jesus stories','Ages 6–9 · 40 stories',{style:'kidjesus'}],
+ ['Preteens: The big story','Ages 10–13 · 164 readings',{style:'preteen'}],
+];
+function renderQuick(){const q=$('quick');if(!q)return;q.innerHTML=QUICK.map(([l,n,s],i)=>`<button type="button" class="qb${STORY_SRC[s.style]?' kid':''}" data-quick="${i}"><b>${esc(l)}</b><span>${esc(n)}</span></button>`).join('')}
+function applyQuick(i){
+  const [l,n,s]=QUICK[i];const was=isStory(F);Object.assign(F,s);
+  if(isStory(F)){F.pace='span';F.span=spanForDays(STORYN[F.style]);F.wpm=110}else if(was&&F.wpm===110)F.wpm=150;
+  F.name='';changed();document.querySelectorAll('.qb').forEach(b=>b.setAttribute('aria-pressed',b.dataset.quick===String(i)));
+  toast(l+' is set up. Check the summary, then create it.');
 }
 function spanForDays(n){let k=0,d=F.start;for(;d<F.start+3653;d++){if(dayWeight(F,d)>0&&++k>=n)break}return d-F.start+1}
 const headsFor=(r,s,n=3)=>{if(isStory(s)){const t=storyTitles(r,s.style).filter(Boolean);if(t.length)return t}return readingHeads(r,n)};
@@ -1746,7 +1783,7 @@ function startEdit(id){
   editing={id,read:s,n,tot,started};
   show('new');window.scrollTo(0,0);
 }
-function setBuilderMode(){
+function setBuilderMode(){if($('quickBox'))$('quickBox').hidden=!!editing;
   const ed=!!editing;
   $('bTitle').textContent=ed?'Edit your plan':'Build your Bible reading plan';
   $('editNote').hidden=!ed;$('editCancel').hidden=!ed;
@@ -1889,12 +1926,12 @@ async function onAuth(session){
   if((me&&me.id)===was){renderGreet();return}
   if(me){guest=false;LS.set('brp.guest',0);adoptAccountTheme();await loadCloud()}
   else{plans=guest?LS.get('brp.plans',{}):{};cur=guest?LS.get('brp.plans.cur',null):null}
-  plan=null;view='plan';navSel='today';renderAcct();show();guestOffer();handlePending();
+  plan=null;view=bootView||'plan';bootView=null;navSel='today';renderAcct();show();guestOffer();handlePending();
 }
 
 // ---------- together: groups & accountability partners ----------
 let G={groups:[],members:[],partners:[],invites:[],prog:{},loaded:false,err:false};
-const appUrl=()=>location.origin+location.pathname;
+const appUrl=()=>location.origin+'/';
 function shareName(){const md=me&&me.user_metadata||{};return String(md.share_name||[md.first_name,String(md.last_name||'').slice(0,1)].filter(Boolean).join(' ')||String(me&&me.email||'').split('@')[0]||'Reader').trim().slice(0,60)}
 function sharedPlanId(){const md=me&&me.user_metadata||{};if(md.share_plan==='none')return null;if(md.share_plan&&plans[md.share_plan])return md.share_plan;return newest()}
 // small summary only: totals and, per day for the last ~120 days and next week, how many readings were due and done
@@ -2161,7 +2198,7 @@ function readHtml(pi,ri){
   const p=plan.portions[pi],r=p.r[ri],ok=!!p.x[ri],trk=plan.tracks.length>1?plan.tracks[r[0]]:'';
   return `<label class="rd${ok?' ok':''}"><input type="checkbox" data-p="${pi}" data-r="${ri}"${ok?' checked':''}><span>${trk?`<span class="trk">${esc(trk)}</span>`:''}<span class="ref"><a href="${esc(link(r))}" target="_blank" rel="noopener">${esc(readingLabel(r))}</a></span><small>${esc(headsFor(r,plan.s,3).join(' · '))}</small></span></label>`;
 }
-const mins=p=>{const m=pw(p)/plan.s.wpm;return m<1?'<1':String(Math.round(m))};
+const mins=p=>String(upMin(pw(p)/plan.s.wpm));
 
 
 // ---------- print / save as PDF ----------
@@ -2190,7 +2227,7 @@ function buildPrint(o){
     const [y,m]=ymd(p.d);const key=y*12+m;
     if(key!==curM){if(open)h+='</ol></section>';h+=`<section class="mo"><h2>${MONL[m]} ${y}</h2><ol>`;curM=key;open=true}
     const items=p.r.map((r,ri)=>{const ok=o.mine&&!!p.x[ri];const hd=o.heads?headsFor(r,s,3).join(' · '):'';
-      return `<div class="it"><span class="bx">${ok?'✓':''}</span><span>${mt?`<span class="tk">${esc(plan.tracks[r[0]])}</span>`:''}<span class="rf">${esc(readingLabel(r))}</span>${hd?`<span class="hd">${esc(hd)}</span>`:''}</span><span class="mn">${Math.max(1,Math.round(r[1]/s.wpm))} min</span></div>`}).join('');
+      return `<div class="it"><span class="bx">${ok?'✓':''}</span><span>${mt?`<span class="tk">${esc(plan.tracks[r[0]])}</span>`:''}<span class="rf">${esc(readingLabel(r))}</span>${hd?`<span class="hd">${esc(hd)}</span>`:''}</span><span class="mn">${upMin(r[1]/s.wpm)} min</span></div>`}).join('');
     const talk=st&&o.talk?`<div class="talk">What happened? What does it show me about God?<div></div><div></div></div>`:'';
     h+=`<li><span class="dt"><span>${WDN[dow(p.d)]} ${ymd(p.d)[2]} ${MON[ymd(p.d)[1]]}</span><span class="dn">Day ${i+1}</span></span>${items}${talk}</li>`;
   });
@@ -2268,7 +2305,7 @@ function renderToday(){
   let h='<div>';
   if(S.dw>=S.tw){h+=`<h2>${ic('flag')}Finished</h2><p>Every reading in this plan is ticked. Well done.</p>`}
   else if(t<plan.s.start){const i0=0;h+=`<h2>${ic('cal')}Starts ${fmtD(plan.s.start,true)}</h2><p class="small">Your first reading:</p>${P[i0].r.map((r,ri)=>readHtml(i0,ri)).join('')}`}
-  else if(idx.length){h+=`<h2>${ic('sun')}Today · ${fmtD(t)}</h2>`+idx.map(i=>P[i].r.map((r,ri)=>readHtml(i,ri)).join('')).join('')+(isStory(plan.s)?`<p class="kidq"><b>Talk about it:</b> What happened in the story? What does it show you about God?</p>`:'')+`<p class="small">About ${idx.reduce((a,i)=>a+pw(P[i]),0)/plan.s.wpm<1?'1':Math.round(idx.reduce((a,i)=>a+pw(P[i]),0)/plan.s.wpm)} min</p>`}
+  else if(idx.length){h+=`<h2>${ic('sun')}Today · ${fmtD(t)}</h2>`+idx.map(i=>P[i].r.map((r,ri)=>readHtml(i,ri)).join('')).join('')+(isStory(plan.s)?`<p class="kidq"><b>Talk about it:</b> What happened in the story? What does it show you about God?</p>`:'')+`<div class="spd"><span>About ${upMin(idx.reduce((a,i)=>a+pw(P[i]),0)/plan.s.wpm)} min</span><label>Reading speed <select class="inp" id="planWpm">${wpmOpts(plan.s.wpm)}</select></label></div>`}
   else{const n=P.findIndex(p=>p.d>t&&!done(p));h+=`<h2>${ic('sun')}No reading today</h2>`+(n>=0?`<p class="small">Next: ${fmtD(P[n].d)}</p>${P[n].r.map((r,ri)=>readHtml(n,ri)).join('')}`:'')}
   if(S.late)h+=`<div class="notice"><p style="margin:0 0 10px"><b>${S.lateR} reading${S.lateR>1?'s':''}</b> from earlier days ${S.lateR>1?'are':'is'} still open.</p><div class="acts"><button class="btn" id="restartBtn">${ic('sun')}Restart from today</button>${plan.end>=t?`<button class="btn" id="spreadBtn">${ic('route')}Spread over the days left</button>`:''}<button class="btn" id="showOpen">${ic('list')}Show them</button></div></div>`;
   h+='</div><div class="acts">';
@@ -2467,7 +2504,7 @@ function renderAccount(){
   <form id="nameForm" class="namef"><div><label for="fn">First name</label><input class="inp" id="fn" autocomplete="given-name" maxlength="40" value="${esc(md.first_name||'')}"></div><div><label for="ln">Last name</label><input class="inp" id="ln" autocomplete="family-name" maxlength="60" value="${esc(md.last_name||'')}"></div><button class="btn pri" type="submit">Save name</button></form>
   <label class="consent" style="display:flex;margin-top:22px;font-size:15px"><input type="checkbox" id="angelTog"${angelOn()?' checked':''}> Show the angel with encouraging verses</label>
   ${appearanceHTML()}
-  <div class="acts" style="margin-top:22px"><button class="btn" id="signOut">${ic('logout')}Sign out</button><button class="btn" id="exportAll">${ic('download')}Download all my data</button><button class="btn" id="toContact">${ic('mail')}Contact & feedback</button><button class="btn" id="acctApp">${ic('book')}About the app</button><button class="btn" id="acctAbout">${ic('heart')}Why I built this</button>${giveOn()?`<button class="btn" id="openGive">${ic('gift')}Give</button>`:''}<a class="btn" href="privacy.html">${ic('shield')}Privacy notice</a></div>
+  <div class="acts" style="margin-top:22px"><button class="btn" id="signOut">${ic('logout')}Sign out</button><button class="btn" id="exportAll">${ic('download')}Download all my data</button><button class="btn" id="toContact">${ic('mail')}Contact & feedback</button><button class="btn" id="acctApp">${ic('book')}About the app</button><button class="btn" id="acctAbout">${ic('heart')}Why I built this</button>${giveOn()?`<button class="btn" id="openGive">${ic('gift')}Give</button>`:''}<a class="btn" href="/privacy.html">${ic('shield')}Privacy notice</a></div>
   <p class="small" style="max-width:720px">Your plans are stored safely in your account. “Download all my data” saves a copy of your name, email and every plan to your device as one file, which you can also use with “Restore from a backup”.</p>
   <div class="danger"><h2>${ic('trash')}Delete account</h2><p class="small">This removes your name, email and every plan and tick for good. Copy a backup first if you want to keep a plan.</p><button class="btn" id="delAcct" style="color:var(--late)">Delete my account</button></div>`;
   $('nameForm').addEventListener('submit',saveName);
@@ -2484,19 +2521,27 @@ async function saveName(e){
 }
 let prevView='plan';
 const PAGEV=['contact','about','aboutapp'];
+// each page has its own address, so a refresh or a shared link opens the same page
+const ROUTES={'/':'plan','/new':'new','/plans':'plans','/together':'together','/account':'account','/story':'about','/about':'aboutapp','/contact':'contact'};
+const PATHS={plan:'/',new:'/new',plans:'/plans',together:'/together',account:'/account',about:'/story',aboutapp:'/about',contact:'/contact'};
+let bootView=ROUTES[location.pathname.replace(/\/+$/,'')||'/']||'plan',popping=false;
+function syncUrl(){if(popping)return;const p=PATHS[view]||'/';if(location.pathname!==p){try{history.pushState(null,'',p+(p==='/'?location.search:''))}catch(e){}}const T={plan:'',new:'New plan',plans:'My plans',together:'Together',account:'Account',about:'Why I built this',aboutapp:'About the app',contact:'Contact & feedback'}[view];document.title=(T?T+' · ':'')+'Theo’s Bible plan builder'}
+document.addEventListener('click',e=>{const l=e.target.closest('a[data-route]');if(!l||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();show(ROUTES[l.getAttribute('href')]||'plan');window.scrollTo(0,0)});
+window.addEventListener('popstate',()=>{popping=true;try{show(ROUTES[location.pathname.replace(/\/+$/,'')||'/']||'plan')}finally{popping=false}window.scrollTo(0,0)});
 function show(v){
   if(v&&v!==view){if(!PAGEV.includes(view))prevView=view;view=v}
   $('loading').hidden=true;$('siteFoot').hidden=false;$('footGive').hidden=!giveOn();
   const signedOut=!me&&!guest;
   $('contactView').hidden=view!=='contact';$('aboutView').hidden=view!=='about';$('appView').hidden=view!=='aboutapp';
-  if(PAGEV.includes(view)){angelVisible();$('auth').hidden=true;$('tabs').hidden=signedOut;['builder','tracker','plansView','acctView','groupsView'].forEach(id=>$(id).hidden=true);if(view==='contact')renderContact();markNav();return}
+  if(PAGEV.includes(view)){angelVisible();$('auth').hidden=true;$('tabs').hidden=signedOut;['builder','tracker','plansView','acctView','groupsView'].forEach(id=>$(id).hidden=true);if(view==='contact')renderContact();markNav();syncUrl();return}
   const out=signedOut;$('auth').hidden=!out;$('tabs').hidden=out;if(out){$('angel').hidden=true}
+  for(const p of Object.values(plans))if(p&&p.s&&p.s.wpm===200&&p.s.pace==='span'&&!p.s.wv){p.s.wpm=150;p.s.wv=2}
   plan=cur&&plans[cur]?plans[cur]:null;
   if(!out&&view==='plan'&&!plan)view=Object.keys(plans).length?'plans':'new';
   $('builder').hidden=out||view!=='new';$('tracker').hidden=out||view!=='plan';$('plansView').hidden=out||view!=='plans';$('acctView').hidden=out||view!=='account';$('groupsView').hidden=out||view!=='together';
-  if(out)return;
+  if(out){syncUrl();return}
   if(view==='plan'){calM=null;renderTracker()}else if(view==='new'){setBuilderMode();syncForm();preview()}else if(view==='plans')renderPlans();else if(view==='together'){renderTogether();loadTogether()}else renderAccount();
-  markNav();renderGreet();angelVisible();if(view==='plan')angelDaily();
+  markNav();renderGreet();angelVisible();if(view==='plan')angelDaily();syncUrl();
 }
 function renderSwitch(){
   const s=$('switchPlan'),ps=Object.values(plans).sort((a,b)=>(b.u||0)-(a.u||0));
@@ -2585,7 +2630,8 @@ function bind(){
     else if(ds.preset){F.books=PRESETS[+ds.preset][1]();changed()}
     else if(ds.book){const k=+ds.book,s=new Set(F.books);s.has(k)?s.delete(k):s.add(k);F.books=[...s].sort((a,b)=>a-b);changed()}
     else if(ds.cat){const c=CATS[+ds.cat].b,s=new Set(F.books),all=c.every(x=>s.has(x));c.forEach(x=>all?s.delete(x):s.add(x));F.books=[...s].sort((a,b)=>a-b);changed()}
-    else if(ds.style){const was=isStory(F);F.style=ds.style;if(isStory(F)){F.pace='span';F.span=spanForDays(STORYN[F.style]);if(F.wpm===200)F.wpm=110}else if(was&&F.wpm===110)F.wpm=200;changed()}
+    else if(ds.quick!==undefined){applyQuick(+ds.quick)}
+    else if(ds.style){const was=isStory(F);F.style=ds.style;if(isStory(F)){F.pace='span';F.span=spanForDays(STORYN[F.style]);F.wpm=110}else if(was&&F.wpm===110)F.wpm=150;changed()}
     else if(ds.start){const t=T0(),[y]=ymd(t);F.start=ds.start==='today'?t:ds.start==='monday'?t+((8-dow(t))%7||7):dnOf(ymd(t)[1]===0&&ymd(t)[2]===1?y:y+1,0,1);changed()}
     else if(ds.skip!=null){skipDay(+ds.skip)}
     else if(ds.unskip!=null){unskip(+ds.unskip)}
@@ -2664,6 +2710,7 @@ function bind(){
       case 'minWe':F.minWe=Math.max(0,+el.value||0);changed();break;
       case 'weLoad':F.weLoad=+el.value;changed();break;
       case 'wpm':F.wpm=+el.value;changed();break;
+      case 'planWpm':if(plan){plan.s.wpm=+el.value;plan.s.wv=2;persist(plan);renderTracker();toast(plan.s.pace==='min'?'Reading times updated. To change how much you read each day, use Edit plan.':'Reading times updated')}break;
       case 'mixPs':F.style==='mix'?F.mixPs=el.checked:F.dPs=el.checked;changed();break;
       case 'prMode':F.prMode=el.value;changed();break;
       case 'mixPr':F.style==='mix'?F.mixPr=el.checked:F.dPr=el.checked;changed();break;
@@ -2691,7 +2738,7 @@ function bind(){
 
 async function boot(){
   try{
-    const res=await fetch('bible-data.json');
+    const res=await fetch('/bible-data.json');
     const rd=res.body&&res.body.getReader?res.body.getReader():null;let txt;
     if(rd){const parts=[];let got=0;const dec=new TextDecoder();for(;;){const {done:dn,value}=await rd.read();if(dn)break;got+=value.length;parts.push(dec.decode(value,{stream:true}));$('loadMsg').textContent=`Loading the Bible text index… ${Math.round(got/1024)} KB`}parts.push(dec.decode());txt=parts.join('')}
     else txt=await res.text();
@@ -2699,7 +2746,7 @@ async function boot(){
   }catch(e){$('loadMsg').textContent='The Bible index could not be loaded. Please reload the page.';return}
   initEngine();applyTheme(themeNow());
   if(window.__moved){const n=document.createElement('div');n.className='moved';n.innerHTML='<b>This planner has moved to <a href="https://theos-bible-plan.pages.dev">theos-bible-plan.pages.dev</a>.</b> Your plans here are saved only in this browser. Go to Account → “Download all my plans”, then open the new address and use “Restore from a backup”.';document.body.prepend(n)}
-  F=Object.assign(defaults(),LS.get('brp.form',{}));
+  F=Object.assign(defaults(),LS.get('brp.form',{}));if(F.wpm===200&&!F.wv){F.wpm=150;F.wv=2}
   guest=!!LS.get('brp.guest',0);
   readLinkParams();buildForm();bind();authTab('in');
   if(!window.supabase){$('loadMsg').textContent='The sign-in service could not be loaded. Please check your connection and reload.';return}
@@ -2709,7 +2756,7 @@ async function boot(){
     setTimeout(()=>onAuth(session),0);
   });
   const {data}=await sb.auth.getSession();
-  if(!data.session){plans=guest?LS.get('brp.plans',{}):{};cur=guest?LS.get('brp.plans.cur',null):null;renderAcct();show('plan');handlePending()}
+  if(!data.session){plans=guest?LS.get('brp.plans',{}):{};cur=guest?LS.get('brp.plans.cur',null):null;renderAcct();const bv=bootView;if(guest||PAGEV.includes(bv)){bootView=null;show(bv||'plan')}else show('plan');handlePending()}
   window.addEventListener('online',pushDirty);
 }
 boot();
