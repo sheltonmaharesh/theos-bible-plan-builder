@@ -795,8 +795,9 @@ h2.sec{font-size:24px;margin:30px 0 6px}
 .agfig{position:relative;display:block;width:89px;height:110px;animation:agfloat 4s ease-in-out infinite;transition:filter .4s,transform .4s}
 .agfig img{display:block;width:89px;height:110px;user-select:none}
 .m-cheer .agfig{animation:agjump .9s ease-in-out 3,agfloat 4s ease-in-out 2.7s infinite}
-.m-sad .agfig{animation:agfloat 6s ease-in-out infinite;filter:saturate(.7) brightness(.96)}
-.m-sad .agfig img{transform:rotate(-7deg) translateY(4px);transform-origin:50% 100%;transition:transform .4s}
+.m-sad .agfig{animation:agfloat 6s ease-in-out infinite}
+.agfig picture{display:block}.agfig .ag-sad,.m-sad .agfig .ag-happy{display:none}.m-sad .agfig .ag-sad{display:block}
+.m-sad .agfig img{transform:translateY(3px)}
 @keyframes agfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 @keyframes agjump{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-18px) rotate(-4deg)}70%{transform:translateY(-6px) rotate(3deg)}}
 .ag-cloud,.ag-sparks{position:absolute;pointer-events:none;display:none}
@@ -828,7 +829,7 @@ h2.sec{font-size:24px;margin:30px 0 6px}
     <div class="aacts"><button class="linkbtn" id="agMore">Another verse</button><button class="linkbtn" id="agHide">Hide Theora</button></div>
   </div>
   <button class="amini" id="agMini" hidden aria-label="Bring back Theora" title="Bring back Theora"><svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true"><ellipse cx="20" cy="14" rx="13" ry="4.5" fill="none" stroke="#e0ad2a" stroke-width="3.5"/><path d="M8 26 q6 -5 12 0 q6 -5 12 0" fill="none" stroke="#d9cfe6" stroke-width="3" stroke-linecap="round"/></svg></button>
-  <button class="abody" id="agBody" aria-label="Theora: tap for an encouraging verse"><span class="agfig"><svg class="ag-cloud" viewBox="0 0 60 40" aria-hidden="true"><path d="M14 30a10 10 0 0 1 2-19.8A13 13 0 0 1 41 9a10 10 0 0 1 5 21z" fill="#cfe3f5" stroke="#8fb5d8" stroke-width="2"/><path d="M20 34v4M30 34v5M40 34v4" stroke="#7cc3f0" stroke-width="2.5" stroke-linecap="round"/></svg><svg class="ag-sparks" viewBox="0 0 120 120" aria-hidden="true"><g fill="#f5c542"><path d="M18 22l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M100 14l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M104 70l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M12 76l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g></svg><picture><source srcset="/theora.webp" type="image/webp"><img src="/theora.png" alt="" width="89" height="110" draggable="false"></picture></span></button>
+  <button class="abody" id="agBody" aria-label="Theora: tap for an encouraging verse"><span class="agfig"><svg class="ag-cloud" viewBox="0 0 60 40" aria-hidden="true"><path d="M14 30a10 10 0 0 1 2-19.8A13 13 0 0 1 41 9a10 10 0 0 1 5 21z" fill="#cfe3f5" stroke="#8fb5d8" stroke-width="2"/><path d="M20 34v4M30 34v5M40 34v4" stroke="#7cc3f0" stroke-width="2.5" stroke-linecap="round"/></svg><svg class="ag-sparks" viewBox="0 0 120 120" aria-hidden="true"><g fill="#f5c542"><path d="M18 22l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M100 14l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M104 70l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M12 76l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g></svg><picture class="ag-happy"><source srcset="/theora.webp" type="image/webp"><img src="/theora.png" alt="" width="89" height="110" draggable="false"></picture><picture class="ag-sad"><source srcset="/theora-sad.webp" type="image/webp"><img src="/theora-sad.png" alt="" width="89" height="110" draggable="false" loading="lazy"></picture></span></button>
 </div>
 <div class="ov" id="printBox" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="prT">
   <h2 id="prT"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>Print or save as PDF</h2>
