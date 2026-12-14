@@ -1002,7 +1002,7 @@ function bind(){
       case 'footAbout':case 'authAbout':case 'acctAbout':show('about');window.scrollTo(0,0);break;
       case 'footApp':case 'authApp':case 'acctApp':case 'apStoryBack':show('aboutapp');window.scrollTo(0,0);break;
       case 'apBack':show(!me&&!guest?'plan':prevView);window.scrollTo(0,0);break;
-      case 'apStory':show('about');window.scrollTo(0,0);break;
+      case 'apStory':case 'apStory2':show('about');window.scrollTo(0,0);break;
       case 'apContact':show('contact');window.scrollTo(0,0);break;
       case 'apStart':show(!me&&!guest?'plan':'new');window.scrollTo(0,0);break;
       case 'abBack':show(!me&&!guest?'plan':prevView);window.scrollTo(0,0);break;
