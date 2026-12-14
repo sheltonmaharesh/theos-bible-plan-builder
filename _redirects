@@ -1,8 +1,8 @@
 # Every page of the app is the same file; the app shows the right page for the address.
-/story     /index.html  200
-/about     /index.html  200
-/contact   /index.html  200
-/new       /index.html  200
-/plans     /index.html  200
-/together  /index.html  200
-/account   /index.html  200
+/story     /  200
+/about     /  200
+/contact   /  200
+/new       /  200
+/plans     /  200
+/together  /  200
+/account   /  200
