@@ -29,7 +29,31 @@ How to set the site up, keep it running, update it and back it up.
 
 The Bible index (`bible-data.json`) only changes if the splitting data is improved: see `source/tools/build_bible_data.py`.
 
-## 3. Backups
+## 3. Contact, feedback and giving
+
+### Reading messages
+
+Messages from the **Contact & feedback** page are stored in Supabase: **Table Editor → feedback** (newest at the bottom; sort by `created_at`). Reply from your dedicated email address if the person left one. Delete messages once they are handled. The website itself can only add messages, never read them.
+
+### Showing a contact email
+
+Once you have a dedicated address, put it in `source/app.js` → `SITE.contactEmail`, rebuild and push. It then appears on the Contact page. Your personal address is not shown anywhere.
+
+### Turning on giving
+
+Fill in `SITE.give` in `source/app.js`, rebuild and push:
+
+| Setting | Example | Effect |
+|---|---|---|
+| `link` | your PayPal, Stripe Payment Link, Ko-fi or church giving page | “Give online” button |
+| `linkLabel` | `Give with card or PayPal` | Text on that button |
+| `holder`, `iban`, `bic` | account name, IBAN, BIC (optional) | Bank transfer details and a QR code for banking apps |
+| `reference` | `Theo’s Bible plan builder` | Payment reference |
+| `askAfterReadings`, `askEveryDays` | `7`, `30` | When the gentle pop-up appears |
+
+Use an account meant for this, such as a church account, not a personal one. Gifts to a private person are not tax-deductible, and receiving regular donations may have tax or legal duties; check this before going live.
+
+## 4. Backups
 
 ### What each reader can do
 
@@ -52,7 +76,7 @@ The Supabase **free plan has no automatic database backups**. Export the plans t
 
 To restore a single person’s plans, they can use their own backup file with **Restore from a backup**.
 
-## 4. Keeping it running
+## 5. Keeping it running
 
 - **Free project pause:** Supabase pauses free projects after a week with no use. Normal daily use keeps it awake. If it pauses, open the project in Supabase and click **Restore**.
 - **Sign-up emails:** Supabase’s built-in email service sends only a few emails per hour. Before inviting many people at once, set up your own email sender under **Authentication → Emails → SMTP settings** (for example with a transactional email provider).
@@ -60,9 +84,10 @@ To restore a single person’s plans, they can use their own backup file with **
 - **Who signed up:** **Authentication → Users** lists accounts. You can see emails there, but never passwords.
 - **Deleting someone on request:** people can delete their own account in the app. If someone asks by email, delete their user in **Authentication → Users**; their plans are removed with it.
 
-## 5. Privacy duties (EU)
+## 6. Privacy duties (EU)
 
 - Keep the [privacy notice](../privacy.html) accurate if anything changes (new services, new data).
-- Answer data requests sent to the contact address within one month.
+- Answer data requests (they arrive through Contact & feedback) within one month.
+- Delete feedback messages once they are handled.
 - Keep backup exports private and delete old ones you no longer need.
 - The privacy notice is a careful starting point, not legal advice. Have it checked if a church or organisation runs the site officially.

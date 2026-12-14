@@ -29,3 +29,22 @@ language sql security definer set search_path = '' as $$
 $$;
 revoke all on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
+
+-- Contact & feedback messages.
+-- Anyone (signed in or not) can send a message; nobody can read messages
+-- through the website. The owner reads them in Supabase > Table Editor > feedback.
+create table if not exists public.feedback (
+  id         uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  user_id    uuid default auth.uid() references auth.users(id) on delete set null,
+  name       text check (char_length(name) <= 80),
+  email      text check (char_length(email) <= 120),
+  topic      text not null default 'feedback' check (topic in ('feedback','idea','problem','question','other')),
+  message    text not null check (char_length(message) between 3 and 2000),
+  page       text check (char_length(page) <= 40)
+);
+alter table public.feedback enable row level security;
+create policy "anyone can send feedback" on public.feedback for insert to anon, authenticated
+  with check (user_id is null or user_id = auth.uid());
+revoke all on public.feedback from anon, authenticated;
+grant insert on public.feedback to anon, authenticated;

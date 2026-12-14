@@ -18,6 +18,20 @@ const CATS=[];
 let F, plan=null, plans={}, cur=null, last=null, db=null, uid=null, dl=null, calM=null, tmr=null;
 const T0=()=>todayDn();
 let saveMode='account';
+
+// ---------- site settings: fill these in ----------
+const SITE={
+  contactEmail:'',               // dedicated contact address shown on the Contact page; '' hides it
+  give:{
+    link:'',                     // online giving page (e.g. PayPal, Stripe Payment Link, Ko-fi); '' hides it
+    linkLabel:'Give online',
+    holder:'',iban:'',bic:'',    // bank transfer details; '' hides them
+    reference:'Theo’s Bible plan builder',
+    askAfterReadings:7,          // first gentle ask after this many ticked readings
+    askEveryDays:30              // then at most once in this many days
+  }
+};
+const giveOn=()=>!!(SITE.give.link||SITE.give.iban);
 const SAVE_TXT={browser:'You are using the planner without an account, so your plans are saved only in this browser. Use “Download backup” now and then to keep a copy on your device, or create a free account to keep them safe and use them on every device.',
   account:'Saved to your account. Every tick, skip and plan is stored online, so you can sign in on any phone or computer and carry on.',
   saving:'Saving to your account…',
@@ -453,13 +467,60 @@ function renderPlans(){
     return `<div class="pcard${p.id===cur?' cur':''}"><button class="po" data-open="${esc(p.id)}"><span class="pn">${esc(p.name)}</span><span class="pm">${esc(SNAME[p.s.style]||'')} · ${fmtS(p.s.start)} to ${fmtS(end)}</span><span class="pb"><i style="width:${pct}%"></i></span><span class="ps"><b>${pct}%</b> read · <span class="${late&&dw<tw&&t>=p.s.start?'lt':''}">${st}</span></span></button><div class="pact"><button class="btn" data-edit="${esc(p.id)}">Edit</button><button class="btn" data-del="${esc(p.id)}">Delete</button></div></div>`}).join('')
     :'<p class="small">No plans yet. Create your first one.</p>';
 }
+function renderContact(){
+  const md=me&&me.user_metadata||{};
+  if(!$('cName').value)$('cName').value=[md.first_name,md.last_name].filter(Boolean).join(' ');
+  if(!$('cEmail').value&&me)$('cEmail').value=me.email;
+  $('cMail').hidden=!SITE.contactEmail;
+  if(SITE.contactEmail){$('cMailA').textContent=SITE.contactEmail;$('cMailA').href='mailto:'+SITE.contactEmail}
+}
+async function sendFeedback(e){
+  e.preventDefault();
+  const out=$('cOut'),say=(t,bad)=>{out.textContent=t;out.className=bad?'err':'ok';out.hidden=false};
+  if($('cHp').value)return say('Thank you! Your message has been sent.');      // filled only by spam robots
+  const msg=$('cMsg').value.trim(),email=$('cEmail').value.trim();
+  if(msg.length<3)return say('Please write a message first.',1);
+  if(email&&!/^\S+@\S+\.\S+$/.test(email))return say('That email address doesn’t look right. You can also leave it empty.',1);
+  if(Date.now()-(sendFeedback.t||0)<30000)return say('Thanks! Please wait a moment before sending another message.',1);
+  if(!sb)return say('Sending isn’t possible right now. Please try again later.',1);
+  $('cGo').disabled=true;
+  const {error}=await sb.from('feedback').insert({name:$('cName').value.trim().slice(0,80)||null,email:email.slice(0,120)||null,topic:$('cTopic').value,message:msg.slice(0,2000),page:prevView});
+  $('cGo').disabled=false;
+  if(error)return say('Sorry, your message could not be sent. Please try again later.',1);
+  sendFeedback.t=Date.now();$('cMsg').value='';
+  say('Thank you! Your message has been sent.'+(email?' We may reply to '+email+'.':''));
+}
+let giveAmt=10;
+function openGive(auto){
+  if(!giveOn())return;
+  const g=SITE.give;
+  $('gLink').hidden=!g.link;if(g.link){$('gLink').href=g.link;$('gLink').textContent=g.linkLabel}
+  $('gBank').hidden=!g.iban;
+  if(g.iban){$('gHolder').textContent=g.holder;$('gIban').textContent=g.iban.replace(/\s/g,'').replace(/(.{4})/g,'$1 ').trim();$('gBic').textContent=g.bic;$('gBicRow').hidden=!g.bic;$('gBic').hidden=!g.bic;$('gRef').textContent=g.reference;drawQR()}
+  $('gNever').hidden=!auto;$('giveBox').hidden=false;
+  if(auto)LS.set('brp.giveLast',Date.now());
+}
+function drawQR(){
+  const g=SITE.give,amt=giveAmt>0?'EUR'+giveAmt.toFixed(2):'';
+  // EPC QR code ("GiroCode"): banking apps in Austria, Germany and much of the EU fill in the transfer from it
+  const data=['BCD','002','1','SCT',g.bic||'',g.holder.slice(0,70),g.iban.replace(/\s/g,''),amt,'','',g.reference.slice(0,140)].join('\n');
+  try{const q=qrcode(0,'M');q.addData(data);q.make();$('gQr').innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true,alt:'Bank transfer QR code'})}catch(e){$('gQr').textContent=''}
+  document.querySelectorAll('[data-amt]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.amt===giveAmt)));
+}
+function maybeAskGive(){
+  if(!giveOn()||LS.get('brp.giveNever',0))return;
+  if(Date.now()-LS.get('brp.giveLast',0)<SITE.give.askEveryDays*864e5)return;
+  let n=0;for(const p of Object.values(plans))for(const q of p.portions)for(const x of q.x)if(x)n++;
+  if(n<SITE.give.askAfterReadings)return;
+  setTimeout(()=>{if($('giveBox').hidden&&$('restoreBox').hidden)openGive(true)},1500);
+}
 function renderAccount(){
   const box=$('acctBody');
   if(!me){box.innerHTML=`<h1>You’re not signed in</h1><p class="lede2">Right now your plans are saved only in this browser. Create a free account to keep them safe and use them on every device.</p><div class="acts"><button class="btn pri" id="toAuth">Sign in or create account</button><button class="btn" id="exportAll">Download all my plans</button></div>`;return}
   const md=me.user_metadata||{};
   box.innerHTML=`<h1 id="greetP"></h1><p class="lede2">Signed in as <b>${esc(me.email)}</b></p>
   <form id="nameForm" class="namef"><div><label for="fn">First name</label><input class="inp" id="fn" autocomplete="given-name" maxlength="40" value="${esc(md.first_name||'')}"></div><div><label for="ln">Last name</label><input class="inp" id="ln" autocomplete="family-name" maxlength="60" value="${esc(md.last_name||'')}"></div><button class="btn pri" type="submit">Save name</button></form>
-  <div class="acts" style="margin-top:26px"><button class="btn" id="signOut">Sign out</button><button class="btn" id="exportAll">Download all my data</button><a class="btn" href="privacy.html">Privacy notice</a></div>
+  <div class="acts" style="margin-top:26px"><button class="btn" id="signOut">Sign out</button><button class="btn" id="exportAll">Download all my data</button><button class="btn" id="toContact">Contact & feedback</button>${giveOn()?'<button class="btn" id="openGive">Give</button>':''}<a class="btn" href="privacy.html">Privacy notice</a></div>
   <p class="small" style="max-width:720px">Your plans are stored safely in your account. “Download all my data” saves a copy of your name, email and every plan to your device as one file, which you can also use with “Restore from a backup”.</p>
   <div class="danger"><h2>Delete account</h2><p class="small">This removes your name, email and every plan and tick for good. Copy a backup first if you want to keep a plan.</p><button class="btn" id="delAcct" style="color:var(--late)">Delete my account</button></div>`;
   $('nameForm').addEventListener('submit',saveName);
@@ -472,10 +533,14 @@ async function saveName(e){
   if(error){toast('Could not save your name: '+error.message);return}
   me=data.user;renderGreet();toast(`Thanks, ${first_name}!`);
 }
+let prevView='plan';
 function show(v){
-  if(v)view=v;
-  $('loading').hidden=true;
-  const out=!me&&!guest;$('auth').hidden=!out;$('tabs').hidden=out;
+  if(v&&v!==view){if(view!=='contact')prevView=view;view=v}
+  $('loading').hidden=true;$('siteFoot').hidden=false;$('footGive').hidden=!giveOn();
+  const signedOut=!me&&!guest;
+  $('contactView').hidden=view!=='contact';
+  if(view==='contact'){$('auth').hidden=true;$('tabs').hidden=signedOut;['builder','tracker','plansView','acctView'].forEach(id=>$(id).hidden=true);renderContact();markNav();return}
+  const out=signedOut;$('auth').hidden=!out;$('tabs').hidden=out;
   plan=cur&&plans[cur]?plans[cur]:null;
   if(!out&&view==='plan'&&!plan)view=Object.keys(plans).length?'plans':'new';
   $('builder').hidden=out||view!=='new';$('tracker').hidden=out||view!=='plan';$('plansView').hidden=out||view!=='plans';$('acctView').hidden=out||view!=='account';
@@ -486,7 +551,7 @@ function show(v){
 function renderTracker(){renderHero();renderToday();renderList();renderSel();setSave(me?saveMode:'browser')}
 
 function tick(pi,ri,on){
-  const p=plan.portions[pi];if(!p)return;p.x[ri]=on?T0():0;persist(plan);
+  const p=plan.portions[pi];if(!p)return;p.x[ri]=on?T0():0;persist(plan);if(on)maybeAskGive();
   renderHero();renderToday();
   if($('view').value==='cal'){renderCal();return}
   const row=$('row'+pi);if(row){const it={d:p.d,i:pi};row.outerHTML=rowHtml(it)}
@@ -530,6 +595,7 @@ function bind(){
   document.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
     if(ds.atab){authTab(ds.atab);return}
+    if(ds.amt!=null){giveAmt=+ds.amt;drawQR();return}
     if(ds.nav){if(editing&&ds.nav!=='plans')editing=null;navGo(ds.nav);return}
     if(ds.edit){startEdit(ds.edit);return}
     if(ds.del){
@@ -564,6 +630,12 @@ function bind(){
       case 'aGuest':guest=true;LS.set('brp.guest',1);plans=LS.get('brp.plans',{});cur=LS.get('brp.plans.cur',null);renderAcct();show('plan');window.scrollTo(0,0);break;
       case 'toAuth':guest=false;LS.set('brp.guest',0);plan=null;renderAcct();show();window.scrollTo(0,0);break;
       case 'signOut':sb.auth.signOut();break;
+      case 'toContact':case 'footContact':show('contact');window.scrollTo(0,0);break;
+      case 'cBack':show(!me&&!guest?'plan':prevView);window.scrollTo(0,0);break;
+      case 'openGive':case 'footGive':openGive(false);break;
+      case 'gClose':$('giveBox').hidden=true;break;
+      case 'gNever':LS.set('brp.giveNever',1);$('giveBox').hidden=true;toast('Okay, we won’t ask again. You can always find “Give” at the bottom of the page.');break;
+      case 'gCopy':try{navigator.clipboard.writeText(SITE.give.iban.replace(/\s/g,'')).then(()=>toast('IBAN copied'))}catch(_){}break;
       case 'delAcct':if(b.dataset.arm){deleteAccount()}else{b.dataset.arm=1;b.textContent='Tap again: delete my account and all plans for good';setTimeout(()=>{b.dataset.arm='';b.textContent='Delete my account'},5000)}break;
       case 'nGo':setNewPw();break;
       case 'moveGo':moveGuest();break;
@@ -605,9 +677,10 @@ function bind(){
       case 'view':case 'filter':renderList();break;
     }
   });
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')$('restoreBox').hidden=true});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('restoreBox').hidden=true;$('giveBox').hidden=true}});
   $('restoreFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>5e6){$('restoreErr').textContent='That file is too big to be a plan backup.';$('restoreErr').hidden=false;return}restoreFrom(await f.text());e.target.value=''});
   $('authForm').addEventListener('submit',e=>{e.preventDefault();authSubmit()});
+  $('cForm').addEventListener('submit',sendFeedback);
   $('tName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
   $('tName').addEventListener('blur',e=>{const v=e.target.textContent.trim().slice(0,80);if(v&&plan&&v!==plan.name){plan.name=v;persist(plan);renderSel()}else if(plan)e.target.textContent=plan.name});
   document.addEventListener('toggle',e=>{

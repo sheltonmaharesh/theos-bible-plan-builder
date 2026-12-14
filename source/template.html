@@ -391,7 +391,7 @@ details.mo>summary .mbar i{display:block;height:100%;background:var(--gold)}
 </main>
 <style>
 .ov{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:16px;z-index:8}
-.dlg{background:var(--bg);color:var(--ink);border-radius:16px;padding:22px;max-width:560px;width:100%;box-shadow:0 20px 60px #0006}
+.dlg{background:var(--bg);color:var(--ink);border-radius:16px;padding:22px;max-width:560px;width:100%;box-shadow:0 20px 60px #0006;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain}
 .dlg h2{font-size:26px;margin-bottom:8px}
 .dlg textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:10px;padding:10px;font:14px/1.4 ui-monospace,monospace;background:var(--panel);color:var(--ink)}
 .savebox{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:22px}
@@ -432,6 +432,71 @@ details.mo>summary .mbar i{display:block;height:100%;background:var(--gold)}
 <main id="acctView" class="band av" hidden>
   <div class="wrap" id="acctBody"></div>
 </main>
+
+<!-- ================= CONTACT ================= -->
+<style>
+.cf{display:grid;gap:14px;max-width:640px}
+.cf label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.cf textarea{width:100%;min-height:160px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:16px/1.5 Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+#cOut.ok{background:var(--panel);padding:10px 12px;border-radius:10px}
+.hp{position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden}
+</style>
+<main id="contactView" class="band av" hidden>
+  <div class="wrap">
+    <button class="linkbtn" id="cBack">← Back</button>
+    <h1 style="margin-top:8px">Contact & feedback</h1>
+    <p class="lede2" style="max-width:62ch">Found something that doesn’t work, have an idea, or want to share how the plan is going? We read every message.</p>
+    <form id="cForm" class="cf" novalidate>
+      <div class="row2"><div><label for="cName">Your name (optional)</label><input class="inp" id="cName" autocomplete="name" maxlength="80"></div>
+      <div><label for="cEmail">Email for a reply (optional)</label><input class="inp" id="cEmail" type="email" autocomplete="email" maxlength="120"></div></div>
+      <div><label for="cTopic">About</label><select class="inp" id="cTopic"><option value="feedback">General feedback</option><option value="idea">An idea or wish</option><option value="problem">Something isn’t working</option><option value="question">A question</option><option value="other">Something else</option></select></div>
+      <div><label for="cMsg">Message</label><textarea id="cMsg" maxlength="2000" required></textarea></div>
+      <div class="hp" aria-hidden="true"><label for="cHp">Leave this empty</label><input id="cHp" tabindex="-1" autocomplete="off"></div>
+      <div class="acts"><button class="btn pri" id="cGo" type="submit">Send message</button></div>
+      <p id="cOut" hidden role="status"></p>
+    </form>
+    <p class="small" id="cMail" hidden style="margin-top:22px">You can also email us at <a id="cMailA"></a>.</p>
+    <p class="small" style="margin-top:8px">Messages are kept only to answer and improve the planner. See the <a href="privacy.html">privacy notice</a>.</p>
+  </div>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<style>
+.sitefoot{border-top:1px solid var(--line);color:var(--mute);font-size:15px;padding-block:22px}
+.sitefoot .wrap{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center}
+.sitefoot .linkbtn,.sitefoot a{color:var(--ink);font-size:15px}
+.sitefoot .linkbtn{text-decoration:none}
+.sitefoot .linkbtn:hover,.sitefoot a:hover{text-decoration:underline}
+.sitefoot span{margin-right:auto;font-family:var(--serif);font-weight:600;color:var(--ink)}
+</style>
+<footer class="sitefoot band" id="siteFoot" hidden><div class="wrap"><span>Theo’s Bible plan builder</span><button class="linkbtn" id="footContact">Contact & feedback</button><button class="linkbtn" id="footGive" hidden>Give</button><a href="privacy.html">Privacy notice</a></div></footer>
+
+<!-- ================= GIVE ================= -->
+<style>
+.give{max-width:600px}
+.give h2{font-size:28px}
+.give .amts{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.give .bank{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:16px;align-items:start;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+@media(max-width:520px){.give .bank{grid-template-columns:minmax(0,1fr)}#gQr{max-width:200px}}
+.give dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:15px}
+.give dt{color:var(--mute)}.give dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+#gQr{background:#fff;border-radius:10px;padding:6px}#gQr svg{display:block;width:100%;height:auto}
+</style>
+<div class="ov" id="giveBox" hidden><div class="dlg give" role="dialog" aria-modal="true" aria-labelledby="gT">
+  <h2 id="gT">Support this planner</h2>
+  <p style="margin:8px 0">Theo’s Bible plan builder is free, with no ads. If it helps you read the Bible, you can give a gift toward running costs and the phone apps. Giving is completely voluntary and changes nothing in the planner.</p>
+  <a class="btn pri" id="gLink" target="_blank" rel="noopener" hidden>Give online</a>
+  <div class="bank" id="gBank" hidden>
+    <div>
+      <b>Bank transfer</b>
+      <dl style="margin-top:8px"><dt>Name</dt><dd id="gHolder"></dd><dt>IBAN</dt><dd id="gIban"></dd><dt id="gBicRow">BIC</dt><dd id="gBic"></dd><dt>Reference</dt><dd id="gRef"></dd></dl>
+      <button class="btn" id="gCopy" style="margin-top:10px;min-height:38px">Copy IBAN</button>
+      <div class="amts" role="group" aria-label="Amount for the QR code"><button class="chip" data-amt="5">€5</button><button class="chip" data-amt="10">€10</button><button class="chip" data-amt="20">€20</button><button class="chip" data-amt="50">€50</button><button class="chip" data-amt="0">Other</button></div>
+    </div>
+    <div><div id="gQr"></div><p class="small" style="margin:6px 0 0;text-align:center">Scan with your banking app</p></div>
+  </div>
+  <div class="acts" style="margin-top:18px"><button class="btn" id="gClose">Maybe later</button><button class="btn" id="gNever" hidden>Don’t ask again</button></div>
+</div></div>
 <div class="ov" id="restoreBox" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="rT">
   <h2 id="rT">Restore from a backup</h2>
   <p class="small" style="margin:0 0 12px">Choose a backup file you downloaded (it ends in .json), or paste backup text you copied. Your ticks, skips and dates come with it.</p>
@@ -451,6 +516,7 @@ details.mo>summary .mbar i{display:block;height:100%;background:var(--gold)}
 <div class="toast" id="toast" hidden role="status"></div>
 
 <script src="supabase.js"></script>
+<script src="qrcode.js"></script>
 <script>
 {
 let BOOKS,VW,HD,PR,MS;

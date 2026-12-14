@@ -33,6 +33,8 @@ The planner then splits the reading into daily portions that end at natural plac
 | Plans | Many plans per person; My plans page with progress cards; edit (keeps finished readings, re-plans the rest); delete. |
 | Account | Sign up with first name, last name, email and password; sign in; reset password; greeting by name; change name; sign out; download all my data; delete account. |
 | Without an account | Everything works in the browser only, with backup download and restore. Plans can be moved into an account later. |
+| Contact & feedback | A form (name and email optional; topic; message) on its own page, linked from the footer of every page and from Account, also for people who are not signed in. Messages go to the `feedback` table; the owner’s email address is never shown. An optional dedicated contact address can be shown. |
+| Giving | A “Support this planner” pop-up: an online giving link and/or bank transfer details with an EPC QR code (“GiroCode”) that banking apps scan, with €5/€10/€20/€50/Other. It appears gently after 7 ticked readings, then at most once every 30 days, with “Maybe later” and “Don’t ask again”; it is always available as “Give” in the footer and Account. It stays hidden until giving details are filled in. |
 | Backups | Download a backup file of one plan, download all data, copy a backup as text, restore from a file or pasted text. Spreadsheet (CSV) export of a plan. |
 
 ## 3. How a plan is built
@@ -187,21 +189,29 @@ In the database each plan is one row of `public.plans` (`user_id`, `id`, `data`,
 - Everything from the database or backups is treated as text, never as page code. Backup files are checked before use.
 - The `delete_my_account` database function runs with raised rights but only deletes the caller’s own user (`auth.uid()`).
 
-## 9. Data sources and licences
+## 9. Contact and giving
+
+- **Feedback storage:** `public.feedback` accepts new rows from anyone (including people not signed in) and allows **no reading** through the website, so messages can’t be seen by other visitors. Text lengths are limited in the database. A hidden “honeypot” field and a 30-second pause between messages keep simple spam robots out.
+- **Giving settings:** all giving and contact details live in one settings block (`SITE`) at the top of `source/app.js`: `contactEmail`, `give.link`, `give.linkLabel`, `give.holder`, `give.iban`, `give.bic`, `give.reference`, `give.askAfterReadings`, `give.askEveryDays`. With `link` and `iban` empty, nothing about giving is shown.
+- **EPC QR code:** built in the page (qrcode-generator, MIT) from the bank details and the chosen amount, following the European Payments Council format. No payment data passes through the planner.
+
+## 10. Data sources and licences
 
 - Berean Standard Bible: public domain (word counts, headings, paragraphs).
 - Literata and Inter fonts: SIL Open Font License.
 - supabase-js 2.120.0: MIT License.
+- qrcode-generator 1.5.2: MIT License.
 - Passage links: BibleGateway (external site; versions are chosen by the reader).
 
-## 10. Testing done
+## 11. Testing done
 
 - **Splitting:** the measurements in section 3.5; Psalm 119 rules; corrected chapter divisions; all 31,102 verses covered exactly once in every order.
 - **Flows (automated browser tests with a stand-in database):** sign-up with consent and names; guest plan moved into an account; ticks and skips written to the database; two plans; reloading after wiping the browser’s data brings everything back from the database; edit keeps 10 ticked readings with no verse both read and to do, and new readings start today; rename-only edit; delete plan; delete account; backup download, restore on a new device from a file, and restore of an all-data file.
 - **Proverbs modes:** a chapter a day matches the date on every day of a 1-year plan, also after a skip; both modes finish with the plan.
+- **Contact and giving:** message sent and stored with name and email pre-filled for signed-in people; contact page reachable when signed out; giving pop-up appears after 7 readings, “Don’t ask again” works, QR code changes with the amount; giving hidden when not set up.
 - **Screens:** desktop (1280 px) and phone (390 px).
 
-## 11. Known limits
+## 12. Known limits
 
 - The chronological order is approximate and at chapter level, as in most chronological plans.
 - M’Cheyne-style follows his pattern; it is not a copy of his original calendar.
@@ -210,7 +220,7 @@ In the database each plan is one row of `public.plans` (`user_id`, `id`, `data`,
 - The free Supabase project pauses after a week with no use.
 - English only.
 
-## 12. Next steps
+## 13. Next steps
 
 1. **Install on phones (PWA):** home-screen icon, full screen, offline. Free, no app store.
 2. **Church groups:** a leader shares a plan; members join with a code and can see group progress.
