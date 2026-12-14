@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Theo’s Bible plan builder</title>
+<meta name="description" content="Theo’s Bible plan builder. Build your own Bible reading plan: choose your timeline, books and order, then tick off each day's reading and watch your progress.">
+<meta name="theme-color" content="#5c1a2b">
+<style>
+@font-face{font-family:Literata;font-weight:500;font-display:swap;src:url(fonts/literata-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Literata;font-weight:600 700;font-display:swap;src:url(fonts/literata-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:600 700;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#140d10);--ink:light-dark(#1f1517,#f3ece9);--mute:light-dark(#6c5f62,#b7aaad);--line:light-dark(#ebe3e1,#34262a);--panel:light-dark(#faf6f5,#1c1316);--ox:light-dark(#5c1a2b,#2b0c15);--ox2:light-dark(#7a2338,#3d1220);--gold:#e0ad2a;--gink:light-dark(#8a620c,#e8bd4c);--late:light-dark(#b4401f,#ff8a6a);--serif:"Literata",Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);font-weight:650;line-height:1.08;margin:0}
+button,select,input{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.band{padding-block:clamp(24px,4vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn.pri{background:var(--gold);border-color:var(--gold);color:#2a1a00;font-weight:600}
+.btn.ghost{background:transparent;border-color:color-mix(in srgb,currentColor 35%,transparent);color:inherit}
+.btn:disabled{opacity:.5;cursor:default}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--ox);color:#fff;padding-block:10px;position:relative}
+.top .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:20px;font-weight:650;margin-right:auto}
+.brand svg{flex:none}
+.top select{min-height:44px;border-radius:999px;border:1px solid #ffffff55;background:#ffffff14;color:#fff;padding:0 14px;max-width:260px;font-size:16px}
+.top select option{color:#111;background:#fff}
+#tabs{display:flex;gap:4px}
+#tabs button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:0;border-radius:999px;background:none;color:#f6e8eb;cursor:pointer;font-weight:500;font-size:15px}
+#tabs button:hover{background:#ffffff14}
+#tabs button[aria-current=page]{background:#ffffff1f;color:var(--gold)}
+@media(max-width:860px){
+  #tabs{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--bg);border-top:1px solid var(--line);justify-content:space-around;gap:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px #0000000d}
+  #tabs button{flex:1;flex-direction:column;gap:2px;font-size:12px;padding:6px 0;border-radius:10px;color:var(--mute);min-height:54px}
+  #tabs button[aria-current=page]{background:none;color:var(--ox)}
+  :root[data-theme=dark] #tabs button[aria-current=page]{color:var(--gold)}
+  @media(prefers-color-scheme:dark){#tabs button[aria-current=page]{color:var(--gold)}}
+  body:has(#tabs:not([hidden])){padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+  #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+.greet{margin:0 0 6px;color:var(--gold);font-weight:600;font-size:17px}
+</style>
+<header class="top band">
+  <div class="wrap">
+    <div class="brand"><svg width="22" height="30" viewBox="0 0 22 30" aria-hidden="true"><path d="M2 0h18v30l-9-7-9 7z" fill="var(--gold)"/></svg>Theo’s Bible plan builder</div>
+    <nav id="tabs" hidden aria-label="Main"><button data-nav="today" aria-current="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18M9 15.5l2 2 4-4"/></svg><span>Today</span></button><button data-nav="readings" aria-current="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg><span>Readings</span></button><button data-nav="progress" aria-current="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg><span>Progress</span></button><button data-nav="plans" aria-current="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v17H7.5A2.5 2.5 0 0 0 5 21.5z"/><path d="M5 21.5A2.5 2.5 0 0 1 7.5 19H19M9 7h6"/></svg><span>My plans</span></button><button data-nav="account" aria-current="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.6-4 4.6-6 8-6s6.4 2 8 6"/></svg><span id=navAcctL>Account</span></button></nav>
+  </div>
+</header>
+
+<main id="loading" class="band"><div class="wrap"><p id="loadMsg">Loading the Bible text index…</p></div></main>
+
+
+<!-- ================= SIGN IN ================= -->
+<style>
+.ah{background:var(--ox);color:#fff}
+.ah .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
+@media(max-width:860px){.ah .grid{grid-template-columns:minmax(0,1fr)}}
+.ah h1{font-size:clamp(36px,5.6vw,56px);max-width:13ch}
+.ah .lede{color:#f1dbe0;max-width:50ch;margin:14px 0 22px;font-size:17px}
+.feat{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.feat li{display:flex;gap:12px;align-items:flex-start;color:#f6e8eb}
+.feat li::before{content:"";flex:none;width:12px;height:16px;margin-top:5px;background:var(--gold);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
+.card{background:var(--bg);color:var(--ink);border-radius:18px;padding:clamp(18px,3vw,28px);box-shadow:0 24px 60px #0005}
+.card h2{font-size:28px;margin:14px 0 14px}
+.card .inp{margin-bottom:12px}
+.card label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.consent:not([hidden]){display:flex}.consent{gap:10px;align-items:flex-start;font-weight:400!important;font-size:14px!important;margin:4px 0 14px}
+.consent input{margin-top:2px}
+.linkbtn{background:none;border:0;padding:8px 0;color:var(--gink);cursor:pointer;font-size:14px;text-decoration:underline;min-height:36px}
+#aMsg{margin:12px 0 0;font-size:15px}#aMsg.ok{color:var(--ink);background:var(--panel);padding:10px 12px;border-radius:10px}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;margin:18px 0 10px}.or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
+</style>
+<main id="auth" hidden>
+  <section class="ah band">
+    <div class="wrap grid">
+      <div>
+        <h1>Read the whole Bible, your way</h1>
+        <p class="lede">Pick your timeline, your books and your order. Get a daily checklist that keeps whole passages together, and watch your progress grow.</p>
+        <ul class="feat">
+          <li>1 year, 2 years, 50 days, or just the minutes you have each day</li>
+          <li>Bible order, chronological, daily mix, or M’Cheyne-style</li>
+          <li>Tick, skip and catch up; your progress follows you on every device</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="seg" role="group" aria-label="Account" style="margin:0"><button data-atab="in" aria-pressed="true">Sign in</button><button data-atab="up" aria-pressed="false">Create account</button></div>
+        <h2 id="aH">Welcome back</h2>
+        <form id="authForm" novalidate>
+          <div class="row2" id="aNames" hidden><div><label for="aFn">First name</label><input class="inp" id="aFn" autocomplete="given-name" maxlength="40"></div><div><label for="aLn">Last name</label><input class="inp" id="aLn" autocomplete="family-name" maxlength="60"></div></div>
+          <label for="aEmail">Email</label>
+          <input class="inp" id="aEmail" type="email" autocomplete="email" required>
+          <label for="aPw" id="aPwL">Password</label>
+          <input class="inp" id="aPw" type="password" autocomplete="current-password" minlength="8" required>
+          <label class="consent" id="aConsent" hidden><input type="checkbox" id="aOk"> <span>I agree that my email and my reading plans are stored to run this service, as described in the <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a>.</span></label>
+          <button class="btn pri" id="aGo" type="submit" style="width:100%;justify-content:center">Sign in</button>
+        </form>
+        <button class="linkbtn" data-atab="reset" id="aForgot">Forgot your password?</button>
+        <p id="aMsg" hidden role="status"></p>
+        <div class="or">or</div>
+        <button class="btn" id="aGuest" style="width:100%;justify-content:center">Try it without an account</button>
+        <p class="small" style="margin:8px 0 0">Without an account, plans are saved only in this browser.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="band" id="moveBox" hidden style="background:var(--panel);padding-block:14px"><div class="wrap acts" style="align-items:center"><span id="moveTxt" style="margin-right:auto"></span><button class="btn pri" id="moveGo">Move them to my account</button><button class="btn" id="moveNo">Not now</button></div></div>
+
+<!-- ================= BUILDER ================= -->
+<style>
+.hero{background:var(--ox);color:#fff;padding-top:8px}
+.hero h1{font-size:clamp(32px,5vw,52px);max-width:16ch}
+.editnote{background:#ffffff1a;border-left:4px solid var(--gold);padding:10px 14px;border-radius:8px;max-width:62ch;margin:14px 0 0;color:#fff}
+.hero .lede{color:#f1dbe0;max-width:62ch;margin:12px 0 0}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:28px}
+.sum div{border-top:1px solid #ffffff40;padding-top:10px}
+.sum b{display:block;font-family:var(--serif);font-size:clamp(24px,3.4vw,38px);font-weight:650;line-height:1.1;color:var(--gold)}
+.sum span{font-size:14px;color:#f1dbe0}
+@media(max-width:720px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,32px);align-items:start}
+@media(max-width:1000px){.steps{grid-template-columns:minmax(0,1fr)}}
+.step h2{font-size:26px;display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.step h2 i{font-style:normal;font-family:Inter,sans-serif;font-size:14px;font-weight:600;color:#fff;background:var(--ox);border-radius:999px;width:28px;height:28px;display:inline-grid;place-items:center;flex:none;transform:translateY(-3px)}
+.step .hint{color:var(--mute);font-size:14px;margin:0 0 14px}
+.fld{margin-bottom:18px}
+.fld>label,.fld>.lbl{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.inp{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px;width:100%}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ox);border-color:var(--ox);color:#fff}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:14px}
+.seg button{min-height:40px;border:0;border-radius:9px;background:none;cursor:pointer;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--ox);color:#fff}
+.dows{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dows .chip{padding:0;min-height:44px}
+.small{font-size:14px;color:var(--mute)}
+.books{border:1px solid var(--line);border-radius:12px;max-height:440px;overflow:auto}
+.bgrp{padding:10px 12px;border-bottom:1px solid var(--line)}
+.bgrp:last-child{border-bottom:0}
+.bgrp header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-weight:600;font-size:14px}
+.bgrp header button{border:0;background:none;color:var(--gink);cursor:pointer;font-size:14px;min-height:32px;font-weight:500}
+.bk{min-height:34px;padding:0 10px;font-size:14px}
+.styles{display:grid;gap:8px}
+.sty{display:block;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left;background:var(--bg);width:100%}
+.sty b{display:block;font-size:16px}
+.sty span{display:block;font-size:14px;color:var(--mute);margin-top:2px}
+.sty[aria-pressed=true]{border-color:var(--ox);box-shadow:inset 0 0 0 1px var(--ox);background:var(--panel)}
+.subopts{display:flex;gap:16px;flex-wrap:wrap;font-size:15px}
+.subopts label{display:flex;gap:8px;align-items:center;min-height:36px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--ox);flex:none;margin:0}
+.preview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(16px,3vw,40px);align-items:start}
+@media(max-width:900px){.preview{grid-template-columns:minmax(0,1fr)}}
+.preview h2{font-size:30px}
+.err{color:var(--late);font-weight:600}
+.pv{border-top:2px solid var(--ink)}
+.pv .r{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.pv .r small{display:block;color:var(--mute);font-size:13px}
+.pv .tr{font-size:12px;font-weight:600;color:var(--gink);margin-right:6px}
+.loadbar{display:flex;align-items:flex-end;gap:2px;height:70px;margin:14px 0 6px}
+.loadbar i{flex:1;background:var(--ox2);border-radius:2px 2px 0 0;min-height:2px}
+.loadbar i.we{background:var(--gold)}
+.create{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:20px}
+</style>
+<main id="builder" hidden>
+  <section class="hero band">
+    <div class="wrap">
+      <p class="greet" id="greetB" hidden></p>
+      <h1 id="bTitle">Build your Bible reading plan</h1>
+      <p class="editnote" id="editNote" hidden></p>
+      <p class="lede">Set your timeline, pick your books and choose an order. Readings are cut at chapter ends and section breaks, never mid-story when it can be helped.</p>
+      <div class="sum" id="sum"></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap steps">
+      <!-- step 1 -->
+      <div class="step">
+        <h2><i>1</i>Timeline</h2>
+        <p class="hint">When you start, how fast you go, and which days you read.</p>
+        <div class="fld">
+          <label for="start" id="startL">Start date</label>
+          <input class="inp" type="date" id="start">
+          <div class="chips" style="margin-top:8px"><button class="chip" data-start="today">Today</button><button class="chip" data-start="monday">Next Monday</button><button class="chip" data-start="jan1">1 January</button></div>
+        </div>
+        <div class="seg" role="group" aria-label="Pace"><button id="paceSpan" aria-pressed="true">Finish within</button><button id="paceMin" aria-pressed="false">Minutes a day</button></div>
+        <div id="spanBox">
+          <div class="fld"><div class="chips" id="spanChips"></div></div>
+          <div class="fld row2">
+            <div><label for="spanDays">Number of days</label><input class="inp" type="number" min="1" max="3650" id="spanDays"></div>
+            <div><label for="endDate">or finish by</label><input class="inp" type="date" id="endDate"></div>
+          </div>
+        </div>
+        <div id="minBox" hidden>
+          <div class="fld row2">
+            <div><label for="minWk">Weekdays (min)</label><input class="inp" type="number" min="0" max="600" id="minWk"></div>
+            <div><label for="minWe">Weekends (min)</label><input class="inp" type="number" min="0" max="600" id="minWe"></div>
+          </div>
+        </div>
+        <div class="fld"><div class="lbl">Reading days</div><div class="dows" id="dows"></div></div>
+        <div class="fld" id="weBox"><label for="weLoad">Weekend portion</label>
+          <select class="inp" id="weLoad"><option value="0.5">Lighter: half a weekday</option><option value="1">Same as weekdays</option><option value="1.5">Heavier: one and a half</option><option value="2">Double: catch up on weekends</option></select></div>
+        <div class="fld"><label for="wpm">Your reading pace</label>
+          <select class="inp" id="wpm"><option value="150">Slow and thoughtful (150 words/min)</option><option value="200">Average (200 words/min)</option><option value="250">Quick (250 words/min)</option></select></div>
+      </div>
+      <!-- step 2 -->
+      <div class="step">
+        <h2><i>2</i>Books</h2>
+        <p class="hint">Choose a set, or tap books to add or skip them.</p>
+        <div class="fld"><div class="chips" id="presets"></div></div>
+        <div class="books" id="books"></div>
+        <p class="small" id="bookCount"></p>
+      </div>
+      <!-- step 3 -->
+      <div class="step">
+        <h2><i>3</i>Plan</h2>
+        <p class="hint">The order you read in, and where the links open.</p>
+        <div class="styles fld" id="styles"></div>
+        <div class="fld" id="dailyBox"><div class="lbl">Every day, alongside</div><div class="subopts"><label><input type="checkbox" id="mixPs"> Psalm each day</label><label><input type="checkbox" id="mixPr"> Proverbs each day</label></div><select class="inp" id="prMode" aria-label="How much Proverbs each day" style="margin-top:8px" hidden><option value="verses">Proverbs: a few verses a day (once through the plan)</option><option value="chapter">Proverbs: a chapter a day (matches the date)</option></select><p class="small" id="dailyNote" style="margin:6px 0 0"></p></div>
+        <div class="fld"><label for="ver">Bible version (for reading links)</label><select class="inp" id="ver"></select></div>
+        <div class="fld"><label for="pname">Plan name</label><input class="inp" id="pname" maxlength="80" placeholder="Named for you if left empty"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" style="background:var(--panel)">
+    <div class="wrap preview">
+      <div>
+        <h2>How it will go</h2>
+        <p class="small" style="margin:6px 0 0" id="loadNote"></p>
+        <div class="loadbar" id="loadbar" aria-hidden="true"></div>
+        <p class="small" id="loadLegend"></p>
+        <p id="warn" class="err" hidden></p>
+        <div class="create"><button class="btn pri" id="createBtn">Create my plan</button><button class="btn" id="editCancel" hidden>Cancel</button><span class="small" id="createNote"></span></div>
+        <p class="small" style="margin-top:18px">Started a plan on another device? <button class="btn" id="restoreOpen2" style="min-height:40px;margin-left:6px">Restore from a backup</button></p>
+      </div>
+      <div>
+        <h3 style="font-size:20px;margin-bottom:10px">Your first week</h3>
+        <div class="pv" id="pv"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= TRACKER ================= -->
+<style>
+.th{background:var(--ox);color:#fff}
+.th .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:900px){.th .grid{grid-template-columns:minmax(0,1fr)}}
+.th .name{font-size:clamp(28px,4.2vw,44px);color:#fff;border-bottom:1px dashed transparent;cursor:text}
+.th .name:hover,.th .name:focus{border-bottom-color:#ffffff66;outline:none}
+.th .meta{color:#f1dbe0;font-size:15px;margin:6px 0 0}
+.big{display:flex;align-items:baseline;gap:14px;margin-top:22px}
+.big b{font-family:var(--serif);font-size:clamp(56px,9vw,96px);line-height:1;color:var(--gold);font-weight:650}
+.big span{color:#f1dbe0}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
+.figs div{border-top:1px solid #ffffff40;padding-top:8px}
+.figs b{display:block;font-family:var(--serif);font-size:24px;line-height:1.15}
+.figs span{font-size:14px;color:#f1dbe0}
+.figs .warn b{color:#ffb39e}
+#chart{width:100%;height:300px;display:block}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:#f1dbe0;margin-top:6px}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.tl{margin-top:26px}
+.tlbar{position:relative;height:16px;border-radius:999px;background:#ffffff22;overflow:hidden}
+.tlbar i{position:absolute;top:0;bottom:0;left:0}
+.tlbar .el{background:#ffffff30}
+.tlbar .dn{background:var(--gold)}
+.tlbar .sk{width:2px;background:#ffb39e}
+.tlbar .ext{background:repeating-linear-gradient(45deg,#ffb39e66 0 6px,transparent 6px 12px)}
+.tlbar .nowm{width:3px;background:#fff}
+.tlax{display:flex;justify-content:space-between;font-size:13px;color:#f1dbe0;margin-top:6px;gap:8px}
+@media(max-width:600px){.tlax span:nth-child(2){display:none}}
+</style>
+<main id="tracker" hidden>
+  <section class="th band">
+    <div class="wrap grid">
+      <div>
+        <p class="greet"><span id="greetT" hidden></span> <button class="linkbtn" id="nameAsk" data-nav="account" hidden style="color:#f1dbe0;padding:0">Add your name so we can greet you</button></p>
+        <h1 class="name" id="tName" contenteditable="plaintext-only" spellcheck="false" aria-label="Plan name, tap to rename"></h1>
+        <p class="meta" id="tMeta"></p>
+        <button class="btn ghost" id="editPlan" style="margin-top:12px;min-height:40px">Edit plan</button>
+        <div class="big"><b id="tPct">0%</b><span id="tPctSub"></span></div>
+        <div class="figs" id="tFigs"></div>
+      </div>
+      <div>
+        <svg id="chart" role="img" aria-label="Progress chart"></svg>
+        <div class="legend"><span><i style="border-color:#ffffff88;border-top-style:dashed"></i>Planned</span><span><i style="border-color:var(--gold)"></i>Read so far</span><span><i style="border-color:var(--gold);border-top-style:dotted"></i>Current schedule</span></div>
+      </div>
+    </div>
+    <div class="wrap tl">
+      <div class="tlbar" id="tlbar"></div>
+      <div class="tlax" id="tlax"></div>
+    </div>
+  </section>
+
+<style>
+.today{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 24px;align-items:start}
+@media(max-width:700px){.today{grid-template-columns:minmax(0,1fr)}}
+.today h2{font-size:30px;margin-bottom:12px}
+.rd{display:flex;gap:12px;align-items:flex-start;padding:8px 0;cursor:pointer}
+.rd input{margin-top:3px;width:22px;height:22px}
+.rd .ref{font-weight:600}
+.rd .ref a{color:inherit;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:3px}
+.rd small{display:block;color:var(--mute);font-size:13px}
+.rd .trk{font-size:12px;font-weight:600;color:var(--gink);display:block}
+.rd.ok .ref{text-decoration:line-through;text-decoration-color:var(--mute);color:var(--mute)}
+.notice{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:14px}
+.notice b{color:var(--late)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+  <section class="band">
+    <div class="wrap today" id="todayBox"></div>
+  </section>
+
+<style>
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:4px}
+.bar h2{font-size:30px;margin-right:auto}
+.bar select{min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
+details.mo{border-bottom:1px solid var(--line)}
+details.mo>summary{list-style:none;cursor:pointer;padding:16px 0;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+details.mo>summary::-webkit-details-marker{display:none}
+details.mo>summary h3{font-size:22px}
+details.mo>summary span{color:var(--mute);font-size:14px}
+details.mo>summary .mbar{flex:1 1 120px;height:6px;background:var(--line);border-radius:9px;overflow:hidden;align-self:center;min-width:80px}
+details.mo>summary .mbar i{display:block;height:100%;background:var(--gold)}
+.row{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:10px 16px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
+.row .dt{font-size:14px;color:var(--mute);line-height:1.35;padding-top:8px}
+.row .dt b{display:block;color:var(--ink);font-size:15px}
+.row.now{background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 16%,transparent),transparent);border-radius:8px}
+.row.late .dt b{color:var(--late)}
+.row.alldone .dt b{color:var(--mute)}
+.row .side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;padding-top:6px;font-size:14px;color:var(--mute)}
+.row .skip{min-height:36px;padding:0 12px;font-size:14px}
+.row.skipped{grid-template-columns:92px minmax(0,1fr) auto;color:var(--mute);background:repeating-linear-gradient(-45deg,transparent 0 8px,color-mix(in srgb,var(--late) 6%,transparent) 8px 16px)}
+@media(max-width:560px){.row{grid-template-columns:72px minmax(0,1fr)}.row .side{grid-column:2;flex-direction:row;align-items:center;justify-content:space-between;padding-top:0}}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}
+.cal .h{font-size:13px;color:var(--mute);text-align:center;padding:4px 0}
+.cal .c{min-height:96px;border:1px solid var(--line);border-radius:8px;padding:6px;font-size:13px;line-height:1.3;display:flex;flex-direction:column;gap:4px;background:var(--bg)}
+.cal .c.out{background:transparent;border-style:dashed;opacity:.5}
+.cal .c .n{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.cal .c.now{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.cal .c.done{background:color-mix(in srgb,var(--gold) 18%,var(--bg))}
+.cal .c.late .n{color:var(--late)}
+.cal .c.sk{color:var(--mute)}
+.calnav{display:flex;align-items:center;gap:10px;margin-top:14px}
+.calnav h3{font-size:22px;flex:1;text-align:center}
+@media(max-width:600px){.cal .c{min-height:64px;padding:4px;font-size:12px}.cal .c .rf{display:none}}
+.foot{color:var(--mute);font-size:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-size:15px;z-index:9;max-width:calc(100vw - 32px)}
+</style>
+  <section class="band" style="padding-top:0" id="readings">
+    <div class="wrap">
+      <div class="bar">
+        <h2>Your readings</h2>
+        <select id="view" aria-label="View"><option value="list">List</option><option value="cal">Calendar</option></select>
+        <select id="filter" aria-label="Show"><option value="all">All days</option><option value="up">From today on</option><option value="open">Not yet read</option></select>
+        <select id="skipMode" aria-label="When I skip a day"><option value="push">Skip: push plan back</option><option value="keep">Skip: keep finish date</option></select>
+      </div>
+      <div id="list"></div>
+      <div id="calBox" hidden></div>
+      <div class="acts" style="margin-top:28px">
+        <button class="btn" id="copyBtn">Copy plan as text</button>
+        <button class="btn" id="csvBtn">Download CSV</button>
+        <button class="btn" id="editBtn">Make a new plan from these settings</button>
+        <button class="btn" id="dlBackup">Download backup</button>
+        <button class="btn" id="backupBtn">Copy backup</button>
+        <button class="btn" id="restoreOpen">Restore from a backup</button>
+        <button class="btn" id="delBtn">Delete this plan</button>
+      </div>
+      <div class="savebox"><p class="foot" id="saveNote" style="margin:0;color:var(--ink)"></p></div>
+      <p class="foot">Reading times are estimates from Berean Standard Bible word counts; section titles come from the same text. The chronological order is an approximation, as in most chronological plans. <a href="privacy.html">Privacy notice</a></p>
+    </div>
+  </section>
+</main>
+<style>
+.ov{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:16px;z-index:8}
+.dlg{background:var(--bg);color:var(--ink);border-radius:16px;padding:22px;max-width:560px;width:100%;box-shadow:0 20px 60px #0006}
+.dlg h2{font-size:26px;margin-bottom:8px}
+.dlg textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:10px;padding:10px;font:14px/1.4 ui-monospace,monospace;background:var(--panel);color:var(--ink)}
+.savebox{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:22px}
+</style>
+
+<!-- ================= MY PLANS ================= -->
+<style>
+.pv2 h1,.av h1{font-size:clamp(32px,5vw,48px)}
+.phead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.phead h1{margin-right:auto}
+#plansList{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.pcard{display:flex;flex-direction:column;gap:10px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
+.pcard .po{display:flex;flex-direction:column;gap:8px;text-align:left;border:0;background:none;padding:0;cursor:pointer;color:inherit}
+.pact{display:flex;gap:8px}.pact .btn{min-height:38px;font-size:14px}
+.pcard:hover{border-color:var(--ox)}
+.pcard.cur{box-shadow:inset 0 0 0 2px var(--ox)}
+.pcard .pn{font-family:var(--serif);font-weight:650;font-size:21px;line-height:1.2}
+.pcard .pm{font-size:14px;color:var(--mute)}
+.pcard .pb{height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.pcard .pb i{display:block;height:100%;background:var(--gold)}
+.pcard .ps{font-size:15px}.pcard .lt{color:var(--late);font-weight:600}
+.lede2{color:var(--mute);margin:8px 0 20px}
+.namef{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end;max-width:720px}
+.namef label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+@media(max-width:600px){.namef{grid-template-columns:minmax(0,1fr)}}
+.danger{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);max-width:720px}
+.danger h2{font-size:22px;margin-bottom:6px}
+</style>
+<main id="plansView" class="band pv2" hidden>
+  <div class="wrap">
+    <p class="greet" id="greetP2" hidden></p>
+    <div class="phead"><h1>My plans</h1><button class="btn pri" id="newBtn">New plan</button><button class="btn" id="restoreOpen3">Restore from a backup</button></div>
+    <div id="plansList"></div>
+  </div>
+</main>
+
+<!-- ================= ACCOUNT ================= -->
+<main id="acctView" class="band av" hidden>
+  <div class="wrap" id="acctBody"></div>
+</main>
+<div class="ov" id="restoreBox" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="rT">
+  <h2 id="rT">Restore from a backup</h2>
+  <p class="small" style="margin:0 0 12px">Choose a backup file you downloaded (it ends in .json), or paste backup text you copied. Your ticks, skips and dates come with it.</p>
+  <label class="btn pri" for="restoreFile" style="cursor:pointer">Choose backup file</label>
+  <input type="file" id="restoreFile" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0">
+  <p class="small" style="margin:16px 0 6px">or paste the text:</p>
+  <textarea id="restoreTxt" aria-label="Backup text" placeholder="Paste the backup here"></textarea>
+  <p class="err" id="restoreErr" hidden></p>
+  <div class="acts" style="margin-top:12px"><button class="btn" id="restoreGo">Restore pasted text</button><button class="btn" id="restoreCancel">Cancel</button></div>
+</div></div>
+<div class="ov" id="pwBox" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="pwT">
+  <h2 id="pwT">Choose a new password</h2>
+  <input class="inp" id="nPw" type="password" autocomplete="new-password" minlength="8" aria-label="New password">
+  <p class="err" id="nMsg"></p>
+  <button class="btn pri" id="nGo">Save new password</button>
+</div></div>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script src="supabase.js"></script>
+<script>
+{
+let BOOKS,VW,HD,PR,MS;
+/*ENGINE*/
+/*APP*/
+}
+</script>
+</body>
+</html>

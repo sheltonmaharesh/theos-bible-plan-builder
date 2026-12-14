@@ -1,0 +1,220 @@
+# Theo’s Bible plan builder: design document
+
+| | |
+|---|---|
+| Owner | Shelton Maharesh Sundersingh |
+| Status | Version 1, live as a website with accounts |
+| Last updated | 14 December 2026 |
+| Related | [Architecture](ARCHITECTURE.md) · [Setup and operations](OPERATIONS.md) · [Database setup](../supabase/schema.sql) |
+
+## 1. Purpose
+
+Most Bible reading plans are fixed: one order, one length, chapters cut at random points. This planner lets each person build the plan that fits their life, and then helps them keep it.
+
+A person chooses three things:
+
+1. **Timeline**: a start date, and either how long they want to take (30 days to 3 years, any number of days, or a finish date) or how many minutes they can read on weekdays and weekends.
+2. **Books**: the whole Bible, a testament, the Gospels, or any hand-picked set of books.
+3. **Order**: Bible order, chronological, a daily mix, or M’Cheyne-style.
+
+The planner then splits the reading into daily portions that end at natural places (a chapter end, a section, a paragraph), gives a daily checklist, and shows progress against the timeline.
+
+**Who it is for:** individuals and church members who want a personal plan. Each person’s plans are private.
+
+## 2. Features
+
+| Area | What a person can do |
+|---|---|
+| Build | Choose start date, length or minutes per day, reading days of the week, lighter or heavier weekends, reading pace, books, order, Bible version for links, plan name. See the first week and the daily load before creating. |
+| Orders | Bible order; chronological (approximate, Psalms beside David’s life, prophets beside their kings, Gospels as a harmony); daily mix (Old Testament + New Testament + a Psalm + a few verses of Proverbs); M’Cheyne-style (four streams: Old Testament once, New Testament and Psalms twice). Bible order and chronological can add a daily Psalm and/or daily Proverbs. Proverbs can be **a few verses a day** (read once over the whole plan) or **a chapter a day** (matches the date, read once a month). Every stream finishes on the plan’s last day. |
+| Track | Tick and untick each reading; links open the passage on BibleGateway in the chosen version; list and calendar views; filters (all, from today, not yet read). |
+| Skip and catch up | Skip a day: either push the whole plan back a day, or keep the finish date and spread the rest out. When behind: “Restart from today” or “Spread over the days left”. |
+| Progress | Percent read (by words), day N of M, days behind or ahead, finish date, reading streak, time left, a chart (planned, read so far, current schedule) and a timeline bar. |
+| Plans | Many plans per person; My plans page with progress cards; edit (keeps finished readings, re-plans the rest); delete. |
+| Account | Sign up with first name, last name, email and password; sign in; reset password; greeting by name; change name; sign out; download all my data; delete account. |
+| Without an account | Everything works in the browser only, with backup download and restore. Plans can be moved into an account later. |
+| Backups | Download a backup file of one plan, download all data, copy a backup as text, restore from a file or pasted text. Spreadsheet (CSV) export of a plan. |
+
+## 3. How a plan is built
+
+This is the core of the planner. The code is in [`source/engine.js`](../source/engine.js).
+
+### 3.1 Bible data
+
+The planner never ships the Bible text. It ships a small index (`bible-data.json`, about 250 KB) made from the **Berean Standard Bible**, which is in the public domain. For each of the 31,102 verses it knows:
+
+- the **number of words**, used for reading time and for making days equal in length
+- whether a **section heading** starts there (about 3,000 headings, such as “The Beatitudes”)
+- whether a **paragraph or stanza** starts there
+- whether the verse **ends mid-sentence**
+
+The index is rebuilt with [`source/tools/build_bible_data.py`](../source/tools/build_bible_data.py).
+
+### 3.2 Reading days
+
+From the timeline settings the planner lists the reading days and gives each a weight:
+
+- **Finish within N days:** every chosen weekday in the span. Weekdays weigh 1. Saturdays and Sundays weigh ½, 1, 1½ or 2, as chosen.
+- **Minutes a day:** days are added until the minutes, times the reading pace (150, 200 or 250 words per minute), cover all the reading. Each day weighs its minutes.
+
+A day’s **target** is its weight’s share of the total words.
+
+### 3.3 Reading streams
+
+The chosen order gives one or more streams. Each stream is split on its own and the streams are read side by side each day.
+
+| Order | Streams |
+|---|---|
+| Bible order | One stream, Genesis to Revelation. Optional extra Psalm and Proverbs streams. |
+| Chronological | One stream from a chapter-level chronological list. Optional extra Psalm and Proverbs streams. |
+| Daily mix | Old Testament, New Testament, Psalms, Proverbs. |
+| M’Cheyne-style | Genesis–2 Chronicles; Matthew–Revelation; Ezra–Malachi; Acts–Revelation then Matthew–John then Psalms. |
+
+A book that has its own daily stream is removed from the main stream, so it is never read twice.
+
+All streams share the same reading days, so **every stream finishes on the plan’s last day**: a 1-year daily mix ends with Malachi, Revelation 22, Psalm 150 and the last verses of Proverbs on the same day.
+
+**Proverbs has two modes:**
+
+- **A few verses a day** (default): Proverbs is one more stream, split over the whole plan like the others.
+- **A chapter a day:** the chapter follows the date (Proverbs 14 on the 14th). On the last day of a shorter month the remaining chapters are added (28 February: Proverbs 28–31), so all 31 come every month. In a 1-year plan Proverbs is read about 12 times. With “minutes a day”, the length of the plan allows for one Proverbs chapter a day. After a skip or restart, open Proverbs readings are matched to their new dates again.
+
+### 3.4 Pieces and stopping places
+
+Each stream is cut into **pieces**. A chapter stays whole unless it is longer than about 70% of the smallest day’s target. Then it is cut, in this order of preference: at section headings, then at paragraph or stanza starts, then at verse ends. **A cut is never allowed after a verse that ends mid-sentence.**
+
+Every possible stopping place gets a **quality score**:
+
+| Stopping place | Score |
+|---|---|
+| End of a book | 1.0 |
+| End of a big story section (e.g. Genesis 11 → 12, Exodus 18 → 19) | 0.85 |
+| End of a known passage that runs past a chapter end (see below) | 0.85 |
+| End of a psalm | 0.8 |
+| End of a chapter | 0.6 |
+| Section heading inside a chapter | 0.38 (main) / 0.3 (sub) |
+| Paragraph or stanza | 0.14 (0.24 in Proverbs 10–29, where each verse is a saying) |
+| Other sentence end | 0 (0.12 in Proverbs 10–29) |
+| Chapter end that cuts a passage in two | 0.2 |
+| Mid-sentence | not allowed |
+
+**Chapter divisions that cut a passage in two** are corrected. The real stopping place is: Genesis 2:3 (creation), Isaiah 52:12 (so the Servant song 52:13–53:12 stays together), Mark 9:1, 1 Corinthians 11:1, 2 Corinthians 7:1, Ephesians 5:2, Philippians 4:1 and Colossians 4:1. Chapters whose last verse ends mid-sentence (Deuteronomy 31:30, Acts 21:40) are found automatically and stay joined to what follows.
+
+**Psalm 119** is never cut below its 22 eight-verse stanzas. In normal-length plans it is always split across at least two days, at verse 88/89.
+
+### 3.5 Choosing where each day ends
+
+The planner chooses all the day boundaries at once with **dynamic programming**: it finds the set of cuts with the lowest total cost, where each day costs
+
+```
+(words that day − day's target)² / target²   +   λ × (1 − quality score of its last stopping place)
+```
+
+So a day may be a little longer or shorter if that lets it end at a better place. λ is 0.35 for normal streams. For small daily streams (a Psalm or a few Proverbs a day, under 400 words) it rises to 0.9, so a complete psalm or saying matters more than equal length. If a selection is too short to fill every day (e.g. Jude over 30 days), the pieces are spread out and some days stay empty.
+
+**Measured results** (how each day’s reading ends):
+
+| Plan | Chapter end | Section or paragraph | Sentence end | Mid-sentence |
+|---|---|---|---|---|
+| Whole Bible, 1 year | 357 | 8 | 0 | 0 |
+| Chronological, 1 year | 362 | 3 | 0 | 0 |
+| New Testament, 1 year | 200 | 165 | 0 | 0 |
+| Gospels, 1 year | 85 | 280 | 0 | 0 |
+| Daily mix, 1 year (4 readings a day) | 719 | 637 | 104 | 0 |
+| M’Cheyne-style, 1 year (4 a day) | 1,030 | 430 | 0 | 0 |
+
+In a whole-Bible year, days vary by about ±13% in length. Building a plan takes 20–400 milliseconds in the browser.
+
+### 3.6 Labels and section titles
+
+Each reading is labelled the usual way, e.g. “Genesis 1–3”, “Matthew 5:1–26”, “Psalms 119:89–129”, “Ruth 4; 1 Samuel 1–2”. Up to three section titles are shown under it, e.g. “The Creation · The Seventh Day · Man and Woman in the Garden”. Links go to BibleGateway with the chosen version.
+
+## 4. Tracking
+
+- **Tick:** stores the date each reading was ticked.
+- **Skip, push back:** the skipped day is recorded and every unread reading from that day on moves to the next reading day. The finish date moves.
+- **Skip, keep finish date:** the skipped day is recorded and all unread readings are re-planned over the days left (see re-planning).
+- **Restart from today:** overdue unread readings move so the next one is today.
+- **Spread over the days left:** re-planning from today to the planned finish date.
+- **Edit:** the verses already read are collected; the new settings build a plan from everything not yet read (`subtractRead` then `generate`), starting from “Continue from”. Finished readings stay ticked on their original dates. Books removed from the plan lose their ticks. A change of name or Bible version only does not re-plan.
+
+**Re-planning** (`rebalance`) keeps finished readings, collects every unread passage per stream, and splits them again with the same method over the new reading days.
+
+## 5. Data model
+
+A plan is one JSON object:
+
+| Field | Meaning |
+|---|---|
+| `id` | Random id, e.g. `pmj6x1k2a9f` |
+| `name` | Plan name |
+| `s` | Settings: `start` (day number), `pace` (`span` or `minutes`), `span`, `dow` (7 reading-day flags, Sunday first), `weLoad`, `minWk`, `minWe`, `wpm`, `books` (0–65), `style`, `mixPs`, `mixPr`, `dPs`, `dPr`, `prMode` (`verses` or `chapter`), `ver` |
+| `tracks` | Stream names, e.g. `["Old Testament","New Testament","Psalms","Proverbs"]` |
+| `portions` | One per reading day: `d` (day number), `r` (readings), `x` (per reading: 0 = not read, else the day number it was ticked) |
+| reading | `[stream, words, book, chapter1, verse1, chapter2, verse2, …]`: one or more passages |
+| `skipped` | Day numbers that were skipped |
+| `pc` | Planned curve: pairs of day number and total words by then |
+| `end`, `total`, `created`, `u` | Planned finish, total words, creation day, last change time (ms) |
+
+Day numbers count days since 1 January 1970, so dates never shift with time zones or summer time.
+
+In the database each plan is one row of `public.plans` (`user_id`, `id`, `data`, `updated_at`). See [schema.sql](../supabase/schema.sql).
+
+## 6. Accounts and saving
+
+- **Sign-in** uses Supabase Auth: email and password, email confirmation, password reset. First name, last name and the date the privacy notice was accepted are kept in the account’s user data.
+- **Saving:** every change goes first to the browser (instant, works offline), then about 0.6 seconds later the changed plans are written to the database in one request. If that fails (e.g. offline), the changes are kept in a queue and retried every 20 seconds and whenever the device comes back online. The page shows “Saving…”, “Saved to your account” or an offline message.
+- **Loading:** on sign-in, all the person’s plans are read from the database. If the browser has a newer copy of a plan (changed while offline), the newer copy wins and is uploaded. A plan that was saved before but is no longer in the database was deleted on another device, and is removed here too.
+- **Without an account:** plans stay in the browser (`localStorage`). After signing in, the person is offered to move them into the account.
+- **Privacy rule in the database:** Row Level Security lets each person read and write only rows with their own user id. The website only holds the public “publishable” key; it cannot bypass these rules.
+
+## 7. Backups and export
+
+| Who | What | Where it goes |
+|---|---|---|
+| Person, one plan | **Download backup** (Readings section) | A `.json` file in the device’s Downloads folder |
+| Person, everything | **Download all my data** (Account) | One `.json` file with name, email and every plan; also meets the GDPR right to a copy of one’s data |
+| Person, quick copy | **Copy backup** | The clipboard, to paste into a note or email |
+| Person, spreadsheet | **Download CSV** | A `.csv` file that opens in Excel or Google Sheets |
+| Restore | **Restore from a backup** | Choose a backup file (one plan or all data) or paste the text; restored plans go into the account if signed in |
+| Owner, whole database | See [Operations](OPERATIONS.md#backups) | Supabase’s free plan has no automatic backups, so the owner exports the table regularly |
+
+## 8. Privacy and security
+
+- A reading plan can reveal religious belief, which the GDPR treats as special-category data. So the planner asks for **explicit consent** at sign-up, links a [privacy notice](../privacy.html), stores data in the **EU** (Supabase, Frankfurt), and lets people **delete their account** and **download their data** themselves.
+- **No tracking and no ads.** Fonts and the Supabase library are served from the site itself, so no request goes to Google or another CDN.
+- Passwords are handled only by Supabase (stored hashed). The page never sees them after sign-in.
+- Everything from the database or backups is treated as text, never as page code. Backup files are checked before use.
+- The `delete_my_account` database function runs with raised rights but only deletes the caller’s own user (`auth.uid()`).
+
+## 9. Data sources and licences
+
+- Berean Standard Bible: public domain (word counts, headings, paragraphs).
+- Literata and Inter fonts: SIL Open Font License.
+- supabase-js 2.120.0: MIT License.
+- Passage links: BibleGateway (external site; versions are chosen by the reader).
+
+## 10. Testing done
+
+- **Splitting:** the measurements in section 3.5; Psalm 119 rules; corrected chapter divisions; all 31,102 verses covered exactly once in every order.
+- **Flows (automated browser tests with a stand-in database):** sign-up with consent and names; guest plan moved into an account; ticks and skips written to the database; two plans; reloading after wiping the browser’s data brings everything back from the database; edit keeps 10 ticked readings with no verse both read and to do, and new readings start today; rename-only edit; delete plan; delete account; backup download, restore on a new device from a file, and restore of an all-data file.
+- **Proverbs modes:** a chapter a day matches the date on every day of a 1-year plan, also after a skip; both modes finish with the plan.
+- **Screens:** desktop (1280 px) and phone (390 px).
+
+## 11. Known limits
+
+- The chronological order is approximate and at chapter level, as in most chronological plans.
+- M’Cheyne-style follows his pattern; it is not a copy of his original calendar.
+- Reading times are estimates from Berean Standard Bible word counts; other versions differ a little.
+- Supabase’s built-in email sends only a few emails per hour. Many sign-ups at once need a custom email sender (see Operations).
+- The free Supabase project pauses after a week with no use.
+- English only.
+
+## 12. Next steps
+
+1. **Install on phones (PWA):** home-screen icon, full screen, offline. Free, no app store.
+2. **Church groups:** a leader shares a plan; members join with a code and can see group progress.
+3. **Daily reminders:** by email now; by notification in the phone apps.
+4. **Android and iPhone apps:** the same code packaged with Capacitor.
+5. **German** (and other languages) for the interface.
+6. **Custom email sender** and a **custom domain**.

@@ -1,0 +1,642 @@
+// ===== App =====
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WDN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const ymd=dn=>{const d=new Date(dn*DAY);return [d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()]};
+const fmtD=(dn,yr)=>{const [y,m,d]=ymd(dn);return `${WDN[dow(dn)]}, ${MON[m]} ${d}`+(yr?`, ${y}`:'')};
+const fmtS=dn=>{const [y,m,d]=ymd(dn);return `${MON[m]} ${d}, ${y}`};
+const num=n=>Math.round(n).toLocaleString('en-US');
+const VERS=[['NIV','New International Version'],['ESV','English Standard Version'],['KJV','King James Version'],['NKJV','New King James Version'],['NLT','New Living Translation'],['NASB','New American Standard Bible'],['CSB','Christian Standard Bible'],['NRSVUE','NRSV Updated Edition'],['AMP','Amplified Bible'],['MSG','The Message'],['NET','New English Translation'],['WEB','World English Bible'],['LUTH1545','Luther 1545 (German)'],['SCH2000','Schlachter 2000 (German)'],['HOF','Hoffnung für Alle (German)'],['NGU-DE','Neue Genfer Übersetzung (German)'],['BG1940','Bulgarian Bible 1940'],['RVR1960','Reina-Valera 1960 (Spanish)'],['LSG','Louis Segond (French)']];
+const STYLES=[['bible','Bible order','Genesis to Revelation, in the order of your Bible.'],['chrono','Chronological','Events in the order they happened: Psalms beside David’s life, prophets beside the kings they spoke to. The Gospels follow a harmony of the four accounts.'],['mix','Daily mix','Old Testament, New Testament, a Psalm and a few verses of Proverbs every day.'],['mcheyne','M’Cheyne-style','Four readings a day in four streams: the Old Testament once, the New Testament and Psalms twice.']];
+const SNAME={bible:'Bible order',chrono:'Chronological',mix:'Daily mix',mcheyne:'M’Cheyne-style'};
+const SPANS=[[30,'30 days'],[50,'50 days'],[90,'90 days'],[182,'6 months'],[365,'1 year'],[730,'2 years'],[1095,'3 years']];
+const PRESETS=[['Whole Bible',()=>range(0,65)],['Old Testament',()=>range(0,38)],['New Testament',()=>range(39,65)],['Gospels only',()=>range(39,42)],['NT, Psalms & Proverbs',()=>[18,19,...range(39,65)]]];
+const CATS=[];
+let F, plan=null, plans={}, cur=null, last=null, db=null, uid=null, dl=null, calM=null, tmr=null;
+const T0=()=>todayDn();
+let saveMode='account';
+const SAVE_TXT={browser:'You are using the planner without an account, so your plans are saved only in this browser. Use “Download backup” now and then to keep a copy on your device, or create a free account to keep them safe and use them on every device.',
+  account:'Saved to your account. Every tick, skip and plan is stored online, so you can sign in on any phone or computer and carry on.',
+  saving:'Saving to your account…',
+  offline:'Can’t reach the server right now. Your changes are kept on this device and will be saved to your account as soon as you’re back online.'};
+function setSave(m){saveMode=m;const n=$('saveNote');if(n)n.textContent=SAVE_TXT[m]}
+
+function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3200)}
+function presetName(books){const k=[...books].sort((a,b)=>a-b).join();const p=PRESETS.find(p=>p[1]().sort((a,b)=>a-b).join()===k);return p?p[0]:null}
+function defaults(){
+  const t=T0(),[y,m]=ymd(t);
+  return {start:m===11?dnOf(y+1,0,1):t,pace:'span',span:365,dow:[1,1,1,1,1,1,1],weLoad:1,minWk:15,minWe:20,wpm:200,books:range(0,65),style:'bible',mixPs:true,mixPr:true,dPs:false,dPr:false,prMode:'verses',ver:'NIV',name:''};
+}
+
+// ---------- builder ----------
+function buildForm(){
+  BOOKS.forEach((b,i)=>{let c=CATS.find(c=>c.n===b[3]);if(!c)CATS.push(c={n:b[3],b:[]});c.b.push(i)});
+  $('spanChips').innerHTML=SPANS.map(([d,l])=>`<button class="chip" data-span="${d}">${l}</button>`).join('');
+  $('dows').innerHTML=[1,2,3,4,5,6,0].map(i=>`<button class="chip" data-dow="${i}" aria-label="${WDN[i]}">${WDN[i].slice(0,2)}</button>`).join('');
+  $('presets').innerHTML=PRESETS.map((p,i)=>`<button class="chip" data-preset="${i}">${p[0]}</button>`).join('');
+  $('books').innerHTML=CATS.map((c,ci)=>`<div class="bgrp"><header><span>${esc(c.n)}</span><button data-cat="${ci}">All / none</button></header><div class="chips">${c.b.map(b=>`<button class="chip bk" data-book="${b}">${esc(BOOKS[b][1])}</button>`).join('')}</div></div>`).join('');
+  $('styles').innerHTML=STYLES.map(([k,n,d])=>`<button class="sty" data-style="${k}"><b>${n}</b><span>${d}</span></button>`).join('');
+  $('ver').innerHTML=VERS.map(([c,n])=>`<option value="${c}">${esc(n)} (${c})</option>`).join('');
+}
+function syncForm(){
+  $('start').value=isoOf(F.start);
+  const isSpan=F.pace==='span';
+  $('paceSpan').setAttribute('aria-pressed',isSpan);$('paceMin').setAttribute('aria-pressed',!isSpan);
+  $('spanBox').hidden=!isSpan;$('minBox').hidden=isSpan;$('weBox').hidden=!isSpan;
+  document.querySelectorAll('[data-span]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.span===F.span));
+  $('spanDays').value=F.span;$('endDate').value=isoOf(F.start+F.span-1);
+  $('minWk').value=F.minWk;$('minWe').value=F.minWe;$('weLoad').value=String(F.weLoad);$('wpm').value=String(F.wpm);
+  document.querySelectorAll('[data-dow]').forEach(b=>b.setAttribute('aria-pressed',!!F.dow[+b.dataset.dow]));
+  const sel=new Set(F.books);
+  document.querySelectorAll('[data-book]').forEach(b=>b.setAttribute('aria-pressed',sel.has(+b.dataset.book)));
+  const pn=presetName(F.books);
+  document.querySelectorAll('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',PRESETS[+b.dataset.preset][0]===pn));
+  const ch=F.books.reduce((a,b)=>a+NCH(b),0);
+  $('bookCount').textContent=`${F.books.length} of 66 books · ${num(ch)} chapters${pn?'':' · custom selection'}`;
+  document.querySelectorAll('[data-style]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.style===F.style));
+  const mix=F.style==='mix',ps=mix?F.mixPs:F.dPs,pr=mix?F.mixPr:F.dPr;
+  $('dailyBox').hidden=F.style==='mcheyne';$('mixPs').checked=!!ps;$('mixPr').checked=!!pr;
+  const sel2=new Set(F.books),on=[ps&&sel2.has(PSA)&&'Psalms',pr&&sel2.has(PRO)&&'Proverbs'].filter(Boolean);
+  $('prMode').hidden=!(pr&&sel2.has(PRO));$('prMode').value=F.prMode==='chapter'?'chapter':'verses';
+  const prTxt=!(pr&&sel2.has(PRO))?'':F.prMode==='chapter'?' Proverbs follows the date (Proverbs 14 on the 14th), so you read it once a month. On the last day of a shorter month you read the remaining chapters.':' Proverbs is read once, a few verses a day, finishing on your last day.';
+  $('dailyNote').textContent=(on.length?`${on.join(' and ')} ${on.length>1?'are':'is'} read only in ${on.length>1?'their':'its'} own short daily reading, never again as a full reading in the ${mix?'Old Testament':'main reading'}. Everything finishes by your plan’s last day.`:mix?'Psalms and Proverbs are read as part of the Old Testament.':'Tick these to add a short Psalm or Proverbs reading to every day.')+prTxt;
+  $('ver').value=F.ver;$('pname').value=F.name;
+}
+function changed(){if(!editing)LS.set('brp.form',F);syncForm();clearTimeout(tmr);tmr=setTimeout(preview,120)}
+function preview(){
+  last=generate(F,editing?editing.read:null);
+  const sum=$('sum'),pv=$('pv'),warn=$('warn');
+  if(last.error){sum.innerHTML=`<div><b>—</b><span>${esc(last.error)}</span></div>`;pv.innerHTML='';$('loadbar').innerHTML='';warn.hidden=false;warn.textContent=last.error;$('createBtn').disabled=true;return}
+  $('createBtn').disabled=false;
+  const P=last.portions,wpm=F.wpm,mins=P.map(p=>p.r.reduce((a,r)=>a+r[1],0)/wpm);
+  const wk=[],we=[];P.forEach((p,i)=>(isWE(p.d)?we:wk).push(mins[i]));
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0, rm=m=>m<1?'<1':String(Math.round(m));
+  const perDay=(we.length&&wk.length&&Math.abs(avg(we)-avg(wk))>1.5)?`${rm(avg(wk))} / ${rm(avg(we))} min`:`${rm(avg(mins))} min`;
+  const endD=P[P.length-1].d, hrs=last.total/wpm/60;
+  sum.innerHTML=[[num(P.length),'reading days'],[perDay,we.length&&wk.length&&perDay.includes('/')?'a day, weekdays / weekends':'a day on average'],[fmtS(endD),`finish, ${WDN[dow(endD)]}`],[hrs<1?`${Math.round(hrs*60)} min`:`${num(hrs)} h`,'of reading in all']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+  // load bars
+  const n=Math.min(P.length,140),step=P.length/n,mx=Math.max(...mins);
+  let bars='';for(let i=0;i<n;i++){const a=Math.floor(i*step),z=Math.max(a+1,Math.floor((i+1)*step));let s=0;for(let k=a;k<z;k++)s+=mins[k];const v=s/(z-a);bars+=`<i class="${step===1&&isWE(P[a].d)?'we':''}" style="height:${Math.max(3,v/mx*100)}%"></i>`}
+  $('loadbar').innerHTML=bars;$('loadNote').textContent=step===1?'Each bar is one reading day; its height is the reading time.':`Each bar is about ${Math.round(step)} reading days; its height is the average reading time.`;
+  const iMax=mins.indexOf(mx),iMin=mins.indexOf(Math.min(...mins));
+  $('loadLegend').textContent=`Longest day ${rm(mx)} min (${P[iMax].r.map(readingLabel).join('; ')}). Shortest ${rm(mins[iMin])} min.`+(step===1&&we.length?' Gold bars are weekends.':'');
+  const w=[];
+  if(F.pace==='span'){const days=readingDays(F,1).days.length;if(P.length<days)w.push(`Your selection only fills ${P.length} of ${days} reading days, so some days are left empty.`)}
+  if(avg(mins)<2)w.push('Portions are very short, so many readings are only a few verses.');
+  if(avg(mins)>90)w.push('That is a lot of reading each day. A longer timeline might be kinder.');
+  if(F.pace==='minutes'&&P.length>=3650)w.push('At that pace this would take more than ten years; it stops at ten.');
+  warn.hidden=!w.length;warn.textContent=w.join(' ');
+  pv.innerHTML=P.slice(0,7).map(p=>`<div class="r"><div><b>${fmtD(p.d)}</b></div><div>${p.r.map(r=>`<div>${last.tracks.length>1?`<span class="tr">${esc(last.tracks[r[0]])}</span>`:''}${esc(readingLabel(r))}<small>${esc(readingHeads(r,3).join(' · '))}</small></div>`).join('')}</div><div class="small">${rm(p.r.reduce((a,r)=>a+r[1],0)/wpm)} min</div></div>`).join('');
+  $('createNote').textContent=`${num(P.length)} days of readings, ticked off one by one.`;
+}
+function autoName(){
+  const pn=presetName(F.books)||'Custom selection';
+  const sp=F.pace==='span'?(SPANS.find(s=>s[0]===F.span)||[0,`${F.span} days`])[1]:`${F.minWk} min a day`;
+  const ex=F.style!=='mix'&&F.style!=='mcheyne'?[F.dPs&&'daily Psalm',F.dPr&&'daily Proverbs'].filter(Boolean):[];
+  return `${pn} · ${SNAME[F.style]}${ex.length?' + '+ex.join(' & '):''} · ${sp}`;
+}
+// ---------- edit a plan: keep what was read, re-plan the rest ----------
+let editing=null;
+const COSMETIC=['name','ver'];
+function readSetOf(p){const s=new Set();let n=0;
+  for(const q of p.portions)q.r.forEach((r,i)=>{if(!q.x[i])return;n++;for(let k=2;k<r.length;k+=5){const [b,c1,v1,c2,v2]=r.slice(k,k+5);for(let c=c1;c<=c2;c++){const a=c===c1?v1:1,z=c===c2?v2:NV(b,c);for(let v=a;v<=z;v++)s.add(b+':'+c+':'+v)}}});
+  return {s,n}}
+function startEdit(id){
+  const p=plans[id];if(!p)return;const t=T0(),{s,n}=readSetOf(p),tot=p.portions.reduce((a,q)=>a+q.r.length,0);
+  F=Object.assign(defaults(),JSON.parse(JSON.stringify(p.s)));const wasAuto=autoName()===p.name;F.name=wasAuto?'':p.name;
+  const started=n>0||t>=p.s.start;
+  if(started){const from=Math.max(t,p.s.start);F.span=Math.max(1,(F.start+F.span)-from);F.start=from}
+  editing={id,read:s,n,tot,started};
+  show('new');window.scrollTo(0,0);
+}
+function setBuilderMode(){
+  const ed=!!editing;
+  $('bTitle').textContent=ed?'Edit your plan':'Build your Bible reading plan';
+  $('editNote').hidden=!ed;$('editCancel').hidden=!ed;
+  $('createBtn').textContent=ed?'Save changes':'Create my plan';
+  $('startL').textContent=ed&&editing.started?'Continue from':'Start date';
+  if(ed)$('editNote').textContent=editing.n?`You have read ${editing.n} of ${editing.tot} readings. They stay ticked. Only what you haven’t read yet is planned again with the settings below${editing.started?', starting from the date you choose':''}.`:'Nothing is ticked yet, so the whole plan is made again with the settings below.';
+}
+function applyEdit(){
+  const old=plans[editing.id];if(!old){editing=null;return}
+  const sameCore=Object.keys(F).every(k=>COSMETIC.includes(k)||JSON.stringify(F[k])===JSON.stringify(old.s[k]));
+  if(sameCore){old.name=F.name.trim()||old.name;old.s.ver=F.ver;persist(old);editing=null;cur=old.id;show('plan');toast('Plan updated');return}
+  const sel=new Set(F.books),tracks=last.tracks.slice(),hist=[];
+  for(const q of old.portions){const r=[],x=[];
+    q.r.forEach((rd,i)=>{if(!q.x[i])return;let inSel=false;for(let k=2;k<rd.length;k+=5)if(sel.has(rd[k]))inSel=true;if(!inSel)return;
+      const nm=old.tracks[rd[0]]||'Reading';let ti=tracks.indexOf(nm);if(ti<0){tracks.push(nm);ti=tracks.length-1}
+      const c=rd.slice();c[0]=ti;r.push(c);x.push(q.x[i])});
+    if(r.length)hist.push({d:q.d,r,x})}
+  const P=hist.concat(last.portions).sort((a,b)=>a.d-b.d);let c=0;const pc=[];
+  for(const p of P){c+=p.r.reduce((s,r)=>s+r[1],0);pc.push(p.d,c)}
+  const ns=JSON.parse(JSON.stringify(F)),st=Math.min(F.start,P[0].d);ns.span=Math.max(1,(F.start+F.span)-st);ns.start=st;
+  Object.assign(old,{name:F.name.trim()||autoName(),s:ns,tracks,portions:P,pc,end:last.portions[last.portions.length-1].d,total:c,skipped:(old.skipped||[]).filter(d=>d<F.start)});
+  const kept=hist.reduce((s,q)=>s+q.r.length,0);
+  persist(old);editing=null;cur=old.id;navSel='today';show('plan');window.scrollTo(0,0);
+  toast(kept?`Plan updated. Your ${kept} finished reading${kept>1?'s':''} stay ticked.`:'Plan updated');
+}
+function createPlan(){
+  clearTimeout(tmr);preview();
+  if(!last||last.error)return;
+  if(editing)return applyEdit();
+  const P=last.portions;let c=0;const pc=[];
+  for(const p of P){c+=p.r.reduce((a,r)=>a+r[1],0);pc.push(p.d,c)}
+  const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  plan={id,name:F.name.trim()||autoName(),s:JSON.parse(JSON.stringify(F)),tracks:last.tracks,portions:P,skipped:[],pc,end:P[P.length-1].d,total:last.total,created:T0(),u:Date.now()};
+  plans[id]=plan;cur=id;persist(plan);navSel='today';show('plan');window.scrollTo(0,0);toast('Plan created');
+}
+
+// ---------- storage (online: Supabase) ----------
+const SB_URL='https://zexpezpcexmlfkikbyjl.supabase.co',SB_KEY='sb_publishable_19wO-fPOGZYB_mT85PXbGQ_9jCTFwL2';
+let sb=null,me=null,guest=false,saving=false;const dirty=new Set();
+const K=()=>me?'brp.u.'+me.id:'brp.plans';
+function synced(){return new Set(LS.get(K()+'.sy',[]))}
+function saveLocal(){LS.set(K(),plans);LS.set(K()+'.cur',cur)}
+// Every change (new plan, tick, untick, skip, rename) lands here; signed-in changes are written to the database
+function persist(p){p.u=Date.now();plans[p.id]=p;saveLocal();if(me){dirty.add(p.id);setSave('saving');clearTimeout(persist.t);persist.t=setTimeout(pushDirty,600)}}
+async function pushDirty(){
+  if(!me||saving||!dirty.size)return;saving=true;
+  const ids=[...dirty].filter(id=>plans[id]);dirty.clear();
+  try{
+    if(ids.length){
+      const rows=ids.map(id=>({user_id:me.id,id,data:plans[id],updated_at:new Date(plans[id].u||Date.now()).toISOString()}));
+      const {error}=await sb.from('plans').upsert(rows,{onConflict:'user_id,id'});if(error)throw error;
+      const s=synced();ids.forEach(i=>s.add(i));LS.set(K()+'.sy',[...s]);
+    }
+    setSave('account');
+  }catch(e){ids.forEach(i=>dirty.add(i));setSave('offline');clearTimeout(pushDirty.t);pushDirty.t=setTimeout(pushDirty,20000)}
+  saving=false;if(dirty.size)pushDirty();
+}
+async function cloudDelete(id){
+  dirty.delete(id);const s=synced();s.delete(id);LS.set(K()+'.sy',[...s]);
+  if(me){const {error}=await sb.from('plans').delete().eq('id',id);if(error)toast('Could not delete it online. Please try again.')}
+}
+async function loadCloud(){
+  plans=LS.get(K(),{});cur=LS.get(K()+'.cur',null);
+  const {data,error}=await sb.from('plans').select('id,data');
+  if(error){setSave('offline');return}
+  const seen=new Set(),s=synced();
+  for(const row of data){seen.add(row.id);const v=row.data;if(!v||!v.id)continue;const l=plans[v.id];
+    if(!l||(v.u||0)>=(l.u||0))plans[v.id]=v;else dirty.add(v.id);s.add(v.id)}
+  for(const k of Object.keys(plans))if(!seen.has(k)){if(s.has(k)){delete plans[k];s.delete(k)}else dirty.add(k)}
+  LS.set(K()+'.sy',[...s]);saveLocal();
+  if(!plans[cur])cur=newest();
+  setSave('account');pushDirty();
+}
+const newest=()=>{const a=Object.values(plans).sort((a,b)=>(b.u||0)-(a.u||0));return a[0]?a[0].id:null};
+
+// ---------- account ----------
+function authMsg(t,err){const m=$('aMsg');m.textContent=t;m.className=err?'err':'ok';m.hidden=!t}
+function authTab(t){
+  authTab.cur=t;
+  document.querySelectorAll('[data-atab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.atab===t));
+  $('aConsent').hidden=t!=='up';$('aNames').hidden=t!=='up';$('aPw').hidden=t==='reset';$('aPwL').hidden=t==='reset';$('aForgot').hidden=t!=='in';
+  $('aPw').autocomplete=t==='up'?'new-password':'current-password';
+  $('aGo').textContent=t==='up'?'Create account':t==='reset'?'Send reset link':'Sign in';
+  $('aH').textContent=t==='up'?'Create your free account':t==='reset'?'Reset your password':'Welcome back';
+  authMsg('');
+}
+async function authSubmit(){
+  const email=$('aEmail').value.trim(),pw=$('aPw').value,t=authTab.cur,back=location.origin+location.pathname;
+  if(!/^\S+@\S+\.\S+$/.test(email))return authMsg('Please enter a valid email address.',1);
+  if(t!=='reset'&&pw.length<8)return authMsg('The password needs at least 8 characters.',1);
+  const fn=$('aFn').value.trim().slice(0,40),ln=$('aLn').value.trim().slice(0,60);
+  if(t==='up'&&!fn)return authMsg('Please enter your first name.',1);
+  if(t==='up'&&!$('aOk').checked)return authMsg('Please agree to the privacy notice to create an account.',1);
+  $('aGo').disabled=true;
+  try{
+    if(t==='up'){
+      const {data,error}=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:back,data:{first_name:fn,last_name:ln,privacy_accepted:new Date().toISOString()}}});
+      if(error)throw error;
+      if(!data.session)authMsg('Almost done: we sent you an email. Click the link in it to confirm your account, then sign in here.');
+    }else if(t==='in'){
+      const {error}=await sb.auth.signInWithPassword({email,password:pw});
+      if(error)throw error;
+    }else{
+      const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:back});
+      if(error)throw error;
+      authMsg('If an account exists for that email, a reset link is on its way.');
+    }
+  }catch(e){
+    const m=String(e&&e.message||'');
+    authMsg(/confirm/i.test(m)?'Please confirm your email first: click the link we sent you.':/invalid login/i.test(m)?'That email and password don’t match.':/registered|exists/i.test(m)?'There is already an account with this email. Try signing in.':/rate|too many/i.test(m)?'Too many tries. Please wait a few minutes and try again.':'Something went wrong: '+m,1);
+  }
+  $('aGo').disabled=false;
+}
+async function setNewPw(){
+  const pw=$('nPw').value;if(pw.length<8){$('nMsg').textContent='At least 8 characters, please.';return}
+  const {error}=await sb.auth.updateUser({password:pw});
+  if(error){$('nMsg').textContent='Could not change it: '+error.message;return}
+  $('pwBox').hidden=true;toast('Password changed');
+}
+function renderAcct(){const l=$('navAcctL');if(l)l.textContent=me?'Account':'Sign in'}
+function guestOffer(){
+  const g=LS.get('brp.plans',{}),n=Object.keys(g).length,box=$('moveBox');
+  if(!me||!n){box.hidden=true;return}
+  box.hidden=false;$('moveTxt').textContent=`This browser has ${n} plan${n>1?'s':''} made without an account.`;
+}
+function moveGuest(){
+  const g=LS.get('brp.plans',{});for(const p of Object.values(g)){plans[p.id]=p;persist(p)}
+  LS.set('brp.plans',{});LS.set('brp.plans.cur',null);$('moveBox').hidden=true;if(!cur)cur=newest();show();toast('Plans moved to your account');
+}
+async function deleteAccount(){
+  const {error}=await sb.rpc('delete_my_account');
+  if(error){toast('Could not delete the account: '+error.message);return}
+  const k=K();try{localStorage.removeItem(k);localStorage.removeItem(k+'.cur');localStorage.removeItem(k+'.sy')}catch(e){}
+  await sb.auth.signOut();toast('Your account and all its plans are deleted.');
+}
+async function onAuth(session){
+  const was=me&&me.id;me=session?session.user:null;
+  if((me&&me.id)===was){renderGreet();return}
+  if(me){guest=false;LS.set('brp.guest',0);await loadCloud()}
+  else{plans=guest?LS.get('brp.plans',{}):{};cur=guest?LS.get('brp.plans.cur',null):null}
+  plan=null;view='plan';navSel='today';renderAcct();show();guestOffer();
+}
+
+// ---------- tracker helpers ----------
+const pw=p=>p.r.reduce((a,r)=>a+r[1],0);
+const done=p=>p.x.every(Boolean);
+function stats(){
+  const t=T0(),P=plan.portions;let dw=0,tw=0,late=0,ahead=0,lateR=0;
+  for(const p of P){p.r.forEach((r,i)=>{tw+=r[1];if(p.x[i])dw+=r[1];else if(p.d<t)lateR++});if(!done(p)&&p.d<t)late++;if(done(p)&&p.d>t)ahead++}
+  const curEnd=P.length?P[P.length-1].d:plan.end;
+  const dayNo=P.filter(p=>p.d<=t).length;
+  // streak
+  const ds=new Set();P.forEach(p=>p.x.forEach(x=>{if(x)ds.add(x)}));
+  let st=0,d=ds.has(t)?t:t-1;while(ds.has(d)){st++;d--}
+  const el=t-plan.s.start+1;let proj=null;
+  if(dw>0&&el>3&&dw<tw)proj=t+Math.ceil((tw-dw)/(dw/el));
+  return {t,dw,tw,late,lateR,ahead,curEnd,dayNo,st,proj};
+}
+function isRD(dn){return dayWeight(plan.s,dn)>0&&!plan.skipped.includes(dn)}
+function fixCyc(){for(const p of plan.portions)p.r.forEach((r,i)=>{if(!p.x[i]&&isCyc(plan.s,plan.tracks[r[0]]))p.r[i]=cycReading(r[0],p.d)})}
+function reflowUndone(k,from){
+  let d=from;const P=plan.portions;
+  for(let i=k;i<P.length;i++){if(done(P[i]))continue;let g=0;while(!isRD(d)&&g++<3700)d++;P[i].d=d;d++}
+  P.sort((a,b)=>a.d-b.d);fixCyc();
+}
+function skipDay(pi){
+  const p=plan.portions[pi],d0=p.d,t=T0();
+  if(!plan.skipped.includes(d0))plan.skipped.push(d0);
+  if($('skipMode').value==='keep'&&plan.end>Math.max(t,d0)){
+    rebalance(plan,Math.max(t,plan.s.start),plan.end);toast(`${fmtD(d0)} skipped. The rest is spread out so you still finish ${fmtS(plan.end)}.`);
+  } else {reflowUndone(pi,d0+1);toast(`${fmtD(d0)} skipped. Readings moved on a day; you now finish ${fmtS(plan.portions[plan.portions.length-1].d)}.`)}
+  persist(plan);renderTracker();
+}
+function unskip(dn){
+  plan.skipped=plan.skipped.filter(d=>d!==dn);
+  const k=plan.portions.findIndex(p=>p.d>dn&&!done(p));
+  if(k>=0)reflowUndone(k,dn);
+  persist(plan);renderTracker();toast('Skip undone');
+}
+function restartToday(){
+  const t=T0(),k=plan.portions.findIndex(p=>!done(p)&&p.d<t);if(k<0)return;
+  reflowUndone(k,t);persist(plan);renderTracker();toast(`Open readings now start today. You finish ${fmtS(plan.portions[plan.portions.length-1].d)}.`);
+}
+function spreadOut(){
+  const t=T0();
+  if(plan.end<t){toast('Your planned finish date has passed, so use “Restart from today” instead.');return}
+  rebalance(plan,Math.max(t,plan.s.start),plan.end);persist(plan);renderTracker();toast(`Open readings spread over the days left. You still finish ${fmtS(plan.end)}.`);
+}
+function link(r){return `https://www.biblegateway.com/passage/?search=${encodeURIComponent(readingLinkQuery(r))}&version=${encodeURIComponent(plan.s.ver)}`}
+function readHtml(pi,ri){
+  const p=plan.portions[pi],r=p.r[ri],ok=!!p.x[ri],trk=plan.tracks.length>1?plan.tracks[r[0]]:'';
+  return `<label class="rd${ok?' ok':''}"><input type="checkbox" data-p="${pi}" data-r="${ri}"${ok?' checked':''}><span>${trk?`<span class="trk">${esc(trk)}</span>`:''}<span class="ref"><a href="${esc(link(r))}" target="_blank" rel="noopener">${esc(readingLabel(r))}</a></span><small>${esc(readingHeads(r,3).join(' · '))}</small></span></label>`;
+}
+const mins=p=>{const m=pw(p)/plan.s.wpm;return m<1?'<1':String(Math.round(m))};
+
+// ---------- tracker render ----------
+function renderHero(){
+  const S=stats(),s=plan.s,pct=S.tw?S.dw/S.tw*100:0;
+  if(document.activeElement!==$('tName'))$('tName').textContent=plan.name;
+  const pn=presetName(s.books)||`${s.books.length} books`;
+  $('tMeta').textContent=`${SNAME[s.style]} · ${pn} · ${s.ver} · ${fmtS(s.start)} to ${fmtS(plan.end)}`;
+  $('tPct').textContent=(pct>0&&pct<1?'<1':Math.round(pct))+'%';
+  const nDone=plan.portions.filter(done).length;
+  $('tPctSub').textContent=`read · ${num(nDone)} of ${num(plan.portions.length)} days ticked`;
+  const status=S.late?[`${S.late} day${S.late>1?'s':''} behind`,`${S.lateR} open reading${S.lateR>1?'s':''} from earlier days`,'warn']:S.ahead?[`${S.ahead} day${S.ahead>1?'s':''} ahead`,'read ahead of schedule','']:[S.t<s.start?'Not started':'On track',S.t<s.start?`starts ${fmtD(s.start)}`:'all caught up','' ];
+  const fin=[fmtS(S.curEnd),S.curEnd>plan.end?`finish now · ${S.curEnd-plan.end} day${S.curEnd-plan.end>1?'s':''} after the planned ${fmtS(plan.end)}`:'finish date'];
+  if(S.proj&&S.late)fin[1]+=` · at your pace, ${fmtS(S.proj)}`;
+  const left=(S.tw-S.dw)/s.wpm/60;
+  $('tFigs').innerHTML=[S.t<s.start?[`${num(plan.portions.length)} days`,'of readings in this plan']:[`Day ${num(Math.min(S.dayNo,plan.portions.length))} of ${num(plan.portions.length)}`,'reading days'],status,fin,[S.st?`${S.st} day${S.st>1?'s':''}`:`${left<1?Math.round(left*60)+' min':num(left)+' h'}`,S.st?'reading streak':'of reading left']].map(([b,sp,c])=>`<div class="${c||''}"><b>${b}</b><span>${sp}</span></div>`).join('');
+  drawChart(S);drawTimeline(S);
+}
+function drawChart(S){
+  const svg=$('chart'),W=svg.clientWidth||600,H=svg.clientHeight||300,L=42,R=12,Tp=12,B=28;
+  const x0=plan.s.start,x1=Math.max(plan.end,S.curEnd,S.t)+1;
+  const X=d=>L+(d-x0)/(x1-x0)*(W-L-R),Y=f=>Tp+(1-f)*(H-Tp-B),tw=S.tw||1;
+  let g='';
+  for(const f of [0,.25,.5,.75,1])g+=`<line x1="${L}" x2="${W-R}" y1="${Y(f)}" y2="${Y(f)}" stroke="#ffffff22"/><text x="${L-8}" y="${Y(f)+4}" text-anchor="end" font-size="12" fill="#f1dbe0">${f*100}%</text>`;
+  // month ticks
+  const span=x1-x0,stepM=span>800?6:span>400?3:span>120?1:0;
+  const ticks=[];
+  if(stepM){let [y,m]=ymd(x0);m++;if(m>11){m=0;y++}for(;;){const d=dnOf(y,m,1);if(d>=x1)break;if(m%stepM===0)ticks.push([d,m===0?String(y):MON[m]]);m++;if(m>11){m=0;y++}}}
+  else{for(let d=x0;d<x1;d+=Math.max(7,Math.round(span/6)))ticks.push([d,`${MON[ymd(d)[1]]} ${ymd(d)[2]}`])}
+  let lastX=-99;for(const [d,l] of ticks){const x=X(d);if(x-lastX<44)continue;lastX=x;g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="#f1dbe0">${l}</text>`}
+  // planned
+  let pd=`M${X(x0)},${Y(0)}`;for(let i=0;i<plan.pc.length;i+=2)pd+=`L${X(plan.pc[i]+1)},${Y(plan.pc[i+1]/tw)}`;
+  g+=`<path d="${pd}" fill="none" stroke="#ffffff99" stroke-width="2" stroke-dasharray="6 5"/>`;
+  // actual
+  const ev={};plan.portions.forEach(p=>p.x.forEach((x,i)=>{if(x){const d=Math.max(x0,Math.min(x,S.t));ev[d]=(ev[d]||0)+p.r[i][1]}}));
+  let c=0,ad=`M${X(x0)},${Y(0)}`;for(const d of Object.keys(ev).map(Number).sort((a,b)=>a-b)){c+=ev[d];ad+=`L${X(d+1)},${Y(c/tw)}`}
+  const tx=Math.max(x0,Math.min(S.t+1,x1));if(S.t>=x0)ad+=`L${X(tx)},${Y(c/tw)}`;
+  // current schedule
+  const fut={};let carry=0;plan.portions.forEach(p=>p.x.forEach((x,i)=>{if(!x){if(p.d<S.t)carry+=p.r[i][1];else fut[p.d]=(fut[p.d]||0)+p.r[i][1]}}));
+  let cs=S.dw,cd=`M${X(Math.max(x0,S.t))},${Y(cs/tw)}`;
+  if(carry){cs+=carry;cd+=`L${X(Math.max(x0,S.t)+1)},${Y(cs/tw)}`}
+  for(const d of Object.keys(fut).map(Number).sort((a,b)=>a-b)){cs+=fut[d];cd+=`L${X(d+1)},${Y(cs/tw)}`}
+  g+=`<path d="${cd}" fill="none" stroke="var(--gold)" stroke-width="2" stroke-dasharray="2 4" stroke-linecap="round"/>`;
+  g+=`<path d="${ad}" fill="none" stroke="var(--gold)" stroke-width="3.5" stroke-linejoin="round"/>`;
+  if(S.t>=x0&&S.t<=x1){const x=X(S.t+.5);g+=`<line x1="${x}" x2="${x}" y1="${Tp}" y2="${H-B}" stroke="#ffffff" stroke-width="1.5"/><circle cx="${X(tx)}" cy="${Y(S.dw/tw)}" r="5" fill="var(--gold)" stroke="#fff" stroke-width="2"/><text x="${x+6}" y="${Tp+12}" font-size="12" fill="#fff" ${x>W-80?'text-anchor="end" dx="-12"':''}>Today</text>`}
+  const ex=X(S.curEnd+1);g+=`<circle cx="${ex}" cy="${Y(1)}" r="4" fill="var(--gold)"/>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+}
+function drawTimeline(S){
+  const x0=plan.s.start,x1=Math.max(plan.end,S.curEnd,S.t)+1,P=d=>Math.max(0,Math.min(100,(d-x0)/(x1-x0)*100));
+  // where the reader is: date in the plan's own schedule that matches words read
+  let at=x0;for(let i=0;i<plan.pc.length;i+=2){if(plan.pc[i+1]<=S.dw)at=plan.pc[i]+1;else break}
+  let h=`<i class="el" style="width:${P(S.t+1)}%"></i><i class="dn" style="width:${P(at)}%"></i>`;
+  if(S.curEnd>plan.end)h+=`<i class="ext" style="left:${P(plan.end+1)}%;width:${P(S.curEnd+1)-P(plan.end+1)}%"></i>`;
+  for(const d of plan.skipped)h+=`<i class="sk" style="left:${P(d)}%"></i>`;
+  if(S.t>=x0&&S.t<x1)h+=`<i class="nowm" style="left:${P(S.t)}%"></i>`;
+  $('tlbar').innerHTML=h;
+  $('tlax').innerHTML=`<span>Start ${fmtS(x0)}</span><span>${S.dw?`Reading as far as ${fmtS(at)} in the plan`:''}</span><span>${S.curEnd>plan.end?`Planned ${fmtS(plan.end)} · now ${fmtS(S.curEnd)}`:`Finish ${fmtS(plan.end)}`}</span>`;
+}
+function renderToday(){
+  const S=stats(),t=S.t,P=plan.portions,box=$('todayBox');
+  const idx=P.map((p,i)=>i).filter(i=>P[i].d===t);
+  let h='<div>';
+  if(S.dw>=S.tw){h+=`<h2>Finished</h2><p>Every reading in this plan is ticked. Well done.</p>`}
+  else if(t<plan.s.start){const i0=0;h+=`<h2>Starts ${fmtD(plan.s.start,true)}</h2><p class="small">Your first reading:</p>${P[i0].r.map((r,ri)=>readHtml(i0,ri)).join('')}`}
+  else if(idx.length){h+=`<h2>Today · ${fmtD(t)}</h2>`+idx.map(i=>P[i].r.map((r,ri)=>readHtml(i,ri)).join('')).join('')+`<p class="small">About ${idx.reduce((a,i)=>a+pw(P[i]),0)/plan.s.wpm<1?'1':Math.round(idx.reduce((a,i)=>a+pw(P[i]),0)/plan.s.wpm)} min</p>`}
+  else{const n=P.findIndex(p=>p.d>t&&!done(p));h+=`<h2>No reading today</h2>`+(n>=0?`<p class="small">Next: ${fmtD(P[n].d)}</p>${P[n].r.map((r,ri)=>readHtml(n,ri)).join('')}`:'')}
+  if(S.late)h+=`<div class="notice"><p style="margin:0 0 10px"><b>${S.lateR} reading${S.lateR>1?'s':''}</b> from earlier days ${S.lateR>1?'are':'is'} still open.</p><div class="acts"><button class="btn" id="restartBtn">Restart from today</button>${plan.end>=t?'<button class="btn" id="spreadBtn">Spread over the days left</button>':''}<button class="btn" id="showOpen">Show them</button></div></div>`;
+  h+='</div><div class="acts">';
+  const skippable=idx.filter(i=>!done(P[i]));
+  if(skippable.length)h+=`<button class="btn" data-skip="${skippable[0]}">Skip today</button>`;
+  h+='</div>';box.innerHTML=h;
+}
+function monthKey(dn){const [y,m]=ymd(dn);return y*12+m}
+function listItems(){
+  const f=$('filter').value,t=T0(),items=[];
+  plan.portions.forEach((p,i)=>{if(f==='up'&&p.d<t)return;if(f==='open'&&done(p))return;items.push({d:p.d,i})});
+  if(f!=='open')plan.skipped.forEach(d=>{if(f==='up'&&d<t)return;items.push({d,sk:1})});
+  return items.sort((a,b)=>a.d-b.d||(a.sk?-1:1));
+}
+function rowHtml(it){
+  const t=T0();
+  if(it.sk)return `<div class="row skipped"><div class="dt"><b>${fmtD(it.d)}</b></div><div style="padding-top:8px">Skipped. Readings moved on.</div><div class="side"><button class="btn skip" data-unskip="${it.d}">Undo</button></div></div>`;
+  const p=plan.portions[it.i],ad=done(p);
+  return `<div class="row${p.d===t?' now':''}${!ad&&p.d<t?' late':''}${ad?' alldone':''}" id="row${it.i}"><div class="dt"><b>${fmtD(p.d)}</b>Day ${it.i+1}</div><div>${p.r.map((r,ri)=>readHtml(it.i,ri)).join('')}</div><div class="side"><span>${mins(p)} min</span>${ad?'':`<button class="btn skip" data-skip="${it.i}">Skip</button>`}</div></div>`;
+}
+function monthHead(k,its){
+  const ps=its.filter(x=>!x.sk).map(x=>plan.portions[x.i]),dn=ps.filter(done).length;
+  return `<h3>${MONL[k%12]} ${Math.floor(k/12)}</h3><span>${dn} of ${ps.length} days read</span><span class="mbar"><i style="width:${ps.length?dn/ps.length*100:0}%"></i></span>`;
+}
+function renderList(){
+  if($('view').value==='cal'){$('list').hidden=true;$('calBox').hidden=false;renderCal();return}
+  $('list').hidden=false;$('calBox').hidden=true;
+  const items=listItems(),groups=new Map(),t=T0();
+  for(const it of items){const k=monthKey(it.d);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(it)}
+  const keys=[...groups.keys()],tk=monthKey(t);
+  let openK=keys.filter(k=>k===tk||k===monthKey(t+20));if(!openK.length)openK=keys.slice(0,1);
+  if($('filter').value==='open')openK=keys.slice(0,2);
+  $('list').innerHTML=keys.length?keys.map(k=>`<details class="mo" data-k="${k}"${openK.includes(k)?' open':''}><summary>${monthHead(k,groups.get(k))}</summary><div class="mb">${openK.includes(k)?groups.get(k).map(rowHtml).join(''):''}</div></details>`).join(''):'<p class="small" style="padding:16px 0">Nothing to show here.</p>';
+  renderList.groups=groups;
+}
+function renderCal(){
+  const P=plan.portions,t=T0();
+  if(calM==null){calM=monthKey(Math.max(Math.min(t,P[P.length-1].d),P[0].d))}
+  const y=Math.floor(calM/12),m=calM%12,first=dnOf(y,m,1),lastD=dnOf(m===11?y+1:y,(m+1)%12,1)-1;
+  const byD=new Map();P.forEach((p,i)=>{if(!byD.has(p.d))byD.set(p.d,[]);byD.get(p.d).push(i)});
+  const sk=new Set(plan.skipped);
+  let h=`<div class="calnav"><button class="btn" id="calPrev" aria-label="Previous month">‹</button><h3>${MONL[m]} ${y}</h3><button class="btn" id="calNext" aria-label="Next month">›</button></div><div class="cal">`+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="h">${d}</div>`).join('');
+  const lead=(dow(first)+6)%7;
+  for(let i=0;i<lead;i++)h+='<div class="c out"></div>';
+  for(let d=first;d<=lastD;d++){
+    const ids=byD.get(d)||[],ad=ids.length&&ids.every(i=>done(P[i])),late=ids.some(i=>!done(P[i]))&&d<t;
+    const refs=ids.map(i=>P[i].r.map(readingLabel).join('; ')).join('; ');
+    h+=`<div class="c${d===t?' now':''}${ad?' done':''}${late?' late':''}${sk.has(d)?' sk':''}"><div class="n"><span>${ymd(d)[2]}</span>${ids.length?`<input type="checkbox" data-day="${d}" aria-label="Mark ${fmtD(d)} read"${ad?' checked':''}>`:''}</div><div class="rf">${sk.has(d)?'Skipped':esc(refs)}</div></div>`;
+  }
+  $('calBox').innerHTML=h+'</div>';
+}
+function renderSel(){}
+// ---------- views & navigation ----------
+let view='plan',navSel='today';
+const NAV_OF={plan:null,new:'plans',plans:'plans',account:'account'};
+function markNav(){const k=view==='plan'?navSel:NAV_OF[view];document.querySelectorAll('[data-nav]').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===k?'page':'false'))}
+function firstName(){return me&&me.user_metadata&&String(me.user_metadata.first_name||'').trim()}
+function renderGreet(){
+  const h=new Date().getHours(),g=h<12?'Good morning':h<18?'Good afternoon':'Good evening',n=firstName();
+  const txt=me?(n?`${g}, ${n}`:g):'';
+  for(const id of ['greetT','greetB','greetP','greetP2']){const el=$(id);if(!el)continue;el.textContent=txt;el.hidden=!txt}
+  const ask=$('nameAsk');if(ask)ask.hidden=!(me&&!n);
+}
+function navGo(k){
+  navSel=k;
+  if(k==='plans')return show('plans');
+  if(k==='account')return show('account');
+  if(!plan&&!(cur&&plans[cur]))return show(Object.keys(plans).length?'plans':'new');
+  show('plan');
+  const tgt=k==='today'?$('todayBox'):k==='readings'?$('readings'):null;
+  requestAnimationFrame(()=>{if(tgt)tgt.scrollIntoView({behavior:'smooth',block:'start'});else window.scrollTo({top:0,behavior:'smooth'})});
+}
+function renderPlans(){
+  const ps=Object.values(plans).sort((a,b)=>(b.u||0)-(a.u||0)),t=T0();
+  $('plansList').innerHTML=ps.length?ps.map(p=>{
+    let dw=0,tw=0,late=0;for(const q of p.portions){q.r.forEach((r,i)=>{tw+=r[1];if(q.x[i])dw+=r[1]});if(q.d<t&&!q.x.every(Boolean))late++}
+    const pct=tw?Math.round(dw/tw*100):0,end=p.portions.length?p.portions[p.portions.length-1].d:p.end;
+    const st=t<p.s.start?`Starts ${fmtS(p.s.start)}`:dw>=tw?'Finished':late?`${late} day${late>1?'s':''} behind`:'On track';
+    return `<div class="pcard${p.id===cur?' cur':''}"><button class="po" data-open="${esc(p.id)}"><span class="pn">${esc(p.name)}</span><span class="pm">${esc(SNAME[p.s.style]||'')} · ${fmtS(p.s.start)} to ${fmtS(end)}</span><span class="pb"><i style="width:${pct}%"></i></span><span class="ps"><b>${pct}%</b> read · <span class="${late&&dw<tw&&t>=p.s.start?'lt':''}">${st}</span></span></button><div class="pact"><button class="btn" data-edit="${esc(p.id)}">Edit</button><button class="btn" data-del="${esc(p.id)}">Delete</button></div></div>`}).join('')
+    :'<p class="small">No plans yet. Create your first one.</p>';
+}
+function renderAccount(){
+  const box=$('acctBody');
+  if(!me){box.innerHTML=`<h1>You’re not signed in</h1><p class="lede2">Right now your plans are saved only in this browser. Create a free account to keep them safe and use them on every device.</p><div class="acts"><button class="btn pri" id="toAuth">Sign in or create account</button><button class="btn" id="exportAll">Download all my plans</button></div>`;return}
+  const md=me.user_metadata||{};
+  box.innerHTML=`<h1 id="greetP"></h1><p class="lede2">Signed in as <b>${esc(me.email)}</b></p>
+  <form id="nameForm" class="namef"><div><label for="fn">First name</label><input class="inp" id="fn" autocomplete="given-name" maxlength="40" value="${esc(md.first_name||'')}"></div><div><label for="ln">Last name</label><input class="inp" id="ln" autocomplete="family-name" maxlength="60" value="${esc(md.last_name||'')}"></div><button class="btn pri" type="submit">Save name</button></form>
+  <div class="acts" style="margin-top:26px"><button class="btn" id="signOut">Sign out</button><button class="btn" id="exportAll">Download all my data</button><a class="btn" href="privacy.html">Privacy notice</a></div>
+  <p class="small" style="max-width:720px">Your plans are stored safely in your account. “Download all my data” saves a copy of your name, email and every plan to your device as one file, which you can also use with “Restore from a backup”.</p>
+  <div class="danger"><h2>Delete account</h2><p class="small">This removes your name, email and every plan and tick for good. Copy a backup first if you want to keep a plan.</p><button class="btn" id="delAcct" style="color:var(--late)">Delete my account</button></div>`;
+  $('nameForm').addEventListener('submit',saveName);
+}
+async function saveName(e){
+  e.preventDefault();
+  const first_name=$('fn').value.trim().slice(0,40),last_name=$('ln').value.trim().slice(0,60);
+  if(!first_name){toast('Please enter your first name.');return}
+  const {data,error}=await sb.auth.updateUser({data:{first_name,last_name}});
+  if(error){toast('Could not save your name: '+error.message);return}
+  me=data.user;renderGreet();toast(`Thanks, ${first_name}!`);
+}
+function show(v){
+  if(v)view=v;
+  $('loading').hidden=true;
+  const out=!me&&!guest;$('auth').hidden=!out;$('tabs').hidden=out;
+  plan=cur&&plans[cur]?plans[cur]:null;
+  if(!out&&view==='plan'&&!plan)view=Object.keys(plans).length?'plans':'new';
+  $('builder').hidden=out||view!=='new';$('tracker').hidden=out||view!=='plan';$('plansView').hidden=out||view!=='plans';$('acctView').hidden=out||view!=='account';
+  if(out)return;
+  if(view==='plan'){calM=null;renderTracker()}else if(view==='new'){setBuilderMode();syncForm();preview()}else if(view==='plans')renderPlans();else renderAccount();
+  markNav();renderGreet();
+}
+function renderTracker(){renderHero();renderToday();renderList();renderSel();setSave(me?saveMode:'browser')}
+
+function tick(pi,ri,on){
+  const p=plan.portions[pi];if(!p)return;p.x[ri]=on?T0():0;persist(plan);
+  renderHero();renderToday();
+  if($('view').value==='cal'){renderCal();return}
+  const row=$('row'+pi);if(row){const it={d:p.d,i:pi};row.outerHTML=rowHtml(it)}
+  const k=monthKey(p.d),det=document.querySelector(`details.mo[data-k="${k}"]`);
+  if(det&&renderList.groups)det.querySelector('summary').innerHTML=monthHead(k,renderList.groups.get(k)||[]);
+}
+function parseBackups(txt){
+  let o;try{o=JSON.parse(String(txt).trim())}catch(e){return null}
+  const list=o&&Array.isArray(o.plans)?o.plans:o&&o.plan?[o.plan]:null;
+  if(!list||!list.length)return null;
+  const out=list.map(p=>checkPlan(p)).filter(Boolean);
+  return out.length?out:null;
+}
+function checkPlan(p){
+  try{
+    p=JSON.parse(JSON.stringify(p));
+    if(!p||typeof p.id!=='string'||!/^[\w-]{1,40}$/.test(p.id)||!Array.isArray(p.portions)||!p.portions.length||!p.s||!Array.isArray(p.tracks))return null;
+    const okNum=x=>typeof x==='number'&&isFinite(x);
+    for(const q of p.portions){if(!okNum(q.d)||!Array.isArray(q.r)||!Array.isArray(q.x))return null;
+      for(const r of q.r){if(!Array.isArray(r)||r.length<7||(r.length-2)%5||!r.every(okNum))return null;for(let k=2;k<r.length;k+=5){const b=r[k];if(b<0||b>65||!VW[b][r[k+1]-1]||!VW[b][r[k+3]-1])return null}}}
+    if(!Array.isArray(p.pc))p.pc=[];if(!Array.isArray(p.skipped))p.skipped=[];
+    p.name=String(p.name||'Restored plan').slice(0,80);p.tracks=p.tracks.map(String);p.s.ver=String(p.s.ver||'NIV').replace(/[^\w-]/g,'');
+    p.sy=0;return p;
+  }catch(e){return null}
+}
+function download(name,text,type){
+  const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([text],{type}));el.download=name;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(el.href),4000);
+}
+const fileSafe=s=>(String(s).replace(/[^\w \-]+/g,'').trim().replace(/\s+/g,' ').slice(0,60)||'plan');
+function restoreFrom(txt){
+  const list=parseBackups(txt);
+  if(!list){$('restoreErr').textContent='That doesn’t look like a backup from this planner. Choose the .json backup file, or paste the whole backup text.';$('restoreErr').hidden=false;return}
+  for(const p of list){plans[p.id]=p;persist(p)}
+  cur=list[0].id;$('restoreBox').hidden=true;navSel='today';show(list.length>1?'plans':'plan');window.scrollTo(0,0);
+  toast(list.length>1?`${list.length} plans restored`:'Plan restored');
+}
+function planText(){return plan.portions.map((p,i)=>`${isoOf(p.d)}\tDay ${i+1}\t${p.r.map(r=>(plan.tracks.length>1?plan.tracks[r[0]]+': ':'')+readingLabel(r)).join(' | ')}\t${mins(p)} min\t${done(p)?'done':''}`).join('\n')}
+
+// ---------- events ----------
+function bind(){
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
+    if(ds.atab){authTab(ds.atab);return}
+    if(ds.nav){if(editing&&ds.nav!=='plans')editing=null;navGo(ds.nav);return}
+    if(ds.edit){startEdit(ds.edit);return}
+    if(ds.del){
+      if(b.dataset.arm){const id=ds.del;delete plans[id];cloudDelete(id);if(cur===id)cur=newest();saveLocal();renderPlans();toast('Plan deleted')}
+      else{b.dataset.arm=1;b.textContent='Tap again to delete';b.style.color='var(--late)';setTimeout(()=>{if(!b.isConnected)return;b.dataset.arm='';b.textContent='Delete';b.style.color=''},4000)}
+      return}
+    if(ds.open){cur=ds.open;saveLocal();navSel='today';show('plan');window.scrollTo(0,0);return}
+    if(ds.span){F.span=+ds.span;F.pace='span';changed()}
+    else if(ds.dow){const i=+ds.dow;F.dow[i]=F.dow[i]?0:1;changed()}
+    else if(ds.preset){F.books=PRESETS[+ds.preset][1]();changed()}
+    else if(ds.book){const k=+ds.book,s=new Set(F.books);s.has(k)?s.delete(k):s.add(k);F.books=[...s].sort((a,b)=>a-b);changed()}
+    else if(ds.cat){const c=CATS[+ds.cat].b,s=new Set(F.books),all=c.every(x=>s.has(x));c.forEach(x=>all?s.delete(x):s.add(x));F.books=[...s].sort((a,b)=>a-b);changed()}
+    else if(ds.style){F.style=ds.style;changed()}
+    else if(ds.start){const t=T0(),[y]=ymd(t);F.start=ds.start==='today'?t:ds.start==='monday'?t+((8-dow(t))%7||7):dnOf(ymd(t)[1]===0&&ymd(t)[2]===1?y:y+1,0,1);changed()}
+    else if(ds.skip!=null){skipDay(+ds.skip)}
+    else if(ds.unskip!=null){unskip(+ds.unskip)}
+    else switch(b.id){
+      case 'paceSpan':F.pace='span';changed();break;
+      case 'paceMin':F.pace='minutes';changed();break;
+      case 'createBtn':createPlan();break;
+      case 'newBtn':editing=null;F=Object.assign(defaults(),LS.get('brp.form',{}));F.name='';show('new');window.scrollTo(0,0);break;
+      case 'editBtn':editing=null;F=JSON.parse(JSON.stringify(plan.s));F.name='';F.start=T0();show('new');window.scrollTo(0,0);toast('Settings copied. Adjust them and create a new plan.');break;
+      case 'restartBtn':restartToday();break;
+      case 'spreadBtn':spreadOut();break;
+      case 'showOpen':$('filter').value='open';$('view').value='list';renderList();$('list').scrollIntoView({behavior:'smooth'});break;
+      case 'calPrev':calM--;renderCal();break;
+      case 'calNext':calM++;renderCal();break;
+      case 'copyBtn':try{navigator.clipboard.writeText(planText()).then(()=>toast('Plan copied. Paste it into a sheet or a note.'),()=>toast('Copying was blocked here.'))}catch(_){toast('Copying was blocked here.')}break;
+      case 'csvBtn':{const rows=[['Date','Day','Readings','Minutes','Done']].concat(plan.portions.map((p,i)=>[isoOf(p.d),i+1,p.r.map(r=>(plan.tracks.length>1?plan.tracks[r[0]]+': ':'')+readingLabel(r)).join(' | '),mins(p),done(p)?'yes':'']));
+        const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+        const el=document.createElement('a');el.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));el.download=(plan.name.replace(/[^\w \-]+/g,'').trim().slice(0,60)||'bible-plan')+'.csv';document.body.appendChild(el);el.click();el.remove();break}
+      case 'aGuest':guest=true;LS.set('brp.guest',1);plans=LS.get('brp.plans',{});cur=LS.get('brp.plans.cur',null);renderAcct();show('plan');window.scrollTo(0,0);break;
+      case 'toAuth':guest=false;LS.set('brp.guest',0);plan=null;renderAcct();show();window.scrollTo(0,0);break;
+      case 'signOut':sb.auth.signOut();break;
+      case 'delAcct':if(b.dataset.arm){deleteAccount()}else{b.dataset.arm=1;b.textContent='Tap again: delete my account and all plans for good';setTimeout(()=>{b.dataset.arm='';b.textContent='Delete my account'},5000)}break;
+      case 'nGo':setNewPw();break;
+      case 'moveGo':moveGuest();break;
+      case 'moveNo':$('moveBox').hidden=true;break;
+      case 'backupBtn':try{navigator.clipboard.writeText(JSON.stringify({brp:1,plan})).then(()=>toast('Backup copied. Paste it into a note or email to keep it.'),()=>toast('Copying was blocked here.'))}catch(_){toast('Copying was blocked here.')}break;
+      case 'restoreOpen':case 'restoreOpen2':case 'restoreOpen3':$('restoreTxt').value='';$('restoreErr').hidden=true;$('restoreBox').hidden=false;break;
+      case 'restoreCancel':$('restoreBox').hidden=true;break;
+      case 'restoreGo':restoreFrom($('restoreTxt').value);break;
+      case 'dlBackup':download(`${fileSafe(plan.name)} backup ${isoOf(T0())}.json`,JSON.stringify({brp:1,app:'Theo’s Bible plan builder',saved:new Date().toISOString(),plan}),'application/json');toast('Backup downloaded. Keep the file somewhere safe.');break;
+      case 'exportAll':{const md=me&&me.user_metadata||{};
+        download(`Theos Bible plans ${isoOf(T0())}.json`,JSON.stringify({brp:1,app:'Theo’s Bible plan builder',saved:new Date().toISOString(),account:me?{email:me.email,first_name:md.first_name||'',last_name:md.last_name||''}:null,plans:Object.values(plans)},null,1),'application/json');
+        toast('All your data downloaded.');break}
+      case 'editPlan':startEdit(plan.id);break;
+      case 'editCancel':{const id=editing&&editing.id;editing=null;if(id){cur=id;show('plan')}else show('plans');window.scrollTo(0,0);break}
+      case 'delBtn':
+        if(b.dataset.arm){const id=plan.id;delete plans[id];cloudDelete(id);cur=newest();saveLocal();show(cur?'plans':'new');toast('Plan deleted')}
+        else{b.dataset.arm=1;b.textContent='Tap again to delete for good';setTimeout(()=>{b.dataset.arm='';b.textContent='Delete this plan'},4000)}
+        break;
+    }
+  });
+  document.addEventListener('change',e=>{
+    const el=e.target;
+    if(el.dataset.p!=null){tick(+el.dataset.p,+el.dataset.r,el.checked);return}
+    if(el.dataset.day!=null){const d=+el.dataset.day;plan.portions.forEach(p=>{if(p.d===d)p.x=p.x.map(()=>el.checked?T0():0)});persist(plan);renderHero();renderToday();renderCal();return}
+    switch(el.id){
+      case 'start':if(el.value){F.start=dnFromIso(el.value);changed()}break;
+      case 'spanDays':{const v=Math.max(1,Math.min(3650,+el.value||1));F.span=v;changed();break}
+      case 'endDate':if(el.value){const v=dnFromIso(el.value)-F.start+1;if(v>=1){F.span=Math.min(3650,v);changed()}}break;
+      case 'minWk':F.minWk=Math.max(0,+el.value||0);changed();break;
+      case 'minWe':F.minWe=Math.max(0,+el.value||0);changed();break;
+      case 'weLoad':F.weLoad=+el.value;changed();break;
+      case 'wpm':F.wpm=+el.value;changed();break;
+      case 'mixPs':F.style==='mix'?F.mixPs=el.checked:F.dPs=el.checked;changed();break;
+      case 'prMode':F.prMode=el.value;changed();break;
+      case 'mixPr':F.style==='mix'?F.mixPr=el.checked:F.dPr=el.checked;changed();break;
+      case 'ver':F.ver=el.value;changed();break;
+      case 'pname':F.name=el.value;LS.set('brp.form',F);break;
+            case 'planSel':if(el.value){cur=el.value;saveLocal();show()}break;
+      case 'view':case 'filter':renderList();break;
+    }
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')$('restoreBox').hidden=true});
+  $('restoreFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>5e6){$('restoreErr').textContent='That file is too big to be a plan backup.';$('restoreErr').hidden=false;return}restoreFrom(await f.text());e.target.value=''});
+  $('authForm').addEventListener('submit',e=>{e.preventDefault();authSubmit()});
+  $('tName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
+  $('tName').addEventListener('blur',e=>{const v=e.target.textContent.trim().slice(0,80);if(v&&plan&&v!==plan.name){plan.name=v;persist(plan);renderSel()}else if(plan)e.target.textContent=plan.name});
+  document.addEventListener('toggle',e=>{
+    const d=e.target;if(!d.classList||!d.classList.contains('mo')||!d.open)return;
+    const mb=d.querySelector('.mb');if(mb&&!mb.innerHTML&&renderList.groups)mb.innerHTML=(renderList.groups.get(+d.dataset.k)||[]).map(rowHtml).join('');
+  },true);
+  const ro=new ResizeObserver(()=>{if(plan&&!$('tracker').hidden)drawChart(stats())});ro.observe($('chart'));
+}
+
+async function boot(){
+  try{
+    const res=await fetch('bible-data.json');
+    const rd=res.body&&res.body.getReader?res.body.getReader():null;let txt;
+    if(rd){const parts=[];let got=0;const dec=new TextDecoder();for(;;){const {done:dn,value}=await rd.read();if(dn)break;got+=value.length;parts.push(dec.decode(value,{stream:true}));$('loadMsg').textContent=`Loading the Bible text index… ${Math.round(got/1024)} KB`}parts.push(dec.decode());txt=parts.join('')}
+    else txt=await res.text();
+    const D=JSON.parse(txt);BOOKS=D.BOOKS;VW=D.VW;HD=D.HD;PR=D.PR;MS=D.MS||[];
+  }catch(e){$('loadMsg').textContent='The Bible index could not be loaded. Please reload the page.';return}
+  initEngine();
+  F=Object.assign(defaults(),LS.get('brp.form',{}));
+  guest=!!LS.get('brp.guest',0);
+  buildForm();bind();authTab('in');
+  if(!window.supabase){$('loadMsg').textContent='The sign-in service could not be loaded. Please check your connection and reload.';return}
+  sb=window.supabase.createClient(SB_URL,SB_KEY);
+  sb.auth.onAuthStateChange((ev,session)=>{
+    if(ev==='PASSWORD_RECOVERY'){$('pwBox').hidden=false;$('nPw').focus()}
+    setTimeout(()=>onAuth(session),0);
+  });
+  const {data}=await sb.auth.getSession();
+  if(!data.session){plans=guest?LS.get('brp.plans',{}):{};cur=guest?LS.get('brp.plans.cur',null):null;renderAcct();show('plan')}
+  window.addEventListener('online',pushDirty);
+}
+boot();

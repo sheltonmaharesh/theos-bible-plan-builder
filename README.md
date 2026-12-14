@@ -1,7 +1,46 @@
 # Theo’s Bible plan builder
 
-A website for building personal Bible reading plans (timeline, books, order) with a daily checklist, skip days, progress chart and online accounts.
+Build a Bible reading plan that fits your life, then tick it off day by day.
 
-- Sign-in and storage: Supabase (EU, Frankfurt). Each user can only read and change their own plans (row-level security).
-- Reading lengths and section breaks come from the Berean Standard Bible (public domain).
-- Hosted with GitHub Pages: open `index.html`.
+- **Choose your timeline:** a start date and 30 days to 3 years (or any number of days, or a finish date), or just the minutes you have on weekdays and weekends. Pick your reading days.
+- **Choose your books:** the whole Bible, a testament, the Gospels, or any set of books.
+- **Choose your order:** Bible order, chronological, a daily mix (Old Testament + New Testament + Psalm + Proverbs), or M’Cheyne-style. Add a daily Psalm or daily Proverbs (a few verses, or a chapter a day by date).
+- **Readings that make sense:** days end at chapter ends and section breaks, never mid-sentence, with known bad chapter divisions corrected (Genesis 1–2:3, Isaiah 52:13–53:12 …).
+- **Track it:** tick, skip, catch up, edit a plan without losing progress, progress chart and finish-date timeline.
+- **Accounts:** sign up with name and email; plans and every tick are saved online and work on any device. Download your data or delete your account at any time.
+
+## Documentation
+
+| Document | What’s in it |
+|---|---|
+| [Design document](docs/DESIGN.md) | Features, how plans are built and split, tracking, data model, saving, backups, privacy, tests, limits, next steps |
+| [Architecture](docs/ARCHITECTURE.md) | Diagrams: system overview, inside the page, building a plan, saving a tick, database, deployment |
+| [Setup and operations](docs/OPERATIONS.md) | Supabase and Netlify setup, making changes, backups, keeping it running, privacy duties |
+| [Database setup](supabase/schema.sql) | The SQL to run once in Supabase |
+| [Privacy notice](privacy.html) | What is stored and why, for readers |
+
+## What’s in this repository
+
+```
+index.html            the website (built from source/)
+privacy.html          privacy notice
+bible-data.json       Bible index: words, headings, paragraphs per verse (no Bible text)
+supabase.js           Supabase client library 2.120.0 (served locally, no CDN)
+fonts/                Literata and Inter (served locally, no Google Fonts)
+netlify.toml          hosting settings
+supabase/schema.sql   database table, privacy rules, delete-account function
+source/               template.html, engine.js, app.js, build.py, tools/build_bible_data.py
+docs/                 design, architecture, operations
+```
+
+## Change and publish
+
+```bash
+# edit source/template.html, source/engine.js or source/app.js, then:
+python3 source/build.py
+git commit -am "Describe the change" && git push    # Netlify publishes automatically
+```
+
+## Credits
+
+Word counts, section headings and paragraphs: Berean Standard Bible (public domain). Fonts: Literata and Inter (SIL Open Font License). Sign-in and database: Supabase (supabase-js, MIT License). Passage links open BibleGateway.

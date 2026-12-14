@@ -232,7 +232,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--ox);flex:none;mar
         <h2><i>3</i>Plan</h2>
         <p class="hint">The order you read in, and where the links open.</p>
         <div class="styles fld" id="styles"></div>
-        <div class="fld" id="dailyBox"><div class="lbl">Every day, alongside</div><div class="subopts"><label><input type="checkbox" id="mixPs"> Psalm each day</label><label><input type="checkbox" id="mixPr"> Proverbs each day</label></div><p class="small" id="dailyNote" style="margin:6px 0 0"></p></div>
+        <div class="fld" id="dailyBox"><div class="lbl">Every day, alongside</div><div class="subopts"><label><input type="checkbox" id="mixPs"> Psalm each day</label><label><input type="checkbox" id="mixPr"> Proverbs each day</label></div><select class="inp" id="prMode" aria-label="How much Proverbs each day" style="margin-top:8px" hidden><option value="verses">Proverbs: a few verses a day (once through the plan)</option><option value="chapter">Proverbs: a chapter a day (matches the date)</option></select><p class="small" id="dailyNote" style="margin:6px 0 0"></p></div>
         <div class="fld"><label for="ver">Bible version (for reading links)</label><select class="inp" id="ver"></select></div>
         <div class="fld"><label for="pname">Plan name</label><input class="inp" id="pname" maxlength="80" placeholder="Named for you if left empty"></div>
       </div>
@@ -379,6 +379,7 @@ details.mo>summary .mbar i{display:block;height:100%;background:var(--gold)}
         <button class="btn" id="copyBtn">Copy plan as text</button>
         <button class="btn" id="csvBtn">Download CSV</button>
         <button class="btn" id="editBtn">Make a new plan from these settings</button>
+        <button class="btn" id="dlBackup">Download backup</button>
         <button class="btn" id="backupBtn">Copy backup</button>
         <button class="btn" id="restoreOpen">Restore from a backup</button>
         <button class="btn" id="delBtn">Delete this plan</button>
@@ -432,11 +433,14 @@ details.mo>summary .mbar i{display:block;height:100%;background:var(--gold)}
   <div class="wrap" id="acctBody"></div>
 </main>
 <div class="ov" id="restoreBox" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="rT">
-  <h2 id="rT">Restore a plan</h2>
-  <p class="small" style="margin:0 0 10px">On the device that has your plan, tap “Copy backup”, then paste it here. Your ticks, skips and dates come with it.</p>
+  <h2 id="rT">Restore from a backup</h2>
+  <p class="small" style="margin:0 0 12px">Choose a backup file you downloaded (it ends in .json), or paste backup text you copied. Your ticks, skips and dates come with it.</p>
+  <label class="btn pri" for="restoreFile" style="cursor:pointer">Choose backup file</label>
+  <input type="file" id="restoreFile" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0">
+  <p class="small" style="margin:16px 0 6px">or paste the text:</p>
   <textarea id="restoreTxt" aria-label="Backup text" placeholder="Paste the backup here"></textarea>
   <p class="err" id="restoreErr" hidden></p>
-  <div class="acts" style="margin-top:12px"><button class="btn pri" id="restoreGo">Restore</button><button class="btn" id="restoreCancel">Cancel</button></div>
+  <div class="acts" style="margin-top:12px"><button class="btn" id="restoreGo">Restore pasted text</button><button class="btn" id="restoreCancel">Cancel</button></div>
 </div></div>
 <div class="ov" id="pwBox" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="pwT">
   <h2 id="pwT">Choose a new password</h2>
@@ -611,7 +615,7 @@ function tracksFor(s){
   const psT=!!daily[0]&&sel.has(PSA), prT=!!daily[1]&&sel.has(PRO);
   // books read in their own daily stream never appear again in the main reading
   const ex=b=>!(psT&&b===PSA)&&!(prT&&b===PRO);
-  const extra=[psT&&{n:'Psalms',p:[whole(PSA)]},prT&&{n:'Proverbs',p:[whole(PRO)]}].filter(Boolean);
+  const extra=[psT&&{n:'Psalms',p:[whole(PSA)]},prT&&{n:'Proverbs',p:[whole(PRO)],cyc:s.prMode==='chapter'}].filter(Boolean);
   const main=n=>extra.length?'Main reading':n;
   if(s.style==='chrono') return [{n:main('Reading'),p:chronoPassages(sel).filter(([b])=>ex(b))},...extra].filter(t=>t.p.length);
   if(s.style==='mix'){
@@ -637,11 +641,16 @@ function dayWeight(s,dn){
   if(s.pace==='minutes') return isWE(dn)?s.minWe:s.minWk;
   return isWE(dn)?s.weLoad:1;
 }
-function readingDays(s,totalWords){
+// Proverbs "a chapter a day": the chapter matches the date (Proverbs 14 on the 14th);
+// on the last day of a shorter month the remaining chapters are read too, so all 31 come every month
+function proverbsByDate(dn){const d=new Date(dn*DAY),dom=d.getUTCDate(),last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();return [dom,dom===last?31:dom]}
+function cycReading(ti,dn){const [a,z]=proverbsByDate(dn),n=NV(PRO,z);return [ti,passageWords([[PRO,a,1,z,n]]),PRO,a,1,z,n]}
+const isCyc=(s,name)=>name==='Proverbs'&&s.prMode==='chapter'&&(s.style==='mix'?!!s.mixPr:s.style!=='mcheyne'&&!!s.dPr);
+function readingDays(s,totalWords,fixedPerDay=0){
   const days=[],wts=[];
   if(s.pace==='minutes'){
     let cap=0;
-    for(let dn=s.start;dn<s.start+3653&&cap<totalWords;dn++){const w=dayWeight(s,dn);if(w>0){days.push(dn);wts.push(w);cap+=w*s.wpm}}
+    for(let dn=s.start;dn<s.start+3653&&cap<totalWords;dn++){const w=dayWeight(s,dn);if(w>0){days.push(dn);wts.push(w);cap+=Math.max(0,w*s.wpm-fixedPerDay)}}
   } else {
     for(let dn=s.start;dn<s.start+s.span;dn++){const w=dayWeight(s,dn);if(w>0){days.push(dn);wts.push(w)}}
   }
@@ -651,13 +660,14 @@ function readingDays(s,totalWords){
 function buildPortions(tracks,days,wts){
   const sumW=wts.reduce((a,b)=>a+b,0);
   const per=tracks.map((tr,ti)=>{
+    if(tr.cyc)return {cyc:true};
     const tot=passageWords(tr.p), T=wts.map(w=>tot*w/sumW);
     return splitTrack(tr.p,T);
   });
   const portions=[];
   days.forEach((d,i)=>{
     const r=[];
-    per.forEach((x,ti)=>{const [a,z]=x.groups[i]||[0,0]; if(z>a) r.push(unitsToReading(ti,x.units.slice(a,z)))});
+    per.forEach((x,ti)=>{if(x.cyc){r.push(cycReading(ti,d));return}const [a,z]=x.groups[i]||[0,0]; if(z>a) r.push(unitsToReading(ti,x.units.slice(a,z)))});
     if(r.length) portions.push({d,r,x:r.map(()=>0)});
   });
   return portions;
@@ -679,15 +689,17 @@ function subtractRead(ps,read){
   return out;
 }
 function generate(s,read){
-  const tracks=tracksFor(s).map(t=>({n:t.n,p:subtractRead(t.p,read)})).filter(t=>t.p.length);
-  if(read&&read.size&&!tracks.length) return {error:'You have already read everything in these books.'};
-  const total=tracks.reduce((a,t)=>a+passageWords(t.p),0);
+  const tracks=tracksFor(s).map(t=>({n:t.n,cyc:!!t.cyc,p:t.cyc?t.p:subtractRead(t.p,read)})).filter(t=>t.p.length);
+  if(read&&read.size&&!tracks.some(t=>!t.cyc)) return {error:'You have already read everything in these books.'};
+  let total=tracks.reduce((a,t)=>a+(t.cyc?0:passageWords(t.p)),0);
+  if(!total&&tracks.some(t=>t.cyc))total=1;
   if(!total) return {error:'Pick at least one book.'};
   if(!s.dow.some(Boolean)) return {error:'Pick at least one reading day.'};
   if(s.pace==='minutes'&&!(s.minWk>0||s.minWe>0)) return {error:'Set how many minutes you can read.'};
-  const {days,wts}=readingDays(s,total);
+  const {days,wts}=readingDays(s,total,tracks.some(t=>t.cyc)?passageWords([whole(PRO)])/31:0);
   if(!days.length) return {error:'No reading days fall in that time span.'};
   const portions=buildPortions(tracks,days,wts);
+  total=portions.reduce((a,p)=>a+p.r.reduce((b,r)=>b+r[1],0),0);
   return {tracks:tracks.map(t=>t.n),portions,total};
 }
 
@@ -698,7 +710,7 @@ function rebalance(plan,from,end){
     const kr=[],kx=[];
     p.r.forEach((r,i)=>{
       if(p.x[i]){kr.push(r);kx.push(p.x[i])}
-      else for(let k=2;k<r.length;k+=5)pend[r[0]].push(r.slice(k,k+5));
+      else if(!isCyc(s,plan.tracks[r[0]]))for(let k=2;k<r.length;k+=5)pend[r[0]].push(r.slice(k,k+5));
     });
     if(kr.length)keep.push({d:p.d,r:kr,x:kx});
   }
@@ -706,10 +718,10 @@ function rebalance(plan,from,end){
   for(let dn=from;dn<=end;dn++){const w=dayWeight(s,dn);if(w>0&&!skip.has(dn)){days.push(dn);wts.push(w)}}
   if(!days.length) return false;
   const sumW=wts.reduce((a,b)=>a+b,0), nu=[];
-  const per=pend.map(ps=>{const tot=passageWords(ps);return tot?splitTrack(ps,wts.map(w=>tot*w/sumW)):null});
+  const per=pend.map((ps,ti)=>{if(isCyc(s,plan.tracks[ti]))return {cyc:true};const tot=passageWords(ps);return tot?splitTrack(ps,wts.map(w=>tot*w/sumW)):null});
   days.forEach((d,i)=>{
     const r=[];
-    per.forEach((x,ti)=>{if(!x)return;const [a,z]=x.groups[i]||[0,0];if(z>a)r.push(unitsToReading(ti,x.units.slice(a,z)))});
+    per.forEach((x,ti)=>{if(!x)return;if(x.cyc){r.push(cycReading(ti,d));return}const [a,z]=x.groups[i]||[0,0];if(z>a)r.push(unitsToReading(ti,x.units.slice(a,z)))});
     if(r.length)nu.push({d,r,x:r.map(()=>0)});
   });
   plan.portions=keep.concat(nu).sort((a,b)=>a.d-b.d);
@@ -774,7 +786,7 @@ const CATS=[];
 let F, plan=null, plans={}, cur=null, last=null, db=null, uid=null, dl=null, calM=null, tmr=null;
 const T0=()=>todayDn();
 let saveMode='account';
-const SAVE_TXT={browser:'You are using the planner without an account, so your plans are saved only in this browser. Create a free account to keep them safe and use them on every device.',
+const SAVE_TXT={browser:'You are using the planner without an account, so your plans are saved only in this browser. Use “Download backup” now and then to keep a copy on your device, or create a free account to keep them safe and use them on every device.',
   account:'Saved to your account. Every tick, skip and plan is stored online, so you can sign in on any phone or computer and carry on.',
   saving:'Saving to your account…',
   offline:'Can’t reach the server right now. Your changes are kept on this device and will be saved to your account as soon as you’re back online.'};
@@ -784,7 +796,7 @@ function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout
 function presetName(books){const k=[...books].sort((a,b)=>a-b).join();const p=PRESETS.find(p=>p[1]().sort((a,b)=>a-b).join()===k);return p?p[0]:null}
 function defaults(){
   const t=T0(),[y,m]=ymd(t);
-  return {start:m===11?dnOf(y+1,0,1):t,pace:'span',span:365,dow:[1,1,1,1,1,1,1],weLoad:1,minWk:15,minWe:20,wpm:200,books:range(0,65),style:'bible',mixPs:true,mixPr:true,dPs:false,dPr:false,ver:'NIV',name:''};
+  return {start:m===11?dnOf(y+1,0,1):t,pace:'span',span:365,dow:[1,1,1,1,1,1,1],weLoad:1,minWk:15,minWe:20,wpm:200,books:range(0,65),style:'bible',mixPs:true,mixPr:true,dPs:false,dPr:false,prMode:'verses',ver:'NIV',name:''};
 }
 
 // ---------- builder ----------
@@ -816,7 +828,9 @@ function syncForm(){
   const mix=F.style==='mix',ps=mix?F.mixPs:F.dPs,pr=mix?F.mixPr:F.dPr;
   $('dailyBox').hidden=F.style==='mcheyne';$('mixPs').checked=!!ps;$('mixPr').checked=!!pr;
   const sel2=new Set(F.books),on=[ps&&sel2.has(PSA)&&'Psalms',pr&&sel2.has(PRO)&&'Proverbs'].filter(Boolean);
-  $('dailyNote').textContent=on.length?`${on.join(' and ')} ${on.length>1?'are':'is'} read only in ${on.length>1?'their':'its'} own short daily reading, never again as a full reading in the ${mix?'Old Testament':'main reading'}.`:mix?'Psalms and Proverbs are read as part of the Old Testament.':'Tick these to add a short Psalm or Proverbs reading to every day.';
+  $('prMode').hidden=!(pr&&sel2.has(PRO));$('prMode').value=F.prMode==='chapter'?'chapter':'verses';
+  const prTxt=!(pr&&sel2.has(PRO))?'':F.prMode==='chapter'?' Proverbs follows the date (Proverbs 14 on the 14th), so you read it once a month. On the last day of a shorter month you read the remaining chapters.':' Proverbs is read once, a few verses a day, finishing on your last day.';
+  $('dailyNote').textContent=(on.length?`${on.join(' and ')} ${on.length>1?'are':'is'} read only in ${on.length>1?'their':'its'} own short daily reading, never again as a full reading in the ${mix?'Old Testament':'main reading'}. Everything finishes by your plan’s last day.`:mix?'Psalms and Proverbs are read as part of the Old Testament.':'Tick these to add a short Psalm or Proverbs reading to every day.')+prTxt;
   $('ver').value=F.ver;$('pname').value=F.name;
 }
 function changed(){if(!editing)LS.set('brp.form',F);syncForm();clearTimeout(tmr);tmr=setTimeout(preview,120)}
@@ -1026,10 +1040,11 @@ function stats(){
   return {t,dw,tw,late,lateR,ahead,curEnd,dayNo,st,proj};
 }
 function isRD(dn){return dayWeight(plan.s,dn)>0&&!plan.skipped.includes(dn)}
+function fixCyc(){for(const p of plan.portions)p.r.forEach((r,i)=>{if(!p.x[i]&&isCyc(plan.s,plan.tracks[r[0]]))p.r[i]=cycReading(r[0],p.d)})}
 function reflowUndone(k,from){
   let d=from;const P=plan.portions;
   for(let i=k;i<P.length;i++){if(done(P[i]))continue;let g=0;while(!isRD(d)&&g++<3700)d++;P[i].d=d;d++}
-  P.sort((a,b)=>a.d-b.d);
+  P.sort((a,b)=>a.d-b.d);fixCyc();
 }
 function skipDay(pi){
   const p=plan.portions[pi],d0=p.d,t=T0();
@@ -1208,11 +1223,12 @@ function renderPlans(){
 }
 function renderAccount(){
   const box=$('acctBody');
-  if(!me){box.innerHTML=`<h1>You’re not signed in</h1><p class="lede2">Right now your plans are saved only in this browser. Create a free account to keep them safe and use them on every device.</p><button class="btn pri" id="toAuth">Sign in or create account</button>`;return}
+  if(!me){box.innerHTML=`<h1>You’re not signed in</h1><p class="lede2">Right now your plans are saved only in this browser. Create a free account to keep them safe and use them on every device.</p><div class="acts"><button class="btn pri" id="toAuth">Sign in or create account</button><button class="btn" id="exportAll">Download all my plans</button></div>`;return}
   const md=me.user_metadata||{};
   box.innerHTML=`<h1 id="greetP"></h1><p class="lede2">Signed in as <b>${esc(me.email)}</b></p>
   <form id="nameForm" class="namef"><div><label for="fn">First name</label><input class="inp" id="fn" autocomplete="given-name" maxlength="40" value="${esc(md.first_name||'')}"></div><div><label for="ln">Last name</label><input class="inp" id="ln" autocomplete="family-name" maxlength="60" value="${esc(md.last_name||'')}"></div><button class="btn pri" type="submit">Save name</button></form>
-  <div class="acts" style="margin-top:26px"><button class="btn" id="signOut">Sign out</button><a class="btn" href="privacy.html">Privacy notice</a></div>
+  <div class="acts" style="margin-top:26px"><button class="btn" id="signOut">Sign out</button><button class="btn" id="exportAll">Download all my data</button><a class="btn" href="privacy.html">Privacy notice</a></div>
+  <p class="small" style="max-width:720px">Your plans are stored safely in your account. “Download all my data” saves a copy of your name, email and every plan to your device as one file, which you can also use with “Restore from a backup”.</p>
   <div class="danger"><h2>Delete account</h2><p class="small">This removes your name, email and every plan and tick for good. Copy a backup first if you want to keep a plan.</p><button class="btn" id="delAcct" style="color:var(--late)">Delete my account</button></div>`;
   $('nameForm').addEventListener('submit',saveName);
 }
@@ -1245,9 +1261,16 @@ function tick(pi,ri,on){
   const k=monthKey(p.d),det=document.querySelector(`details.mo[data-k="${k}"]`);
   if(det&&renderList.groups)det.querySelector('summary').innerHTML=monthHead(k,renderList.groups.get(k)||[]);
 }
-function parseBackup(txt){
+function parseBackups(txt){
+  let o;try{o=JSON.parse(String(txt).trim())}catch(e){return null}
+  const list=o&&Array.isArray(o.plans)?o.plans:o&&o.plan?[o.plan]:null;
+  if(!list||!list.length)return null;
+  const out=list.map(p=>checkPlan(p)).filter(Boolean);
+  return out.length?out:null;
+}
+function checkPlan(p){
   try{
-    const o=JSON.parse(txt.trim()),p=o&&o.plan;
+    p=JSON.parse(JSON.stringify(p));
     if(!p||typeof p.id!=='string'||!/^[\w-]{1,40}$/.test(p.id)||!Array.isArray(p.portions)||!p.portions.length||!p.s||!Array.isArray(p.tracks))return null;
     const okNum=x=>typeof x==='number'&&isFinite(x);
     for(const q of p.portions){if(!okNum(q.d)||!Array.isArray(q.r)||!Array.isArray(q.x))return null;
@@ -1256,6 +1279,17 @@ function parseBackup(txt){
     p.name=String(p.name||'Restored plan').slice(0,80);p.tracks=p.tracks.map(String);p.s.ver=String(p.s.ver||'NIV').replace(/[^\w-]/g,'');
     p.sy=0;return p;
   }catch(e){return null}
+}
+function download(name,text,type){
+  const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([text],{type}));el.download=name;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(el.href),4000);
+}
+const fileSafe=s=>(String(s).replace(/[^\w \-]+/g,'').trim().replace(/\s+/g,' ').slice(0,60)||'plan');
+function restoreFrom(txt){
+  const list=parseBackups(txt);
+  if(!list){$('restoreErr').textContent='That doesn’t look like a backup from this planner. Choose the .json backup file, or paste the whole backup text.';$('restoreErr').hidden=false;return}
+  for(const p of list){plans[p.id]=p;persist(p)}
+  cur=list[0].id;$('restoreBox').hidden=true;navSel='today';show(list.length>1?'plans':'plan');window.scrollTo(0,0);
+  toast(list.length>1?`${list.length} plans restored`:'Plan restored');
 }
 function planText(){return plan.portions.map((p,i)=>`${isoOf(p.d)}\tDay ${i+1}\t${p.r.map(r=>(plan.tracks.length>1?plan.tracks[r[0]]+': ':'')+readingLabel(r)).join(' | ')}\t${mins(p)} min\t${done(p)?'done':''}`).join('\n')}
 
@@ -1302,12 +1336,14 @@ function bind(){
       case 'nGo':setNewPw();break;
       case 'moveGo':moveGuest();break;
       case 'moveNo':$('moveBox').hidden=true;break;
-      case 'backupBtn':try{navigator.clipboard.writeText(JSON.stringify({brp:1,plan})).then(()=>toast('Backup copied. Paste it into “Restore from a backup” on your other device.'),()=>toast('Copying was blocked here.'))}catch(_){toast('Copying was blocked here.')}break;
-      case 'restoreOpen':case 'restoreOpen2':case 'restoreOpen3':$('restoreTxt').value='';$('restoreErr').hidden=true;$('restoreBox').hidden=false;$('restoreTxt').focus();break;
+      case 'backupBtn':try{navigator.clipboard.writeText(JSON.stringify({brp:1,plan})).then(()=>toast('Backup copied. Paste it into a note or email to keep it.'),()=>toast('Copying was blocked here.'))}catch(_){toast('Copying was blocked here.')}break;
+      case 'restoreOpen':case 'restoreOpen2':case 'restoreOpen3':$('restoreTxt').value='';$('restoreErr').hidden=true;$('restoreBox').hidden=false;break;
       case 'restoreCancel':$('restoreBox').hidden=true;break;
-      case 'restoreGo':{const p=parseBackup($('restoreTxt').value);
-        if(!p){$('restoreErr').textContent='That doesn’t look like a plan backup. Copy it again and paste the whole text.';$('restoreErr').hidden=false;break}
-        plans[p.id]=p;cur=p.id;persist(p);$('restoreBox').hidden=true;show('plan');window.scrollTo(0,0);toast('Plan restored');break}
+      case 'restoreGo':restoreFrom($('restoreTxt').value);break;
+      case 'dlBackup':download(`${fileSafe(plan.name)} backup ${isoOf(T0())}.json`,JSON.stringify({brp:1,app:'Theo’s Bible plan builder',saved:new Date().toISOString(),plan}),'application/json');toast('Backup downloaded. Keep the file somewhere safe.');break;
+      case 'exportAll':{const md=me&&me.user_metadata||{};
+        download(`Theos Bible plans ${isoOf(T0())}.json`,JSON.stringify({brp:1,app:'Theo’s Bible plan builder',saved:new Date().toISOString(),account:me?{email:me.email,first_name:md.first_name||'',last_name:md.last_name||''}:null,plans:Object.values(plans)},null,1),'application/json');
+        toast('All your data downloaded.');break}
       case 'editPlan':startEdit(plan.id);break;
       case 'editCancel':{const id=editing&&editing.id;editing=null;if(id){cur=id;show('plan')}else show('plans');window.scrollTo(0,0);break}
       case 'delBtn':
@@ -1329,6 +1365,7 @@ function bind(){
       case 'weLoad':F.weLoad=+el.value;changed();break;
       case 'wpm':F.wpm=+el.value;changed();break;
       case 'mixPs':F.style==='mix'?F.mixPs=el.checked:F.dPs=el.checked;changed();break;
+      case 'prMode':F.prMode=el.value;changed();break;
       case 'mixPr':F.style==='mix'?F.mixPr=el.checked:F.dPr=el.checked;changed();break;
       case 'ver':F.ver=el.value;changed();break;
       case 'pname':F.name=el.value;LS.set('brp.form',F);break;
@@ -1337,6 +1374,7 @@ function bind(){
     }
   });
   document.addEventListener('keydown',e=>{if(e.key==='Escape')$('restoreBox').hidden=true});
+  $('restoreFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>5e6){$('restoreErr').textContent='That file is too big to be a plan backup.';$('restoreErr').hidden=false;return}restoreFrom(await f.text());e.target.value=''});
   $('authForm').addEventListener('submit',e=>{e.preventDefault();authSubmit()});
   $('tName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
   $('tName').addEventListener('blur',e=>{const v=e.target.textContent.trim().slice(0,80);if(v&&plan&&v!==plan.name){plan.name=v;persist(plan);renderSel()}else if(plan)e.target.textContent=plan.name});

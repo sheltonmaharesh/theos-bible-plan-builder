@@ -1,0 +1,68 @@
+# Theo’s Bible plan builder: setup and operations
+
+How to set the site up, keep it running, update it and back it up.
+
+## 1. One-time setup
+
+### Supabase (accounts and database)
+
+1. Create a project at supabase.com in the region **Central EU (Frankfurt)**. Turn on “Enable Data API” and “Enable RLS on new tables automatically”. Keep the database password in a password manager.
+2. **SQL Editor → New query**: paste [`supabase/schema.sql`](../supabase/schema.sql) and click **Run**. It should say “Success. No rows returned”.
+3. **Authentication → URL Configuration**:
+   - **Site URL**: the website address, e.g. `https://theos-bible-plan.netlify.app`
+   - **Redirect URLs**: add the same address followed by `/**`
+   Without this, the confirm-email and reset-password links go to `localhost:3000`.
+4. The website uses only the **Project URL** and the **publishable key**. Both are in `source/app.js` (`SB_URL`, `SB_KEY`) and are safe to be public. **Never** put the secret / service_role key or the database password in the website or the repository.
+
+### Netlify (website)
+
+1. Sign up at netlify.com with GitHub.
+2. **Add new project → Import an existing project → GitHub →** `theos-bible-plan-builder`. Leave the build settings empty (no build command; publish the root). `netlify.toml` already says this.
+3. Rename the project (e.g. `theos-bible-plan`) to get `theos-bible-plan.netlify.app`.
+4. Optional: a custom domain under **Domain management**. Then update the Supabase URL settings to the new address.
+
+## 2. Making changes
+
+1. Edit the files in `source/`.
+2. Run `python3 source/build.py` to rebuild `index.html`.
+3. Commit and push to `main`. Netlify publishes the new version within a minute or two.
+
+The Bible index (`bible-data.json`) only changes if the splitting data is improved: see `source/tools/build_bible_data.py`.
+
+## 3. Backups
+
+### What each reader can do
+
+| Button | Where | Result |
+|---|---|---|
+| **Download backup** | Readings section of a plan | A `.json` file of that plan in the Downloads folder |
+| **Download all my data** | Account | One `.json` file with name, email and all plans |
+| **Copy backup** | Readings section | Backup text on the clipboard, to paste into a note or email |
+| **Download CSV** | Readings section | The plan as a spreadsheet |
+| **Restore from a backup** | My plans, Readings, or the first screen | Choose a backup file or paste the text |
+
+Readers with an account don’t need backups for normal use: every change is stored in the database. Readers without an account should download a backup now and then, because clearing the browser’s site data, private windows, or Safari’s automatic clean-up can erase browser storage.
+
+### What the owner should do
+
+The Supabase **free plan has no automatic database backups**. Export the plans table regularly, for example monthly, and before any big change:
+
+- **Easy way:** Supabase → **Table Editor → plans → Export → Export to CSV**. Store the file somewhere private. It contains personal data, so don’t share it.
+- **Full copy:** Supabase → **Database → Backups** shows what your plan includes. On a paid plan, daily backups are automatic.
+
+To restore a single person’s plans, they can use their own backup file with **Restore from a backup**.
+
+## 4. Keeping it running
+
+- **Free project pause:** Supabase pauses free projects after a week with no use. Normal daily use keeps it awake. If it pauses, open the project in Supabase and click **Restore**.
+- **Sign-up emails:** Supabase’s built-in email service sends only a few emails per hour. Before inviting many people at once, set up your own email sender under **Authentication → Emails → SMTP settings** (for example with a transactional email provider).
+- **Email wording:** the confirmation and reset emails can be edited under **Authentication → Emails → Templates**, e.g. to mention “Theo’s Bible plan builder”.
+- **Who signed up:** **Authentication → Users** lists accounts. You can see emails there, but never passwords.
+- **Deleting someone on request:** people can delete their own account in the app. If someone asks by email, delete their user in **Authentication → Users**; their plans are removed with it.
+
+## 5. Privacy duties (EU)
+
+- Keep the [privacy notice](../privacy.html) accurate if anything changes (new services, new data).
+- Answer data requests sent to the contact address within one month.
+- Keep backup exports private and delete old ones you no longer need.
+- The privacy notice is a careful starting point, not legal advice. Have it checked if a church or organisation runs the site officially.
