@@ -793,7 +793,12 @@ function show(v){
   if(view==='plan'){calM=null;renderTracker()}else if(view==='new'){setBuilderMode();syncForm();preview()}else if(view==='plans')renderPlans();else if(view==='together'){renderTogether();loadTogether()}else renderAccount();
   markNav();renderGreet();angelVisible();if(view==='plan')angelDaily();
 }
-function renderTracker(){renderHero();renderToday();renderList();renderSel();setSave(me?saveMode:'browser')}
+function renderSwitch(){
+  const s=$('switchPlan'),ps=Object.values(plans).sort((a,b)=>(b.u||0)-(a.u||0));
+  s.hidden=ps.length<2;if(ps.length<2)return;
+  s.innerHTML='<option value="" disabled>Switch plan…</option>'+ps.map(p=>`<option value="${esc(p.id)}"${p.id===plan.id?' selected':''}>${esc(p.name)}</option>`).join('');
+}
+function renderTracker(){renderHero();renderToday();renderList();renderSel();renderSwitch();setSave(me?saveMode:'browser')}
 
 function tick(pi,ri,on){
   const p=plan.portions[pi];if(!p)return;p.x[ri]=on?T0():0;persist(plan);if(on){maybeAskGive();angelAfterTick(pi)}
@@ -946,6 +951,7 @@ function bind(){
       case 'mixPr':F.style==='mix'?F.mixPr=el.checked:F.dPr=el.checked;changed();break;
       case 'ver':F.ver=el.value;changed();break;
       case 'pname':F.name=el.value;LS.set('brp.form',F);break;
+            case 'switchPlan':if(el.value&&plans[el.value]){cur=el.value;saveLocal();navSel='today';show('plan');window.scrollTo(0,0);toast('Switched to '+plans[cur].name)}break;
             case 'planSel':if(el.value){cur=el.value;saveLocal();show()}break;
       case 'view':case 'filter':renderList();break;
     }

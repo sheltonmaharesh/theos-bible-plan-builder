@@ -265,6 +265,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--ox);flex:none;mar
 @media(max-width:900px){.th .grid{grid-template-columns:minmax(0,1fr)}}
 .th .name{font-size:clamp(28px,4.2vw,44px);color:#fff;border-bottom:1px dashed transparent;cursor:text}
 .th .name:hover,.th .name:focus{border-bottom-color:#ffffff66;outline:none}
+.swp{min-height:40px;border-radius:999px;border:1px solid #ffffff55;background:#ffffff14;color:#fff;padding:0 12px;font-size:15px;max-width:min(100%,320px)}
+.swp option{color:#111;background:#fff}
 .th .meta{color:#f1dbe0;font-size:15px;margin:6px 0 0}
 .big{display:flex;align-items:baseline;gap:14px;margin-top:22px}
 .big b{font-family:var(--serif);font-size:clamp(56px,9vw,96px);line-height:1;color:var(--gold);font-weight:650}
@@ -295,7 +297,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--ox);flex:none;mar
         <p class="greet"><span id="greetT" hidden></span> <button class="linkbtn" id="nameAsk" data-nav="account" hidden style="color:#f1dbe0;padding:0">Add your name so we can greet you</button></p>
         <h1 class="name" id="tName" contenteditable="plaintext-only" spellcheck="false" aria-label="Plan name, tap to rename"></h1>
         <p class="meta" id="tMeta"></p>
-        <button class="btn ghost" id="editPlan" style="margin-top:12px;min-height:40px">Edit plan</button>
+        <div class="acts" style="margin-top:12px;align-items:center"><button class="btn ghost" id="editPlan" style="min-height:40px">Edit plan</button><select id="switchPlan" class="swp" aria-label="Switch plan" hidden></select></div>
         <div class="big"><b id="tPct">0%</b><span id="tPctSub"></span></div>
         <div class="figs" id="tFigs"></div>
       </div>
@@ -1763,7 +1765,12 @@ function show(v){
   if(view==='plan'){calM=null;renderTracker()}else if(view==='new'){setBuilderMode();syncForm();preview()}else if(view==='plans')renderPlans();else if(view==='together'){renderTogether();loadTogether()}else renderAccount();
   markNav();renderGreet();angelVisible();if(view==='plan')angelDaily();
 }
-function renderTracker(){renderHero();renderToday();renderList();renderSel();setSave(me?saveMode:'browser')}
+function renderSwitch(){
+  const s=$('switchPlan'),ps=Object.values(plans).sort((a,b)=>(b.u||0)-(a.u||0));
+  s.hidden=ps.length<2;if(ps.length<2)return;
+  s.innerHTML='<option value="" disabled>Switch plan…</option>'+ps.map(p=>`<option value="${esc(p.id)}"${p.id===plan.id?' selected':''}>${esc(p.name)}</option>`).join('');
+}
+function renderTracker(){renderHero();renderToday();renderList();renderSel();renderSwitch();setSave(me?saveMode:'browser')}
 
 function tick(pi,ri,on){
   const p=plan.portions[pi];if(!p)return;p.x[ri]=on?T0():0;persist(plan);if(on){maybeAskGive();angelAfterTick(pi)}
@@ -1916,6 +1923,7 @@ function bind(){
       case 'mixPr':F.style==='mix'?F.mixPr=el.checked:F.dPr=el.checked;changed();break;
       case 'ver':F.ver=el.value;changed();break;
       case 'pname':F.name=el.value;LS.set('brp.form',F);break;
+            case 'switchPlan':if(el.value&&plans[el.value]){cur=el.value;saveLocal();navSel='today';show('plan');window.scrollTo(0,0);toast('Switched to '+plans[cur].name)}break;
             case 'planSel':if(el.value){cur=el.value;saveLocal();show()}break;
       case 'view':case 'filter':renderList();break;
     }
