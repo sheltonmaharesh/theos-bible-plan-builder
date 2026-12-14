@@ -11,6 +11,7 @@ Build a Bible reading plan that fits your life, then tick it off day by day.
 - **Together:** groups joined by an invite link or code, with overall group progress; accountability partners who see each other’s daily, weekly and overall progress. Everyone keeps their own plan; progress is compared fairly as a share of each person’s plan.
 - **Contact & feedback and giving:** a message form on every page (no personal email shown) and an optional, gentle giving pop-up with bank-transfer QR code.
 - **Themes:** light, dark or automatic (follows your phone), in 18 colour themes: classic, seasonal (falling snow, Christmas), pink & pastel, nature and kids.
+- **English and German:** switch with the EN/DE button; German readings open in the Lutherbibel 2017.
 - **Quick start:** ready-made plans such as Gospels in 30 days and New Testament in 90 days.
 - **Kids and preteens:** story plans with child-friendly titles (Bible stories, Jesus stories, The big story, Luke & Acts, Proverbs).
 - **Print or save as PDF:** a printable plan with a tick box for every reading.

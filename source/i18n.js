@@ -5,12 +5,19 @@
 // alone. Missing translations are collected in window.__i18nMiss so they are easy to find.
 const I18N_DE=/*DICT*/{};
 const I18N_RX=/*RX*/[];
-const trMiss=new Set();window.__i18nMiss=trMiss;
+const trMiss=new Set(),trOut=new Set();window.__i18nMiss=trMiss;
+function trLook(k){
+  let v=I18N_DE[k];if(v!==undefined)return v;
+  for(const [re,rep] of I18N_RX){const m=k.match(re);if(m){const r=typeof rep==='function'?rep(...m):k.replace(re,rep);if(r!=null)return r}}
+  if(k.includes(' · ')){let hit=false;const out=k.split(' · ').map(p=>{const x=trLook(p.trim());if(x!==undefined){hit=true;return x}return p});if(hit)return out.join(' · ')}
+  return undefined;
+}
 function trS(s){
   const k=s.replace(/\s+/g,' ').trim();if(!k||!/[A-Za-z]/.test(k))return s;
-  let v=I18N_DE[k];
-  if(v===undefined)for(const [re,rep] of I18N_RX){const m=k.match(re);if(m){v=typeof rep==='function'?rep(...m):k.replace(re,rep);break}}
+  if(trOut.has(k))return s;
+  const v=trLook(k);
   if(v===undefined){trMiss.add(k);return s}
+  trOut.add(v.replace(/\s+/g,' ').trim());
   const lead=s.match(/^\s*/)[0],tail=s.match(/\s*$/)[0];return lead+v+tail;
 }
 const T=s=>typeof DEL!=='undefined'&&DEL?trS(String(s)):s;

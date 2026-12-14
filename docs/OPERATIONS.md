@@ -113,3 +113,8 @@ To restore a single person’s plans, they can use their own backup file with **
 - Delete feedback messages once they are handled.
 - Keep backup exports private and delete old ones you no longer need.
 - The privacy notice is a careful starting point, not legal advice. Have it checked if a church or organisation runs the site officially.
+
+
+## Changing the German text
+
+All German wording lives in `source/tools/i18n/`: `ui1.txt`, `ui2.txt`, `extra.txt` and `books.txt` hold lines of the form `English => Deutsch`; `titles.py` holds the children’s story titles; `rx.py` holds rules for sentences with numbers, dates or names. After editing, run `python3 source/tools/i18n/build_dict.py` and `python3 source/build.py`. To find English that is still untranslated, open the app in German and type `__i18nMiss` in the browser console.
