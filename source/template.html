@@ -269,6 +269,10 @@ h1 .ic,h2 .ic,h3 .ic{width:.9em;height:.9em;margin-right:.32em;color:var(--hic,v
 .bgrp header button{border:0;background:none;color:var(--gink);cursor:pointer;font-size:14px;min-height:32px;font-weight:500}
 .bk{min-height:34px;padding:0 10px;font-size:14px}
 .styles{display:grid;gap:8px}
+/* step 3 spans the full width on wide screens: reading orders side by side, then the extras in one row */
+@media(min-width:1001px){.step3{grid-column:1/-1}.step3 .styles{grid-template-columns:repeat(4,minmax(0,1fr))}.step3 .s3opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,32px);align-items:start}.step3 .s3opts>.fld{margin-top:0}}
+@media(min-width:600px) and (max-width:1000px){.step3 .styles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.step3 .sty{height:100%}
 .sty{display:block;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left;background:var(--bg);width:100%}
 .sty b{display:block;font-size:16px}
 .sty span{display:block;font-size:14px;color:var(--mute);margin-top:2px}
@@ -347,13 +351,15 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--ox);flex:none;mar
         <p class="note" id="storyNote" hidden></p>
       </div>
       <!-- step 3 -->
-      <div class="step">
+      <div class="step step3">
         <h2><i>3</i><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>Plan</h2>
         <p class="hint">The order you read in, and where the links open.</p>
         <div class="styles fld" id="styles"></div>
+        <div class="s3opts">
         <div class="fld" id="dailyBox"><div class="lbl">Every day, alongside</div><div class="subopts"><label><input type="checkbox" id="mixPs"> Psalm each day</label><label><input type="checkbox" id="mixPr"> Proverbs each day</label></div><select class="inp" id="prMode" aria-label="How much Proverbs each day" style="margin-top:8px" hidden><option value="verses">Proverbs: a few verses a day (once through the plan)</option><option value="chapter">Proverbs: a chapter a day (matches the date)</option></select><p class="small" id="dailyNote" style="margin:6px 0 0"></p></div>
         <div class="fld"><label for="ver">Bible version (for reading links)</label><select class="inp" id="ver"></select></div>
         <div class="fld"><label for="pname">Plan name</label><input class="inp" id="pname" maxlength="80" placeholder="Named for you if left empty"></div>
+        </div>
       </div>
     </div>
   </section>

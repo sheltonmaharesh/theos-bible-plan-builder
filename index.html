@@ -269,6 +269,10 @@ h1 .ic,h2 .ic,h3 .ic{width:.9em;height:.9em;margin-right:.32em;color:var(--hic,v
 .bgrp header button{border:0;background:none;color:var(--gink);cursor:pointer;font-size:14px;min-height:32px;font-weight:500}
 .bk{min-height:34px;padding:0 10px;font-size:14px}
 .styles{display:grid;gap:8px}
+/* step 3 spans the full width on wide screens: reading orders side by side, then the extras in one row */
+@media(min-width:1001px){.step3{grid-column:1/-1}.step3 .styles{grid-template-columns:repeat(4,minmax(0,1fr))}.step3 .s3opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,32px);align-items:start}.step3 .s3opts>.fld{margin-top:0}}
+@media(min-width:600px) and (max-width:1000px){.step3 .styles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.step3 .sty{height:100%}
 .sty{display:block;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left;background:var(--bg);width:100%}
 .sty b{display:block;font-size:16px}
 .sty span{display:block;font-size:14px;color:var(--mute);margin-top:2px}
@@ -347,13 +351,15 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--ox);flex:none;mar
         <p class="note" id="storyNote" hidden></p>
       </div>
       <!-- step 3 -->
-      <div class="step">
+      <div class="step step3">
         <h2><i>3</i><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>Plan</h2>
         <p class="hint">The order you read in, and where the links open.</p>
         <div class="styles fld" id="styles"></div>
+        <div class="s3opts">
         <div class="fld" id="dailyBox"><div class="lbl">Every day, alongside</div><div class="subopts"><label><input type="checkbox" id="mixPs"> Psalm each day</label><label><input type="checkbox" id="mixPr"> Proverbs each day</label></div><select class="inp" id="prMode" aria-label="How much Proverbs each day" style="margin-top:8px" hidden><option value="verses">Proverbs: a few verses a day (once through the plan)</option><option value="chapter">Proverbs: a chapter a day (matches the date)</option></select><p class="small" id="dailyNote" style="margin:6px 0 0"></p></div>
         <div class="fld"><label for="ver">Bible version (for reading links)</label><select class="inp" id="ver"></select></div>
         <div class="fld"><label for="pname">Plan name</label><input class="inp" id="pname" maxlength="80" placeholder="Named for you if left empty"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -1777,6 +1783,7 @@ function syncForm(){
   const prTxt=!(pr&&sel2.has(PRO))?'':F.prMode==='chapter'?' Proverbs follows the date (Proverbs 14 on the 14th), so you read it once a month. On the last day of a shorter month you read the remaining chapters.':' Proverbs is read once, a few verses a day, finishing on your last day.';
   $('dailyNote').textContent=(on.length?`${on.join(' and ')} ${on.length>1?'are':'is'} read only in ${on.length>1?'their':'its'} own short daily reading, never again as a full reading in the ${mix?'Old Testament':'main reading'}. Everything finishes by your plan’s last day.`:mix?'Psalms and Proverbs are read as part of the Old Testament.':'Tick these to add a short Psalm or Proverbs reading to every day.')+prTxt;
   $('ver').value=F.ver;$('pname').value=F.name;
+  {const qi=quickMatch();document.querySelectorAll('.qb').forEach(b=>b.setAttribute('aria-pressed',b.dataset.quick===String(qi)))}
 }
 function changed(){if(!editing)LS.set('brp.form',F);syncForm();clearTimeout(tmr);tmr=setTimeout(preview,120)}
 function preview(){
@@ -1818,15 +1825,26 @@ const QUICK=[
  ['Preteens: The big story','Ages 10–13 · 164 readings',{style:'preteen'}],
 ];
 function renderQuick(){const q=$('quick');if(!q)return;q.innerHTML=QUICK.map(([l,n,s],i)=>`<button type="button" class="qb${STORY_SRC[s.style]?' kid':''}" data-quick="${i}"><b>${esc(l)}</b><span>${esc(n)}</span></button>`).join('')}
+// the plan-shaping settings a Quick start sets; the rest (start date, reading days, pace, version) stay yours
+const QKEYS=['style','books','pace','span','dPs','dPr','mixPs','mixPr','prMode'];
+function quickFull(s){const d=defaults(),o={};QKEYS.forEach(k=>o[k]=k in s?s[k]:d[k]);if(STORY_SRC[o.style]){o.pace='span';o.span=spanForDays(STORYN[o.style])}return o}
+// which Quick start (if any) the current settings still match
+function quickMatch(f=F){return QUICK.findIndex(([,,s])=>{const q=quickFull(s);
+  if(f.style!==q.style||f.pace!==q.pace||f.span!==q.span)return false;if(STORY_SRC[q.style])return true;
+  if(f.books.length!==q.books.length||!q.books.every(b=>f.books.includes(b)))return false;
+  if(q.style==='mix')return !!f.mixPs===!!q.mixPs&&!!f.mixPr===!!q.mixPr;
+  if(q.style==='mcheyne')return true;
+  return !!f.dPs===!!q.dPs&&!!f.dPr===!!q.dPr})}
 function applyQuick(i){
-  const [l,n,s]=QUICK[i];const was=isStory(F);Object.assign(F,s);
-  if(isStory(F)){F.pace='span';F.span=spanForDays(STORYN[F.style]);F.wpm=110}else if(was&&F.wpm===110)F.wpm=150;
-  F.name='';changed();document.querySelectorAll('.qb').forEach(b=>b.setAttribute('aria-pressed',b.dataset.quick===String(i)));
+  const [l,n,s]=QUICK[i];const was=isStory(F);Object.assign(F,quickFull(s));
+  if(isStory(F))F.wpm=110;else if(was&&F.wpm===110)F.wpm=LS.get('brp.mywpm',150)||150;
+  F.name='';changed();
   toast(l+' is set up. Check the summary, then create it.');
 }
 function spanForDays(n){let k=0,d=F.start;for(;d<F.start+3653;d++){if(dayWeight(F,d)>0&&++k>=n)break}return d-F.start+1}
 const headsFor=(r,s,n=3)=>{if(isStory(s)){const t=storyTitles(r,s.style).filter(Boolean);if(t.length)return t}return DEL?[]:readingHeads(r,n)};
-function autoName(){
+function autoName(plain){
+  if(!plain){const qi=quickMatch();if(qi>=0)return T(QUICK[qi][0])}
   if(isStory(F)){const sp=F.pace==='span'?(SPANS.find(s=>s[0]===F.span)||[0,`${F.span} days`])[1]:`${F.minWk} min a day`;return T(`${SNAME[F.style]} · ${sp}`)}
   const pn=presetName(F.books)||'Custom selection';
   const sp=F.pace==='span'?(SPANS.find(s=>s[0]===F.span)||[0,`${F.span} days`])[1]:`${F.minWk} min a day`;
@@ -1841,7 +1859,7 @@ function readSetOf(p){const s=new Set();let n=0;
   return {s,n}}
 function startEdit(id){
   const p=plans[id];if(!p)return;const t=T0(),{s,n}=readSetOf(p),tot=p.portions.reduce((a,q)=>a+q.r.length,0);
-  F=Object.assign(defaults(),JSON.parse(JSON.stringify(p.s)));const wasAuto=autoName()===p.name;F.name=wasAuto?'':p.name;
+  F=Object.assign(defaults(),JSON.parse(JSON.stringify(p.s)));const wasAuto=autoName()===p.name||autoName(1)===p.name;F.name=wasAuto?'':p.name;
   const started=n>0||t>=p.s.start;
   if(started){const from=Math.max(t,p.s.start);F.span=Math.max(1,(F.start+F.span)-from);F.start=from}
   editing={id,read:s,n,tot,started};
