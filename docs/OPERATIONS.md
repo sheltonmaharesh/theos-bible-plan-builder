@@ -25,7 +25,7 @@ The site is plain files with no build step, so it is served free by Cloudflare P
 5. Update the Supabase **URL Configuration** to the new address (section above).
 6. Optional: a custom domain under the Pages project → **Custom domains**. Then update the Supabase URL settings again.
 
-*History:* the site was first on Netlify. Its free plan charges 15 credits for every publish (300 a month) and pauses the site when credits run out, which is why it moved.
+*History:* the site was first on Netlify. The page now forwards anyone who opens the old netlify.app address to the new one (keeping invite links), except people with plans saved only in that browser: they see a note telling them to download a backup and restore it on the new address. Once Netlify has published that version, its builds can stay stopped. Its free plan charges 15 credits for every publish (300 a month) and pauses the site when credits run out, which is why it moved.
 
 ## 2. Making changes
 

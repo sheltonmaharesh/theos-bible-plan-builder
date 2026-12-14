@@ -11,7 +11,9 @@ Build a Bible reading plan that fits your life, then tick it off day by day.
 - **Together:** groups joined by an invite link or code, with overall group progress; accountability partners who see each other’s daily, weekly and overall progress. Everyone keeps their own plan; progress is compared fairly as a share of each person’s plan.
 - **Contact & feedback and giving:** a message form on every page (no personal email shown) and an optional, gentle giving pop-up with bank-transfer QR code.
 - **Themes:** light, dark or automatic (follows your phone), in 18 colour themes: classic, seasonal (falling snow, Christmas), pink & pastel, nature and kids.
-- **Why I built this:** a note from the author about the story behind the planner.
+- **Kids and preteens:** story plans with child-friendly titles (Bible stories, Jesus stories, The big story, Luke & Acts, Proverbs).
+- **Print or save as PDF:** a printable plan with a tick box for every reading.
+- **About the app** and **Why I built this:** how the planner works, and the story behind it.
 - **Accounts:** sign up with name and email; plans and every tick are saved online and work on any device. Download your data or delete your account at any time.
 
 ## Documentation

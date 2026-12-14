@@ -6,6 +6,8 @@
 <title>Theo’s Bible plan builder</title>
 <meta name="description" content="Theo’s Bible plan builder. Build your own Bible reading plan: choose your timeline, books and order, then tick off each day's reading and watch your progress.">
 <meta name="theme-color" content="#5c1a2b">
+<script>/* the planner moved from Netlify to Cloudflare: send visitors to the new address (keeps invite links) unless plans are saved only in this browser */
+try{if(/\.netlify\.app$/.test(location.hostname)){var g=localStorage.getItem('brp.guest')==='1',pl=JSON.parse(localStorage.getItem('brp.plans')||'{}');if(g&&Object.keys(pl).length)window.__moved=1;else location.replace('https://theos-bible-plan.pages.dev'+location.pathname+location.search+location.hash)}}catch(e){}</script>
 <script>try{var t=JSON.parse(localStorage.getItem('brp.theme')||'{}'),r=document.documentElement;if(t.pal&&t.pal!=='burgundy')r.setAttribute('data-pal',t.pal);if(t.mode==='light'||t.mode==='dark')r.setAttribute('data-theme',t.mode)}catch(e){}</script>
 <style>
 @font-face{font-family:Literata;font-weight:500;font-display:swap;src:url(fonts/literata-latin-500-normal.woff2) format("woff2")}
@@ -13,27 +15,29 @@
 @font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:Inter;font-weight:600 700;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#140d10);--ink:light-dark(#1f1517,#f3ece9);--mute:light-dark(#6c5f62,#b7aaad);--line:light-dark(#ebe3e1,#34262a);--panel:light-dark(#faf6f5,#1c1316);--ox:light-dark(#5c1a2b,#2b0c15);--ox2:light-dark(#7a2338,#3d1220);--gink:light-dark(#8a620c,#e8bd4c);--onox:#f1dbe0;--onox2:#f7ebed;--gold:#e0ad2a;--navon:light-dark(#5c1a2b,#e0ad2a);--g1:#7a2338;--g2:#5c1a2b;--band2:light-dark(#661d30,#310e19);--pat:none;--patsz:auto;--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none;--late:light-dark(#b4401f,#ff8a6a);--serif:"Literata",Georgia,serif}
-[data-pv=burgundy]{--bg:light-dark(#ffffff,#140d10);--ink:light-dark(#1f1517,#f3ece9);--mute:light-dark(#6c5f62,#b7aaad);--line:light-dark(#ebe3e1,#34262a);--panel:light-dark(#faf6f5,#1c1316);--ox:light-dark(#5c1a2b,#2b0c15);--ox2:light-dark(#7a2338,#3d1220);--gink:light-dark(#8a620c,#e8bd4c);--onox:#f1dbe0;--onox2:#f7ebed;--gold:#e0ad2a;--navon:light-dark(#5c1a2b,#e0ad2a);--g1:#7a2338;--g2:#5c1a2b;--band2:light-dark(#661d30,#310e19);--pat:none;--patsz:auto;--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
-:root[data-pal=navy],[data-pv=navy]{--bg:light-dark(#ffffff,#0c1018);--ink:light-dark(#141a26,#e9edf5);--mute:light-dark(#5a6375,#a3acbd);--line:light-dark(#e2e7f0,#253048);--panel:light-dark(#f5f7fb,#121826);--ox:light-dark(#1b2a4a,#0f182b);--ox2:light-dark(#2a3d66,#1a2742);--gink:light-dark(#86600c,#e8bd4c);--onox:#d9e2f3;--onox2:#eaeff8;--gold:#e0ad2a;--navon:light-dark(#1b2a4a,#e0ad2a);--g1:#2a3d66;--g2:#1b2a4a;--band2:light-dark(#203154,#131d33);--pat:none;--patsz:auto;--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
-:root[data-pal=royal],[data-pv=royal]{--bg:light-dark(#ffffff,#110d18);--ink:light-dark(#1c1526,#eee9f5);--mute:light-dark(#62596e,#ada3bb);--line:light-dark(#e8e1f0,#2f2640);--panel:light-dark(#f8f5fb,#181222);--ox:light-dark(#3f2466,#1f1235);--ox2:light-dark(#573487,#2e1c4b);--gink:light-dark(#86600c,#e8bd4c);--onox:#e4daf3;--onox2:#f0eaf8;--gold:#e0ad2a;--navon:light-dark(#3f2466,#e0ad2a);--g1:#573487;--g2:#3f2466;--band2:light-dark(#472a72,#24163d);--pat:none;--patsz:auto;--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
-:root[data-pal=sand],[data-pv=sand]{--bg:light-dark(#fbf6ec,#15110c);--ink:light-dark(#2a2017,#efe6d8);--mute:light-dark(#685b4d,#b5a894);--line:light-dark(#e6dac3,#352b20);--panel:light-dark(#f4ecdc,#1d1812);--ox:light-dark(#5a3e2b,#2c1f15);--ox2:light-dark(#74523a,#3d2b1f);--gink:light-dark(#74550e,#e0b85a);--onox:#f1e4d2;--onox2:#f7f0e6;--gold:#e6b54a;--navon:light-dark(#5a3e2b,#e6b54a);--g1:#74523a;--g2:#5a3e2b;--band2:light-dark(#634530,#322318);--pat:none;--patsz:auto;--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
-:root[data-pal=charcoal],[data-pv=charcoal]{--bg:light-dark(#ffffff,#0f1011);--ink:light-dark(#18191b,#ececee);--mute:light-dark(#5e6066,#a8aab0);--line:light-dark(#e6e6e8,#2a2c2f);--panel:light-dark(#f6f6f7,#17181a);--ox:light-dark(#2b2d31,#1a1b1e);--ox2:light-dark(#3c3f45,#26282c);--gink:light-dark(#86600c,#e8bd4c);--onox:#dfe0e4;--onox2:#ededf0;--gold:#e0ad2a;--navon:light-dark(#2b2d31,#e0ad2a);--g1:#3c3f45;--g2:#2b2d31;--band2:light-dark(#313338,#1e2023);--pat:none;--patsz:auto;--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
-:root[data-pal=snow],[data-pv=snow]{--bg:light-dark(#f7fbff,#0b121a);--ink:light-dark(#14202c,#e8f0f8);--mute:light-dark(#52657a,#9fb2c6);--line:light-dark(#dbe7f3,#22344a);--panel:light-dark(#eef5fc,#111b26);--ox:light-dark(#23476b,#12263b);--ox2:light-dark(#3a6a94,#1d3a57);--gink:light-dark(#1f5f99,#9ccfff);--onox:#e6f2ff;--onox2:#f1f7ff;--gold:#bfe3ff;--navon:light-dark(#23476b,#bfe3ff);--g1:#3a6a94;--g2:#23476b;--band2:light-dark(#2b5379,#162d45);--pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22160%22 height=%22160%22%3E%3Cg transform=%22translate(30 34)%22 stroke=%22%23ffffff%22 stroke-opacity=%220.32%22 stroke-width=%221.3%22 stroke-linecap=%22round%22 fill=%22none%22%3E%3Cpath d=%22M0 0V-8M0 -4.4l1.76 -1.76M0 -4.4l-1.76 -1.76%22 transform=%22rotate(0)%22/%3E%3Cpath d=%22M0 0V-8M0 -4.4l1.76 -1.76M0 -4.4l-1.76 -1.76%22 transform=%22rotate(60)%22/%3E%3Cpath d=%22M0 0V-8M0 -4.4l1.76 -1.76M0 -4.4l-1.76 -1.76%22 transform=%22rotate(120)%22/%3E%3Cpath d=%22M0 0V-8M0 -4.4l1.76 -1.76M0 -4.4l-1.76 -1.76%22 transform=%22rotate(180)%22/%3E%3Cpath d=%22M0 0V-8M0 -4.4l1.76 -1.76M0 -4.4l-1.76 -1.76%22 transform=%22rotate(240)%22/%3E%3Cpath d=%22M0 0V-8M0 -4.4l1.76 -1.76M0 -4.4l-1.76 -1.76%22 transform=%22rotate(300)%22/%3E%3C/g%3E%3Cg transform=%22translate(112 22)%22 stroke=%22%23ffffff%22 stroke-opacity=%220.24%22 stroke-width=%221.3%22 stroke-linecap=%22round%22 fill=%22none%22%3E%3Cpath d=%22M0 0V-5M0 -2.75l1.1 -1.1M0 -2.75l-1.1 -1.1%22 transform=%22rotate(0)%22/%3E%3Cpath d=%22M0 0V-5M0 -2.75l1.1 -1.1M0 -2.75l-1.1 -1.1%22 transform=%22rotate(60)%22/%3E%3Cpath d=%22M0 0V-5M0 -2.75l1.1 -1.1M0 -2.75l-1.1 -1.1%22 transform=%22rotate(120)%22/%3E%3Cpath d=%22M0 0V-5M0 -2.75l1.1 -1.1M0 -2.75l-1.1 -1.1%22 transform=%22rotate(180)%22/%3E%3Cpath d=%22M0 0V-5M0 -2.75l1.1 -1.1M0 -2.75l-1.1 -1.1%22 transform=%22rotate(240)%22/%3E%3Cpath d=%22M0 0V-5M0 -2.75l1.1 -1.1M0 -2.75l-1.1 -1.1%22 transform=%22rotate(300)%22/%3E%3C/g%3E%3Cg transform=%22translate(86 96)%22 stroke=%22%23ffffff%22 stroke-opacity=%220.28%22 stroke-width=%221.3%22 stroke-linecap=%22round%22 fill=%22none%22%3E%3Cpath d=%22M0 0V-9M0 -4.95l1.98 -1.98M0 -4.95l-1.98 -1.98%22 transform=%22rotate(0)%22/%3E%3Cpath d=%22M0 0V-9M0 -4.95l1.98 -1.98M0 -4.95l-1.98 -1.98%22 transform=%22rotate(60)%22/%3E%3Cpath d=%22M0 0V-9M0 -4.95l1.98 -1.98M0 -4.95l-1.98 -1.98%22 transform=%22rotate(120)%22/%3E%3Cpath d=%22M0 0V-9M0 -4.95l1.98 -1.98M0 -4.95l-1.98 -1.98%22 transform=%22rotate(180)%22/%3E%3Cpath d=%22M0 0V-9M0 -4.95l1.98 -1.98M0 -4.95l-1.98 -1.98%22 transform=%22rotate(240)%22/%3E%3Cpath d=%22M0 0V-9M0 -4.95l1.98 -1.98M0 -4.95l-1.98 -1.98%22 transform=%22rotate(300)%22/%3E%3C/g%3E%3Cg transform=%22translate(22 128)%22 stroke=%22%23ffffff%22 stroke-opacity=%220.22%22 stroke-width=%221.3%22 stroke-linecap=%22round%22 fill=%22none%22%3E%3Cpath d=%22M0 0V-5M0 -2.75l1.1 -1.1M0 -2.75l-1.1 -1.1%22 transform=%22rotate(0)%22/%3E%3Cpath d=%22M0 0V-5M0 -2.75l1.1 -1.1M0 -2.75l-1.1 -1.1%22 transform=%22rotate(60)%22/%3E%3Cpath d=%22M0 0V-5M0 -2.75l1.1 -1.1M0 -2.75l-1.1 -1.1%22 transform=%22rotate(120)%22/%3E%3Cpath d=%22M0 0V-5M0 -2.75l1.1 -1.1M0 -2.75l-1.1 -1.1%22 transform=%22rotate(180)%22/%3E%3Cpath d=%22M0 0V-5M0 -2.75l1.1 -1.1M0 -2.75l-1.1 -1.1%22 transform=%22rotate(240)%22/%3E%3Cpath d=%22M0 0V-5M0 -2.75l1.1 -1.1M0 -2.75l-1.1 -1.1%22 transform=%22rotate(300)%22/%3E%3C/g%3E%3Cg transform=%22translate(140 136)%22 stroke=%22%23ffffff%22 stroke-opacity=%220.25%22 stroke-width=%221.3%22 stroke-linecap=%22round%22 fill=%22none%22%3E%3Cpath d=%22M0 0V-7M0 -3.8500000000000005l1.54 -1.54M0 -3.8500000000000005l-1.54 -1.54%22 transform=%22rotate(0)%22/%3E%3Cpath d=%22M0 0V-7M0 -3.8500000000000005l1.54 -1.54M0 -3.8500000000000005l-1.54 -1.54%22 transform=%22rotate(60)%22/%3E%3Cpath d=%22M0 0V-7M0 -3.8500000000000005l1.54 -1.54M0 -3.8500000000000005l-1.54 -1.54%22 transform=%22rotate(120)%22/%3E%3Cpath d=%22M0 0V-7M0 -3.8500000000000005l1.54 -1.54M0 -3.8500000000000005l-1.54 -1.54%22 transform=%22rotate(180)%22/%3E%3Cpath d=%22M0 0V-7M0 -3.8500000000000005l1.54 -1.54M0 -3.8500000000000005l-1.54 -1.54%22 transform=%22rotate(240)%22/%3E%3Cpath d=%22M0 0V-7M0 -3.8500000000000005l1.54 -1.54M0 -3.8500000000000005l-1.54 -1.54%22 transform=%22rotate(300)%22/%3E%3C/g%3E%3Ccircle cx=%2264%22 cy=%2252%22 r=%221.6%22 fill=%22%23fff%22 fill-opacity=%22.3%22/%3E%3Ccircle cx=%22140%22 cy=%2272%22 r=%221.3%22 fill=%22%23fff%22 fill-opacity=%22.3%22/%3E%3Ccircle cx=%2252%22 cy=%2292%22 r=%221.2%22 fill=%22%23fff%22 fill-opacity=%22.3%22/%3E%3Ccircle cx=%22100%22 cy=%22146%22 r=%221.5%22 fill=%22%23fff%22 fill-opacity=%22.3%22/%3E%3Ccircle cx=%228%22 cy=%2270%22 r=%221.3%22 fill=%22%23fff%22 fill-opacity=%22.3%22/%3E%3Ccircle cx=%22124%22 cy=%22112%22 r=%221.1%22 fill=%22%23fff%22 fill-opacity=%22.3%22/%3E%3C/svg%3E");--patsz:160px 160px;--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
-:root[data-pal=christmas],[data-pv=christmas]{--bg:light-dark(#fffaf3,#0e1410);--ink:light-dark(#1f1a14,#eef2ea);--mute:light-dark(#645a4c,#a9b5aa);--line:light-dark(#efdfc9,#26352b);--panel:light-dark(#fbf1e4,#141c17);--ox:light-dark(#1b4332,#0f261c);--ox2:light-dark(#2d6a4f,#1a3d2e);--gink:light-dark(#9b1c2c,#f2939c);--onox:#e3f1e8;--onox2:#eff7f2;--gold:#f0c24b;--navon:light-dark(#1b4332,#f0c24b);--g1:#2d6a4f;--g2:#1b4332;--band2:light-dark(#21513c,#132e22);--pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22140%22 height=%22140%22%3E%3Cpath transform=%22translate(24 26) scale(1.1)%22 d=%22M0-6l1.8 3.9 4.2.5-3.1 2.9.8 4.2L0 3.4l-3.7 2.1.8-4.2-3.1-2.9 4.2-.5z%22 fill=%22%23f0c24b%22 fill-opacity=%220.35%22/%3E%3Cpath transform=%22translate(100 58) scale(0.8)%22 d=%22M0-6l1.8 3.9 4.2.5-3.1 2.9.8 4.2L0 3.4l-3.7 2.1.8-4.2-3.1-2.9 4.2-.5z%22 fill=%22%23f0c24b%22 fill-opacity=%220.28%22/%3E%3Cpath transform=%22translate(52 110) scale(0.7)%22 d=%22M0-6l1.8 3.9 4.2.5-3.1 2.9.8 4.2L0 3.4l-3.7 2.1.8-4.2-3.1-2.9 4.2-.5z%22 fill=%22%23f0c24b%22 fill-opacity=%220.25%22/%3E%3Ccircle cx=%2280%22 cy=%2218%22 r=%222.4%22 fill=%22%23e04b58%22 fill-opacity=%22.45%22/%3E%3Ccircle cx=%22124%22 cy=%22112%22 r=%222%22 fill=%22%23e04b58%22 fill-opacity=%22.4%22/%3E%3Ccircle cx=%2216%22 cy=%2276%22 r=%221.6%22 fill=%22%23fff%22 fill-opacity=%22.3%22/%3E%3C/svg%3E");--patsz:140px 140px;--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
-:root[data-pal=rose],[data-pv=rose]{--bg:light-dark(#fff8fb,#160c11);--ink:light-dark(#2a1520,#f6e9ef);--mute:light-dark(#6e5563,#c0a6b3);--line:light-dark(#f3dbe6,#3a2230);--panel:light-dark(#fdf0f5,#1f1118);--ox:light-dark(#7d1f4d,#3d0f26);--ox2:light-dark(#a3326b,#5a1a3b);--gink:light-dark(#a3245e,#ff9cc4);--onox:#fbe1ee;--onox2:#fceef5;--gold:#ffb3cf;--navon:light-dark(#7d1f4d,#ffb3cf);--g1:#a3326b;--g2:#7d1f4d;--band2:light-dark(#8a2658,#47132d);--pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%22120%22%3E%3Cpath transform=%22translate(24 26) scale(1.1)%22 d=%22M0 3C-2-1-8 0-7 5c1 3 5 5 7 7 2-2 6-4 7-7 1-5-5-6-7-2z%22 fill=%22%23ffffff%22 fill-opacity=%220.12%22/%3E%3Cpath transform=%22translate(86 64) scale(0.8)%22 d=%22M0 3C-2-1-8 0-7 5c1 3 5 5 7 7 2-2 6-4 7-7 1-5-5-6-7-2z%22 fill=%22%23ffffff%22 fill-opacity=%220.1%22/%3E%3Cpath transform=%22translate(40 96) scale(0.7)%22 d=%22M0 3C-2-1-8 0-7 5c1 3 5 5 7 7 2-2 6-4 7-7 1-5-5-6-7-2z%22 fill=%22%23ffffff%22 fill-opacity=%220.09%22/%3E%3Cpath transform=%22translate(104 14) scale(0.6)%22 d=%22M0 3C-2-1-8 0-7 5c1 3 5 5 7 7 2-2 6-4 7-7 1-5-5-6-7-2z%22 fill=%22%23ffffff%22 fill-opacity=%220.08%22/%3E%3C/svg%3E");--patsz:120px 120px;--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
-:root[data-pal=blush],[data-pv=blush]{--bg:light-dark(#fff6f9,#170e12);--ink:light-dark(#2b1a22,#f7eaf0);--mute:light-dark(#6d5560,#c2a8b5);--line:light-dark(#f6d6e3,#3b2531);--panel:light-dark(#ffeaf2,#20131a);--ox:light-dark(#8f3f63,#3a1a29);--ox2:light-dark(#a14d74,#4e2338);--gink:light-dark(#a0305f,#ffb0cf);--onox:#fff0f6;--onox2:#fff6fa;--gold:#ffd1e0;--navon:light-dark(#8f3f63,#ffd1e0);--g1:#a14d74;--g2:#8f3f63;--band2:light-dark(#954469,#411d2e);--pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22130%22 height=%22130%22%3E%3Cg transform=%22translate(28 30)%22 fill=%22%23ffffff%22 fill-opacity=%220.13%22%3E%3Ccircle cx=%225.0%22 cy=%220.0%22 r=%223.8%22/%3E%3Ccircle cx=%221.5%22 cy=%224.8%22 r=%223.8%22/%3E%3Ccircle cx=%22-4.0%22 cy=%222.9%22 r=%223.8%22/%3E%3Ccircle cx=%22-4.0%22 cy=%22-2.9%22 r=%223.8%22/%3E%3Ccircle cx=%221.5%22 cy=%22-4.8%22 r=%223.8%22/%3E%3Ccircle r=%222.8%22 fill=%22%23ffd1e0%22 fill-opacity=%22.35%22/%3E%3C/g%3E%3Cg transform=%22translate(96 78)%22 fill=%22%23ffffff%22 fill-opacity=%220.11%22%3E%3Ccircle cx=%224.0%22 cy=%220.0%22 r=%223.0%22/%3E%3Ccircle cx=%221.2%22 cy=%223.8%22 r=%223.0%22/%3E%3Ccircle cx=%22-3.2%22 cy=%222.4%22 r=%223.0%22/%3E%3Ccircle cx=%22-3.2%22 cy=%22-2.4%22 r=%223.0%22/%3E%3Ccircle cx=%221.2%22 cy=%22-3.8%22 r=%223.0%22/%3E%3Ccircle r=%222.2%22 fill=%22%23ffd1e0%22 fill-opacity=%22.35%22/%3E%3C/g%3E%3Cg transform=%22translate(40 104)%22 fill=%22%23ffffff%22 fill-opacity=%220.1%22%3E%3Ccircle cx=%223.0%22 cy=%220.0%22 r=%222.2%22/%3E%3Ccircle cx=%220.9%22 cy=%222.9%22 r=%222.2%22/%3E%3Ccircle cx=%22-2.4%22 cy=%221.8%22 r=%222.2%22/%3E%3Ccircle cx=%22-2.4%22 cy=%22-1.8%22 r=%222.2%22/%3E%3Ccircle cx=%220.9%22 cy=%22-2.9%22 r=%222.2%22/%3E%3Ccircle r=%221.7%22 fill=%22%23ffd1e0%22 fill-opacity=%22.35%22/%3E%3C/g%3E%3Ccircle cx=%22104%22 cy=%2222%22 r=%222%22 fill=%22%23fff%22 fill-opacity=%22.18%22/%3E%3Ccircle cx=%2266%22 cy=%2260%22 r=%221.6%22 fill=%22%23fff%22 fill-opacity=%22.16%22/%3E%3C/svg%3E");--patsz:130px 130px;--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
-:root[data-pal=lavender],[data-pv=lavender]{--bg:light-dark(#f9f7ff,#100e17);--ink:light-dark(#1f1a2e,#ece9f6);--mute:light-dark(#615a75,#aca5c0);--line:light-dark(#e2dcf5,#2c2740);--panel:light-dark(#f1edfc,#17141f);--ox:light-dark(#4f3f80,#231c3a);--ox2:light-dark(#5f4f96,#30284d);--gink:light-dark(#5b3fb0,#c3b3ff);--onox:#f1edff;--onox2:#f7f5ff;--gold:#d9ccff;--navon:light-dark(#4f3f80,#d9ccff);--g1:#5f4f96;--g2:#4f3f80;--band2:light-dark(#554588,#282041);--pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2244%22 height=%2244%22%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%222.2%22 fill=%22%23fff%22 fill-opacity=%22.10%22/%3E%3Ccircle cx=%2233%22 cy=%2233%22 r=%222.2%22 fill=%22%23fff%22 fill-opacity=%22.10%22/%3E%3C/svg%3E");--patsz:44px 44px;--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
-:root[data-pal=mint],[data-pv=mint]{--bg:light-dark(#f5fcf9,#0b1411);--ink:light-dark(#14241f,#e6f2ed);--mute:light-dark(#52675f,#a0b6ad);--line:light-dark(#d3ece2,#23372f);--panel:light-dark(#e9f7f1,#111c18);--ox:light-dark(#2a6457,#123029);--ox2:light-dark(#357567,#1b4038);--gink:light-dark(#1f6e5a,#8fe0c2);--onox:#e8fbf3;--onox2:#f2fcf8;--gold:#bff0dc;--navon:light-dark(#2a6457,#bff0dc);--g1:#357567;--g2:#2a6457;--band2:light-dark(#2e6a5d,#15362e);--pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2244%22 height=%2244%22%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%222.2%22 fill=%22%23fff%22 fill-opacity=%22.10%22/%3E%3Ccircle cx=%2233%22 cy=%2233%22 r=%222.2%22 fill=%22%23fff%22 fill-opacity=%22.10%22/%3E%3C/svg%3E");--patsz:44px 44px;--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
-:root[data-pal=peach],[data-pv=peach]{--bg:light-dark(#fff8f3,#16100c);--ink:light-dark(#2b1c14,#f6ece4);--mute:light-dark(#6f5a4c,#c2ad9e);--line:light-dark(#f5dccb,#3a2b21);--panel:light-dark(#ffeee3,#1f1712);--ox:light-dark(#8c4227,#3d1f12);--ox2:light-dark(#a65636,#52291a);--gink:light-dark(#a4461b,#ffb48a);--onox:#fff0e6;--onox2:#fff6f1;--gold:#ffdcc4;--navon:light-dark(#8c4227,#ffdcc4);--g1:#a65636;--g2:#8c4227;--band2:light-dark(#95492c,#442215);--pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2244%22 height=%2244%22%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%222.2%22 fill=%22%23fff%22 fill-opacity=%22.10%22/%3E%3Ccircle cx=%2233%22 cy=%2233%22 r=%222.2%22 fill=%22%23fff%22 fill-opacity=%22.10%22/%3E%3C/svg%3E");--patsz:44px 44px;--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
-:root[data-pal=forest],[data-pv=forest]{--bg:light-dark(#fffdf8,#0d140f);--ink:light-dark(#16201a,#e9efe9);--mute:light-dark(#58635b,#a5b3a8);--line:light-dark(#e6e2d4,#26332a);--panel:light-dark(#f6f4ec,#131c16);--ox:light-dark(#1f4a37,#10261c);--ox2:light-dark(#2d6249,#1a3a2b);--gink:light-dark(#7a5a0e,#e3bd57);--onox:#d8ebdf;--onox2:#e9f4ed;--gold:#e3b23c;--navon:light-dark(#1f4a37,#e3b23c);--g1:#2d6249;--g2:#1f4a37;--band2:light-dark(#24523d,#142d21);--pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22%3E%3Cg transform=%22translate(14 30) rotate(-30) scale(1)%22%3E%3Cpath d=%22M0 0C6-8 18-8 24 0C18 8 6 8 0 0Z%22 fill=%22%23ffffff%22 fill-opacity=%220.1%22/%3E%3Cpath d=%22M1 0H21%22 stroke=%22%23ffffff%22 stroke-opacity=%220.16%22 stroke-width=%221%22/%3E%3C/g%3E%3Cg transform=%22translate(92 20) rotate(25) scale(0.8)%22%3E%3Cpath d=%22M0 0C6-8 18-8 24 0C18 8 6 8 0 0Z%22 fill=%22%23ffffff%22 fill-opacity=%220.09%22/%3E%3Cpath d=%22M1 0H21%22 stroke=%22%23ffffff%22 stroke-opacity=%220.14%22 stroke-width=%221%22/%3E%3C/g%3E%3Cg transform=%22translate(56 86) rotate(-60) scale(1.1)%22%3E%3Cpath d=%22M0 0C6-8 18-8 24 0C18 8 6 8 0 0Z%22 fill=%22%23ffffff%22 fill-opacity=%220.1%22/%3E%3Cpath d=%22M1 0H21%22 stroke=%22%23ffffff%22 stroke-opacity=%220.16%22 stroke-width=%221%22/%3E%3C/g%3E%3Cg transform=%22translate(112 118) rotate(10) scale(0.8)%22%3E%3Cpath d=%22M0 0C6-8 18-8 24 0C18 8 6 8 0 0Z%22 fill=%22%23ffffff%22 fill-opacity=%220.08%22/%3E%3Cpath d=%22M1 0H21%22 stroke=%22%23ffffff%22 stroke-opacity=%220.13%22 stroke-width=%221%22/%3E%3C/g%3E%3Cg transform=%22translate(10 124) rotate(40) scale(0.7)%22%3E%3Cpath d=%22M0 0C6-8 18-8 24 0C18 8 6 8 0 0Z%22 fill=%22%23ffffff%22 fill-opacity=%220.08%22/%3E%3Cpath d=%22M1 0H21%22 stroke=%22%23ffffff%22 stroke-opacity=%220.13%22 stroke-width=%221%22/%3E%3C/g%3E%3C/svg%3E");--patsz:150px 150px;--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
-:root[data-pal=ocean],[data-pv=ocean]{--bg:light-dark(#ffffff,#0a1316);--ink:light-dark(#122025,#e6f0f2);--mute:light-dark(#53676d,#9fb4ba);--line:light-dark(#dde9ec,#21363c);--panel:light-dark(#f3f8f9,#101c20);--ox:light-dark(#0f4c5c,#0a2a33);--ox2:light-dark(#16677b,#103d49);--gink:light-dark(#9a4a10,#f4b27a);--onox:#d3ebf0;--onox2:#e6f4f6;--gold:#f7bd85;--navon:light-dark(#0f4c5c,#f7bd85);--g1:#16677b;--g2:#0f4c5c;--band2:light-dark(#115567,#0c313b);--pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%2240%22%3E%3Cpath d=%22M0 20q15-10 30 0t30 0 30 0 30 0%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.09%22 stroke-width=%222%22/%3E%3C/svg%3E");--patsz:120px 40px;--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
-:root[data-pal=meadow],[data-pv=meadow]{--bg:light-dark(#fbfdf6,#0f130b);--ink:light-dark(#1b2414,#ecf1e4);--mute:light-dark(#5a6650,#a9b59b);--line:light-dark(#dfe8cc,#2a3420);--panel:light-dark(#f1f6e6,#161c11);--ox:light-dark(#3a5527,#1d2c13);--ox2:light-dark(#4b6a31,#283c1a);--gink:light-dark(#4c6b1f,#c5df8a);--onox:#eaf3dc;--onox2:#f3f8eb;--gold:#e8d36a;--navon:light-dark(#3a5527,#e8d36a);--g1:#4b6a31;--g2:#3a5527;--band2:light-dark(#405c2a,#213215);--pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22%3E%3Cg transform=%22translate(14 30) rotate(-30) scale(1)%22%3E%3Cpath d=%22M0 0C6-8 18-8 24 0C18 8 6 8 0 0Z%22 fill=%22%23ffffff%22 fill-opacity=%220.1%22/%3E%3Cpath d=%22M1 0H21%22 stroke=%22%23ffffff%22 stroke-opacity=%220.16%22 stroke-width=%221%22/%3E%3C/g%3E%3Cg transform=%22translate(92 20) rotate(25) scale(0.8)%22%3E%3Cpath d=%22M0 0C6-8 18-8 24 0C18 8 6 8 0 0Z%22 fill=%22%23ffffff%22 fill-opacity=%220.09%22/%3E%3Cpath d=%22M1 0H21%22 stroke=%22%23ffffff%22 stroke-opacity=%220.14%22 stroke-width=%221%22/%3E%3C/g%3E%3Cg transform=%22translate(56 86) rotate(-60) scale(1.1)%22%3E%3Cpath d=%22M0 0C6-8 18-8 24 0C18 8 6 8 0 0Z%22 fill=%22%23ffffff%22 fill-opacity=%220.1%22/%3E%3Cpath d=%22M1 0H21%22 stroke=%22%23ffffff%22 stroke-opacity=%220.16%22 stroke-width=%221%22/%3E%3C/g%3E%3Cg transform=%22translate(112 118) rotate(10) scale(0.8)%22%3E%3Cpath d=%22M0 0C6-8 18-8 24 0C18 8 6 8 0 0Z%22 fill=%22%23ffffff%22 fill-opacity=%220.08%22/%3E%3Cpath d=%22M1 0H21%22 stroke=%22%23ffffff%22 stroke-opacity=%220.13%22 stroke-width=%221%22/%3E%3C/g%3E%3Cg transform=%22translate(10 124) rotate(40) scale(0.7)%22%3E%3Cpath d=%22M0 0C6-8 18-8 24 0C18 8 6 8 0 0Z%22 fill=%22%23ffffff%22 fill-opacity=%220.08%22/%3E%3Cpath d=%22M1 0H21%22 stroke=%22%23ffffff%22 stroke-opacity=%220.13%22 stroke-width=%221%22/%3E%3C/g%3E%3C/svg%3E");--patsz:150px 150px;--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
-:root[data-pal=autumn],[data-pv=autumn]{--bg:light-dark(#fffaf5,#150e0a);--ink:light-dark(#2a1a12,#f5ebe3);--mute:light-dark(#6c584b,#c2ad9e);--line:light-dark(#f0dccb,#38281e);--panel:light-dark(#fbefe4,#1e1510);--ox:light-dark(#6e2c14,#35160a);--ox2:light-dark(#8c3a19,#48200f);--gink:light-dark(#a8481a,#ffa86e);--onox:#ffe9da;--onox2:#fff2ea;--gold:#ffc15e;--navon:light-dark(#6e2c14,#ffc15e);--g1:#8c3a19;--g2:#6e2c14;--band2:light-dark(#783116,#3c1a0c);--pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22%3E%3Cg transform=%22translate(14 30) rotate(-30) scale(1)%22%3E%3Cpath d=%22M0 0C6-8 18-8 24 0C18 8 6 8 0 0Z%22 fill=%22%23ffc15e%22 fill-opacity=%220.22%22/%3E%3Cpath d=%22M1 0H21%22 stroke=%22%23ffc15e%22 stroke-opacity=%220.35%22 stroke-width=%221%22/%3E%3C/g%3E%3Cg transform=%22translate(92 20) rotate(25) scale(0.8)%22%3E%3Cpath d=%22M0 0C6-8 18-8 24 0C18 8 6 8 0 0Z%22 fill=%22%23ff8f4d%22 fill-opacity=%220.16%22/%3E%3Cpath d=%22M1 0H21%22 stroke=%22%23ff8f4d%22 stroke-opacity=%220.26%22 stroke-width=%221%22/%3E%3C/g%3E%3Cg transform=%22translate(56 86) rotate(-60) scale(1.1)%22%3E%3Cpath d=%22M0 0C6-8 18-8 24 0C18 8 6 8 0 0Z%22 fill=%22%23ffd27a%22 fill-opacity=%220.18%22/%3E%3Cpath d=%22M1 0H21%22 stroke=%22%23ffd27a%22 stroke-opacity=%220.29%22 stroke-width=%221%22/%3E%3C/g%3E%3Cg transform=%22translate(112 118) rotate(10) scale(0.8)%22%3E%3Cpath d=%22M0 0C6-8 18-8 24 0C18 8 6 8 0 0Z%22 fill=%22%23ff8f4d%22 fill-opacity=%220.15%22/%3E%3Cpath d=%22M1 0H21%22 stroke=%22%23ff8f4d%22 stroke-opacity=%220.24%22 stroke-width=%221%22/%3E%3C/g%3E%3Cg transform=%22translate(10 124) rotate(40) scale(0.7)%22%3E%3Cpath d=%22M0 0C6-8 18-8 24 0C18 8 6 8 0 0Z%22 fill=%22%23ffc15e%22 fill-opacity=%220.14%22/%3E%3Cpath d=%22M1 0H21%22 stroke=%22%23ffc15e%22 stroke-opacity=%220.22%22 stroke-width=%221%22/%3E%3C/g%3E%3C/svg%3E");--patsz:150px 150px;--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
-:root[data-pal=rainbow],[data-pv=rainbow]{--bg:light-dark(#fffdf7,#100e0a);--ink:light-dark(#1f1a14,#f5f0e6);--mute:light-dark(#625a4e,#bdb4a3);--line:light-dark(#f3e6c4,#363020);--panel:light-dark(#fff6e0,#1a160e);--ox:light-dark(#2453ad,#16306a);--ox2:light-dark(#6a2fa8,#3e1b60);--gink:light-dark(#b4400f,#ffb07a);--onox:#ffffff;--onox2:#ffffff;--gold:#ffd23f;--navon:light-dark(#2453ad,#ffd23f);--g1:#6a2fa8;--g2:#2453ad;--band2:light-dark(#3c46ab,#242966);--pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22140%22 height=%22140%22%3E%3Crect x=%2214%22 y=%2218%22 width=%228%22 height=%223.2%22 rx=%221.6%22 fill=%22%23ffd23f%22 fill-opacity=%22.55%22 transform=%22rotate(35 14 18)%22/%3E%3Ccircle cx=%2260%22 cy=%2210%22 r=%223%22 fill=%22%23ff7ab6%22 fill-opacity=%22.55%22/%3E%3Cpath transform=%22translate(104 30) scale(0.75)%22 d=%22M0-6l1.8 3.9 4.2.5-3.1 2.9.8 4.2L0 3.4l-3.7 2.1.8-4.2-3.1-2.9 4.2-.5z%22 fill=%22%235ee0ff%22 fill-opacity=%220.6%22/%3E%3Ccircle cx=%2230%22 cy=%2262%22 r=%223%22 fill=%22%237dffa1%22 fill-opacity=%22.55%22/%3E%3Cpath transform=%22translate(84 74) scale(0.75)%22 d=%22M0-6l1.8 3.9 4.2.5-3.1 2.9.8 4.2L0 3.4l-3.7 2.1.8-4.2-3.1-2.9 4.2-.5z%22 fill=%22%23ffd23f%22 fill-opacity=%220.6%22/%3E%3Crect x=%22126%22 y=%2292%22 width=%228%22 height=%223.2%22 rx=%221.6%22 fill=%22%23ff7ab6%22 fill-opacity=%22.55%22 transform=%22rotate(35 126 92)%22/%3E%3Crect x=%2246%22 y=%22112%22 width=%228%22 height=%223.2%22 rx=%221.6%22 fill=%22%235ee0ff%22 fill-opacity=%22.55%22 transform=%22rotate(35 46 112)%22/%3E%3Ccircle cx=%22100%22 cy=%22128%22 r=%223%22 fill=%22%237dffa1%22 fill-opacity=%22.55%22/%3E%3Cpath transform=%22translate(8 104) scale(0.75)%22 d=%22M0-6l1.8 3.9 4.2.5-3.1 2.9.8 4.2L0 3.4l-3.7 2.1.8-4.2-3.1-2.9 4.2-.5z%22 fill=%22%23ff9f43%22 fill-opacity=%220.6%22/%3E%3C/svg%3E");--patsz:140px 140px;--bandimg:linear-gradient(100deg,light-dark(#2453ad,#16306a),light-dark(#5b33a8,#2c1a55) 50%,light-dark(#a02a6a,#4f1435));--topimg:linear-gradient(100deg,light-dark(#2453ad,#16306a),light-dark(#5b33a8,#2c1a55) 50%,light-dark(#a02a6a,#4f1435))}
-:root[data-pal=sky],[data-pv=sky]{--bg:light-dark(#f6fbff,#0a111b);--ink:light-dark(#132033,#e7f0fa);--mute:light-dark(#52627a,#a3b3c7);--line:light-dark(#d3e6f7,#22344c);--panel:light-dark(#e8f4ff,#101a28);--ox:light-dark(#1a58a0,#0f2f55);--ox2:light-dark(#1f6cb8,#16406f);--gink:light-dark(#1d5fa8,#ffd84d);--onox:#ffffff;--onox2:#ffffff;--gold:#ffe066;--navon:light-dark(#1a58a0,#ffe066);--g1:#1f6cb8;--g2:#1a58a0;--band2:light-dark(#1c5fa8,#11355e);--pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22200%22%3E%3Cg fill=%22%23fff%22 fill-opacity=%22.12%22%3E%3Cpath d=%22M20 70a16 16 0 0 1 30-8 14 14 0 0 1 23 10H20z%22/%3E%3Cpath d=%22M190 170a14 14 0 0 1 26-7 12 12 0 0 1 20 9h-46z%22/%3E%3Cpath d=%22M120 118a10 10 0 0 1 18-5 8 8 0 0 1 14 6h-32z%22/%3E%3C/g%3E%3Cg fill=%22%23ffe066%22%3E%3Cpath transform=%22translate(250 40) scale(0.6)%22 d=%22M0-6l1.8 3.9 4.2.5-3.1 2.9.8 4.2L0 3.4l-3.7 2.1.8-4.2-3.1-2.9 4.2-.5z%22 fill=%22%23ffe066%22 fill-opacity=%220.9%22/%3E%3Cpath transform=%22translate(70 150) scale(0.45)%22 d=%22M0-6l1.8 3.9 4.2.5-3.1 2.9.8 4.2L0 3.4l-3.7 2.1.8-4.2-3.1-2.9 4.2-.5z%22 fill=%22%23ffe066%22 fill-opacity=%220.8%22/%3E%3Ccircle cx=%22160%22 cy=%2230%22 r=%221.6%22/%3E%3Ccircle cx=%22270%22 cy=%22120%22 r=%221.4%22/%3E%3C/g%3E%3C/svg%3E");--patsz:300px 200px;--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#140d10);--ink:light-dark(#1f1517,#f3ece9);--mute:light-dark(#6c5f62,#b7aaad);--line:light-dark(#ebe3e1,#34262a);--panel:light-dark(#faf6f5,#1c1316);--ox:light-dark(#5c1a2b,#2b0c15);--ox2:light-dark(#7a2338,#3d1220);--gink:light-dark(#8a620c,#e8bd4c);--onox:#f1dbe0;--onox2:#f7ebed;--gold:#e0ad2a;--navon:light-dark(#5c1a2b,#e0ad2a);--g1:#7a2338;--g2:#5c1a2b;--band2:light-dark(#661d30,#310e19);--pat:none;--patsz:auto;--motif:var(--m-book);--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none;--late:light-dark(#b4401f,#ff8a6a);--serif:"Literata",Georgia,serif;--m-book:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Cg fill=%22none%22 stroke=%22%23fff%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-opacity=%22.13%22 stroke-width=%225%22%3E%3Cpath d=%22M100 58c-22-14-50-16-72-10v104c22-6 50-4 72 10 22-14 50-16 72-10V48c-22-6-50-4-72 10z%22/%3E%3Cpath d=%22M100 58v104%22/%3E%3Cpath d=%22M44 74c14-3 28-2 40 3M44 96c14-3 28-2 40 3M116 77c12-5 26-6 40-3M116 99c12-5 26-6 40-3%22/%3E%3C/g%3E%3C/svg%3E");--m-star:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Cg fill=%22%23f0c24b%22 fill-opacity=%22.16%22%3E%3Cpath d=%22M100 22l14 50 50 14-50 14-14 50-14-50-50-14 50-14z%22/%3E%3C/g%3E%3Cg fill=%22%23fff%22 fill-opacity=%22.14%22%3E%3Ccircle cx=%22160%22 cy=%2240%22 r=%224%22/%3E%3Ccircle cx=%2240%22 cy=%22150%22 r=%223%22/%3E%3Ccircle cx=%22168%22 cy=%22150%22 r=%222.5%22/%3E%3C/g%3E%3C/svg%3E");--m-heart:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Cpath d=%22M100 168C60 138 26 112 26 76c0-24 18-42 40-42 15 0 27 8 34 20 7-12 19-20 34-20 22 0 40 18 40 42 0 36-34 62-74 92z%22 fill=%22%23fff%22 fill-opacity=%22.09%22/%3E%3Cpath d=%22M152 40c-9-7-21-4-24 6-3-10-15-13-24-6%22 fill=%22none%22 stroke=%22%23fff%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-opacity=%22.15%22 stroke-width=%224%22/%3E%3C/svg%3E");--m-flower:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Cellipse cx=%22134.0%22 cy=%2296.0%22 rx=%2224.5%22 ry=%2216.3%22 transform=%22rotate(0 134.0 96.0)%22 fill=%22%23fff%22 fill-opacity=%220.1%22/%3E%3Cellipse cx=%22110.5%22 cy=%22128.3%22 rx=%2224.5%22 ry=%2216.3%22 transform=%22rotate(72 110.5 128.3)%22 fill=%22%23fff%22 fill-opacity=%220.1%22/%3E%3Cellipse cx=%2272.5%22 cy=%22116.0%22 rx=%2224.5%22 ry=%2216.3%22 transform=%22rotate(144 72.5 116.0)%22 fill=%22%23fff%22 fill-opacity=%220.1%22/%3E%3Cellipse cx=%2272.5%22 cy=%2276.0%22 rx=%2224.5%22 ry=%2216.3%22 transform=%22rotate(216 72.5 76.0)%22 fill=%22%23fff%22 fill-opacity=%220.1%22/%3E%3Cellipse cx=%22110.5%22 cy=%2263.7%22 rx=%2224.5%22 ry=%2216.3%22 transform=%22rotate(288 110.5 63.7)%22 fill=%22%23fff%22 fill-opacity=%220.1%22/%3E%3Ccircle cx=%22100%22 cy=%2296%22 r=%2218%22 fill=%22%23fff%22 fill-opacity=%22.14%22/%3E%3Cellipse cx=%22172.0%22 cy=%22160.0%22 rx=%228.6%22 ry=%225.8%22 transform=%22rotate(0 172.0 160.0)%22 fill=%22%23fff%22 fill-opacity=%220.1%22/%3E%3Cellipse cx=%22163.7%22 cy=%22171.4%22 rx=%228.6%22 ry=%225.8%22 transform=%22rotate(72 163.7 171.4)%22 fill=%22%23fff%22 fill-opacity=%220.1%22/%3E%3Cellipse cx=%22150.3%22 cy=%22167.1%22 rx=%228.6%22 ry=%225.8%22 transform=%22rotate(144 150.3 167.1)%22 fill=%22%23fff%22 fill-opacity=%220.1%22/%3E%3Cellipse cx=%22150.3%22 cy=%22152.9%22 rx=%228.6%22 ry=%225.8%22 transform=%22rotate(216 150.3 152.9)%22 fill=%22%23fff%22 fill-opacity=%220.1%22/%3E%3Cellipse cx=%22163.7%22 cy=%22148.6%22 rx=%228.6%22 ry=%225.8%22 transform=%22rotate(288 163.7 148.6)%22 fill=%22%23fff%22 fill-opacity=%220.1%22/%3E%3Ccircle cx=%22160%22 cy=%22160%22 r=%226%22 fill=%22%23fff%22 fill-opacity=%22.14%22/%3E%3C/svg%3E");--m-leaf:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Cpath d=%22M30 170C40 80 100 30 176 26c-4 76-54 136-146 144z%22 fill=%22%23fff%22 fill-opacity=%22.09%22/%3E%3Cpath d=%22M30 170C70 120 110 80 160 42M70 128c-2-14 0-28 4-40M100 100c14 0 28-2 40-8%22 fill=%22none%22 stroke=%22%23fff%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-opacity=%22.14%22 stroke-width=%224%22/%3E%3C/svg%3E");--m-pine:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Cpath d=%22M100 18l44 56h-22l34 42h-24l30 40H38l30-40H44l34-42H56z%22 fill=%22%23fff%22 fill-opacity=%22.09%22/%3E%3Cpath d=%22M100 156v28%22 fill=%22none%22 stroke=%22%23fff%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-opacity=%22.14%22 stroke-width=%2210%22/%3E%3C/svg%3E");--m-wave:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Cg fill=%22none%22 stroke=%22%23fff%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-opacity=%22.13%22 stroke-width=%227%22%3E%3Cpath d=%22M10 80q22-22 45 0t45 0 45 0 45 0%22/%3E%3Cpath d=%22M10 116q22-22 45 0t45 0 45 0 45 0%22/%3E%3Cpath d=%22M10 152q22-22 45 0t45 0 45 0 45 0%22/%3E%3C/g%3E%3C/svg%3E");--m-maple:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Cpath d=%22M100 20l12 34 26-14-6 32 32-4-18 26 22 16-34 6 6 30-32-20-8 40-8-40-32 20 6-30-34-6 22-16-18-26 32 4-6-32 26 14z%22 fill=%22%23ffc15e%22 fill-opacity=%22.14%22/%3E%3Cpath d=%22M100 120v60%22 fill=%22none%22 stroke=%22%23fff%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-opacity=%22.16%22 stroke-width=%225%22/%3E%3C/svg%3E");--m-rainbow:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Cpath d=%22M20 160a80 80 0 0 1 160 0%22 fill=%22none%22 stroke=%22%23ff6b6b%22 stroke-opacity=%22.32%22 stroke-width=%2211%22/%3E%3Cpath d=%22M32 160a68 68 0 0 1 136 0%22 fill=%22none%22 stroke=%22%23ffa94d%22 stroke-opacity=%22.32%22 stroke-width=%2211%22/%3E%3Cpath d=%22M44 160a56 56 0 0 1 112 0%22 fill=%22none%22 stroke=%22%23ffd43b%22 stroke-opacity=%22.32%22 stroke-width=%2211%22/%3E%3Cpath d=%22M56 160a44 44 0 0 1 88 0%22 fill=%22none%22 stroke=%22%2369db7c%22 stroke-opacity=%22.32%22 stroke-width=%2211%22/%3E%3Cpath d=%22M68 160a32 32 0 0 1 64 0%22 fill=%22none%22 stroke=%22%234dabf7%22 stroke-opacity=%22.32%22 stroke-width=%2211%22/%3E%3Cpath d=%22M80 160a20 20 0 0 1 40 0%22 fill=%22none%22 stroke=%22%239775fa%22 stroke-opacity=%22.32%22 stroke-width=%2211%22/%3E%3Cg fill=%22%23fff%22 fill-opacity=%22.22%22%3E%3Cpath d=%22M8 166a16 16 0 0 1 30-8 14 14 0 0 1 24 10H8z%22/%3E%3Cpath d=%22M140 166a16 16 0 0 1 30-8 14 14 0 0 1 24 10h-54z%22/%3E%3C/g%3E%3C/svg%3E");--m-sun:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Ccircle cx=%22100%22 cy=%22100%22 r=%2234%22 fill=%22%23ffe066%22 fill-opacity=%22.62%22/%3E%3Cg stroke=%22%23ffe066%22 stroke-opacity=%22.6%22 stroke-width=%227%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M150.0 100.0L170.0 100.0%22/%3E%3Cpath d=%22M143.3 125.0L160.6 135.0%22/%3E%3Cpath d=%22M125.0 143.3L135.0 160.6%22/%3E%3Cpath d=%22M100.0 150.0L100.0 170.0%22/%3E%3Cpath d=%22M75.0 143.3L65.0 160.6%22/%3E%3Cpath d=%22M56.7 125.0L39.4 135.0%22/%3E%3Cpath d=%22M50.0 100.0L30.0 100.0%22/%3E%3Cpath d=%22M56.7 75.0L39.4 65.0%22/%3E%3Cpath d=%22M75.0 56.7L65.0 39.4%22/%3E%3Cpath d=%22M100.0 50.0L100.0 30.0%22/%3E%3Cpath d=%22M125.0 56.7L135.0 39.4%22/%3E%3Cpath d=%22M143.3 75.0L160.6 65.0%22/%3E%3C/g%3E%3Cpath d=%22M120 170a18 18 0 0 1 34-9 16 16 0 0 1 27 11h-61z%22 fill=%22%23fff%22 fill-opacity=%22.18%22/%3E%3C/svg%3E");--m-peachsun:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Ccircle cx=%22100%22 cy=%22100%22 r=%2240%22 fill=%22%23fff%22 fill-opacity=%22.10%22/%3E%3Cg stroke=%22%23fff%22 stroke-opacity=%22.12%22 stroke-width=%226%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M156.0 100.0L174.0 100.0%22/%3E%3Cpath d=%22M139.6 139.6L152.3 152.3%22/%3E%3Cpath d=%22M100.0 156.0L100.0 174.0%22/%3E%3Cpath d=%22M60.4 139.6L47.7 152.3%22/%3E%3Cpath d=%22M44.0 100.0L26.0 100.0%22/%3E%3Cpath d=%22M60.4 60.4L47.7 47.7%22/%3E%3Cpath d=%22M100.0 44.0L100.0 26.0%22/%3E%3Cpath d=%22M139.6 60.4L152.3 47.7%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-pv=burgundy]{--bg:light-dark(#ffffff,#140d10);--ink:light-dark(#1f1517,#f3ece9);--mute:light-dark(#6c5f62,#b7aaad);--line:light-dark(#ebe3e1,#34262a);--panel:light-dark(#faf6f5,#1c1316);--ox:light-dark(#5c1a2b,#2b0c15);--ox2:light-dark(#7a2338,#3d1220);--gink:light-dark(#8a620c,#e8bd4c);--onox:#f1dbe0;--onox2:#f7ebed;--gold:#e0ad2a;--navon:light-dark(#5c1a2b,#e0ad2a);--g1:#7a2338;--g2:#5c1a2b;--band2:light-dark(#661d30,#310e19);--pat:none;--patsz:auto;--motif:var(--m-book);--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
+:root[data-pal=navy],[data-pv=navy]{--bg:light-dark(#ffffff,#0c1018);--ink:light-dark(#141a26,#e9edf5);--mute:light-dark(#5a6375,#a3acbd);--line:light-dark(#e2e7f0,#253048);--panel:light-dark(#f5f7fb,#121826);--ox:light-dark(#1b2a4a,#0f182b);--ox2:light-dark(#2a3d66,#1a2742);--gink:light-dark(#86600c,#e8bd4c);--onox:#d9e2f3;--onox2:#eaeff8;--gold:#e0ad2a;--navon:light-dark(#1b2a4a,#e0ad2a);--g1:#2a3d66;--g2:#1b2a4a;--band2:light-dark(#203154,#131d33);--pat:none;--patsz:auto;--motif:var(--m-book);--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
+:root[data-pal=royal],[data-pv=royal]{--bg:light-dark(#ffffff,#110d18);--ink:light-dark(#1c1526,#eee9f5);--mute:light-dark(#62596e,#ada3bb);--line:light-dark(#e8e1f0,#2f2640);--panel:light-dark(#f8f5fb,#181222);--ox:light-dark(#3f2466,#1f1235);--ox2:light-dark(#573487,#2e1c4b);--gink:light-dark(#86600c,#e8bd4c);--onox:#e4daf3;--onox2:#f0eaf8;--gold:#e0ad2a;--navon:light-dark(#3f2466,#e0ad2a);--g1:#573487;--g2:#3f2466;--band2:light-dark(#472a72,#24163d);--pat:none;--patsz:auto;--motif:var(--m-book);--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
+:root[data-pal=sand],[data-pv=sand]{--bg:light-dark(#fbf6ec,#15110c);--ink:light-dark(#2a2017,#efe6d8);--mute:light-dark(#685b4d,#b5a894);--line:light-dark(#e6dac3,#352b20);--panel:light-dark(#f4ecdc,#1d1812);--ox:light-dark(#5a3e2b,#2c1f15);--ox2:light-dark(#74523a,#3d2b1f);--gink:light-dark(#74550e,#e0b85a);--onox:#f1e4d2;--onox2:#f7f0e6;--gold:#e6b54a;--navon:light-dark(#5a3e2b,#e6b54a);--g1:#74523a;--g2:#5a3e2b;--band2:light-dark(#634530,#322318);--pat:none;--patsz:auto;--motif:var(--m-book);--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
+:root[data-pal=charcoal],[data-pv=charcoal]{--bg:light-dark(#ffffff,#0f1011);--ink:light-dark(#18191b,#ececee);--mute:light-dark(#5e6066,#a8aab0);--line:light-dark(#e6e6e8,#2a2c2f);--panel:light-dark(#f6f6f7,#17181a);--ox:light-dark(#2b2d31,#1a1b1e);--ox2:light-dark(#3c3f45,#26282c);--gink:light-dark(#86600c,#e8bd4c);--onox:#dfe0e4;--onox2:#ededf0;--gold:#e0ad2a;--navon:light-dark(#2b2d31,#e0ad2a);--g1:#3c3f45;--g2:#2b2d31;--band2:light-dark(#313338,#1e2023);--pat:none;--patsz:auto;--motif:var(--m-book);--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
+:root[data-pal=snow],[data-pv=snow]{--bg:light-dark(#f7fbff,#0b121a);--ink:light-dark(#14202c,#e8f0f8);--mute:light-dark(#52657a,#9fb2c6);--line:light-dark(#dbe7f3,#22344a);--panel:light-dark(#eef5fc,#111b26);--ox:light-dark(#23476b,#12263b);--ox2:light-dark(#3a6a94,#1d3a57);--gink:light-dark(#1f5f99,#9ccfff);--onox:#e6f2ff;--onox2:#f1f7ff;--gold:#bfe3ff;--navon:light-dark(#23476b,#bfe3ff);--g1:#3a6a94;--g2:#23476b;--band2:light-dark(#2b5379,#162d45);--pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22160%22 height=%22160%22%3E%3Cg transform=%22translate(30 34)%22 stroke=%22%23ffffff%22 stroke-opacity=%220.32%22 stroke-width=%221.3%22 stroke-linecap=%22round%22 fill=%22none%22%3E%3Cpath d=%22M0 0V-8M0 -4.4l1.76 -1.76M0 -4.4l-1.76 -1.76%22 transform=%22rotate(0)%22/%3E%3Cpath d=%22M0 0V-8M0 -4.4l1.76 -1.76M0 -4.4l-1.76 -1.76%22 transform=%22rotate(60)%22/%3E%3Cpath d=%22M0 0V-8M0 -4.4l1.76 -1.76M0 -4.4l-1.76 -1.76%22 transform=%22rotate(120)%22/%3E%3Cpath d=%22M0 0V-8M0 -4.4l1.76 -1.76M0 -4.4l-1.76 -1.76%22 transform=%22rotate(180)%22/%3E%3Cpath d=%22M0 0V-8M0 -4.4l1.76 -1.76M0 -4.4l-1.76 -1.76%22 transform=%22rotate(240)%22/%3E%3Cpath d=%22M0 0V-8M0 -4.4l1.76 -1.76M0 -4.4l-1.76 -1.76%22 transform=%22rotate(300)%22/%3E%3C/g%3E%3Cg transform=%22translate(112 22)%22 stroke=%22%23ffffff%22 stroke-opacity=%220.24%22 stroke-width=%221.3%22 stroke-linecap=%22round%22 fill=%22none%22%3E%3Cpath d=%22M0 0V-5M0 -2.75l1.1 -1.1M0 -2.75l-1.1 -1.1%22 transform=%22rotate(0)%22/%3E%3Cpath d=%22M0 0V-5M0 -2.75l1.1 -1.1M0 -2.75l-1.1 -1.1%22 transform=%22rotate(60)%22/%3E%3Cpath d=%22M0 0V-5M0 -2.75l1.1 -1.1M0 -2.75l-1.1 -1.1%22 transform=%22rotate(120)%22/%3E%3Cpath d=%22M0 0V-5M0 -2.75l1.1 -1.1M0 -2.75l-1.1 -1.1%22 transform=%22rotate(180)%22/%3E%3Cpath d=%22M0 0V-5M0 -2.75l1.1 -1.1M0 -2.75l-1.1 -1.1%22 transform=%22rotate(240)%22/%3E%3Cpath d=%22M0 0V-5M0 -2.75l1.1 -1.1M0 -2.75l-1.1 -1.1%22 transform=%22rotate(300)%22/%3E%3C/g%3E%3Cg transform=%22translate(86 96)%22 stroke=%22%23ffffff%22 stroke-opacity=%220.28%22 stroke-width=%221.3%22 stroke-linecap=%22round%22 fill=%22none%22%3E%3Cpath d=%22M0 0V-9M0 -4.95l1.98 -1.98M0 -4.95l-1.98 -1.98%22 transform=%22rotate(0)%22/%3E%3Cpath d=%22M0 0V-9M0 -4.95l1.98 -1.98M0 -4.95l-1.98 -1.98%22 transform=%22rotate(60)%22/%3E%3Cpath d=%22M0 0V-9M0 -4.95l1.98 -1.98M0 -4.95l-1.98 -1.98%22 transform=%22rotate(120)%22/%3E%3Cpath d=%22M0 0V-9M0 -4.95l1.98 -1.98M0 -4.95l-1.98 -1.98%22 transform=%22rotate(180)%22/%3E%3Cpath d=%22M0 0V-9M0 -4.95l1.98 -1.98M0 -4.95l-1.98 -1.98%22 transform=%22rotate(240)%22/%3E%3Cpath d=%22M0 0V-9M0 -4.95l1.98 -1.98M0 -4.95l-1.98 -1.98%22 transform=%22rotate(300)%22/%3E%3C/g%3E%3Cg transform=%22translate(22 128)%22 stroke=%22%23ffffff%22 stroke-opacity=%220.22%22 stroke-width=%221.3%22 stroke-linecap=%22round%22 fill=%22none%22%3E%3Cpath d=%22M0 0V-5M0 -2.75l1.1 -1.1M0 -2.75l-1.1 -1.1%22 transform=%22rotate(0)%22/%3E%3Cpath d=%22M0 0V-5M0 -2.75l1.1 -1.1M0 -2.75l-1.1 -1.1%22 transform=%22rotate(60)%22/%3E%3Cpath d=%22M0 0V-5M0 -2.75l1.1 -1.1M0 -2.75l-1.1 -1.1%22 transform=%22rotate(120)%22/%3E%3Cpath d=%22M0 0V-5M0 -2.75l1.1 -1.1M0 -2.75l-1.1 -1.1%22 transform=%22rotate(180)%22/%3E%3Cpath d=%22M0 0V-5M0 -2.75l1.1 -1.1M0 -2.75l-1.1 -1.1%22 transform=%22rotate(240)%22/%3E%3Cpath d=%22M0 0V-5M0 -2.75l1.1 -1.1M0 -2.75l-1.1 -1.1%22 transform=%22rotate(300)%22/%3E%3C/g%3E%3Cg transform=%22translate(140 136)%22 stroke=%22%23ffffff%22 stroke-opacity=%220.25%22 stroke-width=%221.3%22 stroke-linecap=%22round%22 fill=%22none%22%3E%3Cpath d=%22M0 0V-7M0 -3.8500000000000005l1.54 -1.54M0 -3.8500000000000005l-1.54 -1.54%22 transform=%22rotate(0)%22/%3E%3Cpath d=%22M0 0V-7M0 -3.8500000000000005l1.54 -1.54M0 -3.8500000000000005l-1.54 -1.54%22 transform=%22rotate(60)%22/%3E%3Cpath d=%22M0 0V-7M0 -3.8500000000000005l1.54 -1.54M0 -3.8500000000000005l-1.54 -1.54%22 transform=%22rotate(120)%22/%3E%3Cpath d=%22M0 0V-7M0 -3.8500000000000005l1.54 -1.54M0 -3.8500000000000005l-1.54 -1.54%22 transform=%22rotate(180)%22/%3E%3Cpath d=%22M0 0V-7M0 -3.8500000000000005l1.54 -1.54M0 -3.8500000000000005l-1.54 -1.54%22 transform=%22rotate(240)%22/%3E%3Cpath d=%22M0 0V-7M0 -3.8500000000000005l1.54 -1.54M0 -3.8500000000000005l-1.54 -1.54%22 transform=%22rotate(300)%22/%3E%3C/g%3E%3Ccircle cx=%2264%22 cy=%2252%22 r=%221.6%22 fill=%22%23fff%22 fill-opacity=%22.3%22/%3E%3Ccircle cx=%22140%22 cy=%2272%22 r=%221.3%22 fill=%22%23fff%22 fill-opacity=%22.3%22/%3E%3Ccircle cx=%2252%22 cy=%2292%22 r=%221.2%22 fill=%22%23fff%22 fill-opacity=%22.3%22/%3E%3Ccircle cx=%22100%22 cy=%22146%22 r=%221.5%22 fill=%22%23fff%22 fill-opacity=%22.3%22/%3E%3Ccircle cx=%228%22 cy=%2270%22 r=%221.3%22 fill=%22%23fff%22 fill-opacity=%22.3%22/%3E%3Ccircle cx=%22124%22 cy=%22112%22 r=%221.1%22 fill=%22%23fff%22 fill-opacity=%22.3%22/%3E%3C/svg%3E");--patsz:160px 160px;--motif:none;--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
+:root[data-pal=christmas],[data-pv=christmas]{--bg:light-dark(#fffaf3,#0e1410);--ink:light-dark(#1f1a14,#eef2ea);--mute:light-dark(#645a4c,#a9b5aa);--line:light-dark(#efdfc9,#26352b);--panel:light-dark(#fbf1e4,#141c17);--ox:light-dark(#1b4332,#0f261c);--ox2:light-dark(#2d6a4f,#1a3d2e);--gink:light-dark(#9b1c2c,#f2939c);--onox:#e3f1e8;--onox2:#eff7f2;--gold:#f0c24b;--navon:light-dark(#1b4332,#f0c24b);--g1:#2d6a4f;--g2:#1b4332;--band2:light-dark(#21513c,#132e22);--pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22140%22 height=%22140%22%3E%3Cpath transform=%22translate(24 26) scale(1.1)%22 d=%22M0-6l1.8 3.9 4.2.5-3.1 2.9.8 4.2L0 3.4l-3.7 2.1.8-4.2-3.1-2.9 4.2-.5z%22 fill=%22%23f0c24b%22 fill-opacity=%220.35%22/%3E%3Cpath transform=%22translate(100 58) scale(0.8)%22 d=%22M0-6l1.8 3.9 4.2.5-3.1 2.9.8 4.2L0 3.4l-3.7 2.1.8-4.2-3.1-2.9 4.2-.5z%22 fill=%22%23f0c24b%22 fill-opacity=%220.28%22/%3E%3Cpath transform=%22translate(52 110) scale(0.7)%22 d=%22M0-6l1.8 3.9 4.2.5-3.1 2.9.8 4.2L0 3.4l-3.7 2.1.8-4.2-3.1-2.9 4.2-.5z%22 fill=%22%23f0c24b%22 fill-opacity=%220.25%22/%3E%3Ccircle cx=%2280%22 cy=%2218%22 r=%222.4%22 fill=%22%23e04b58%22 fill-opacity=%22.45%22/%3E%3Ccircle cx=%22124%22 cy=%22112%22 r=%222%22 fill=%22%23e04b58%22 fill-opacity=%22.4%22/%3E%3Ccircle cx=%2216%22 cy=%2276%22 r=%221.6%22 fill=%22%23fff%22 fill-opacity=%22.3%22/%3E%3C/svg%3E");--patsz:140px 140px;--motif:var(--m-star);--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
+:root[data-pal=rose],[data-pv=rose]{--bg:light-dark(#fff8fb,#160c11);--ink:light-dark(#2a1520,#f6e9ef);--mute:light-dark(#6e5563,#c0a6b3);--line:light-dark(#f3dbe6,#3a2230);--panel:light-dark(#fdf0f5,#1f1118);--ox:light-dark(#7d1f4d,#3d0f26);--ox2:light-dark(#a3326b,#5a1a3b);--gink:light-dark(#a3245e,#ff9cc4);--onox:#fbe1ee;--onox2:#fceef5;--gold:#ffb3cf;--navon:light-dark(#7d1f4d,#ffb3cf);--g1:#a3326b;--g2:#7d1f4d;--band2:light-dark(#8a2658,#47132d);--pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%22120%22%3E%3Cpath transform=%22translate(24 26) scale(1.1)%22 d=%22M0 3C-2-1-8 0-7 5c1 3 5 5 7 7 2-2 6-4 7-7 1-5-5-6-7-2z%22 fill=%22%23ffffff%22 fill-opacity=%220.12%22/%3E%3Cpath transform=%22translate(86 64) scale(0.8)%22 d=%22M0 3C-2-1-8 0-7 5c1 3 5 5 7 7 2-2 6-4 7-7 1-5-5-6-7-2z%22 fill=%22%23ffffff%22 fill-opacity=%220.1%22/%3E%3Cpath transform=%22translate(40 96) scale(0.7)%22 d=%22M0 3C-2-1-8 0-7 5c1 3 5 5 7 7 2-2 6-4 7-7 1-5-5-6-7-2z%22 fill=%22%23ffffff%22 fill-opacity=%220.09%22/%3E%3Cpath transform=%22translate(104 14) scale(0.6)%22 d=%22M0 3C-2-1-8 0-7 5c1 3 5 5 7 7 2-2 6-4 7-7 1-5-5-6-7-2z%22 fill=%22%23ffffff%22 fill-opacity=%220.08%22/%3E%3C/svg%3E");--patsz:120px 120px;--motif:var(--m-heart);--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
+:root[data-pal=blush],[data-pv=blush]{--bg:light-dark(#fff6f9,#170e12);--ink:light-dark(#2b1a22,#f7eaf0);--mute:light-dark(#6d5560,#c2a8b5);--line:light-dark(#f6d6e3,#3b2531);--panel:light-dark(#ffeaf2,#20131a);--ox:light-dark(#8f3f63,#3a1a29);--ox2:light-dark(#a14d74,#4e2338);--gink:light-dark(#a0305f,#ffb0cf);--onox:#fff0f6;--onox2:#fff6fa;--gold:#ffd1e0;--navon:light-dark(#8f3f63,#ffd1e0);--g1:#a14d74;--g2:#8f3f63;--band2:light-dark(#954469,#411d2e);--pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22130%22 height=%22130%22%3E%3Cg transform=%22translate(28 30)%22 fill=%22%23ffffff%22 fill-opacity=%220.13%22%3E%3Ccircle cx=%225.0%22 cy=%220.0%22 r=%223.8%22/%3E%3Ccircle cx=%221.5%22 cy=%224.8%22 r=%223.8%22/%3E%3Ccircle cx=%22-4.0%22 cy=%222.9%22 r=%223.8%22/%3E%3Ccircle cx=%22-4.0%22 cy=%22-2.9%22 r=%223.8%22/%3E%3Ccircle cx=%221.5%22 cy=%22-4.8%22 r=%223.8%22/%3E%3Ccircle r=%222.8%22 fill=%22%23ffd1e0%22 fill-opacity=%22.35%22/%3E%3C/g%3E%3Cg transform=%22translate(96 78)%22 fill=%22%23ffffff%22 fill-opacity=%220.11%22%3E%3Ccircle cx=%224.0%22 cy=%220.0%22 r=%223.0%22/%3E%3Ccircle cx=%221.2%22 cy=%223.8%22 r=%223.0%22/%3E%3Ccircle cx=%22-3.2%22 cy=%222.4%22 r=%223.0%22/%3E%3Ccircle cx=%22-3.2%22 cy=%22-2.4%22 r=%223.0%22/%3E%3Ccircle cx=%221.2%22 cy=%22-3.8%22 r=%223.0%22/%3E%3Ccircle r=%222.2%22 fill=%22%23ffd1e0%22 fill-opacity=%22.35%22/%3E%3C/g%3E%3Cg transform=%22translate(40 104)%22 fill=%22%23ffffff%22 fill-opacity=%220.1%22%3E%3Ccircle cx=%223.0%22 cy=%220.0%22 r=%222.2%22/%3E%3Ccircle cx=%220.9%22 cy=%222.9%22 r=%222.2%22/%3E%3Ccircle cx=%22-2.4%22 cy=%221.8%22 r=%222.2%22/%3E%3Ccircle cx=%22-2.4%22 cy=%22-1.8%22 r=%222.2%22/%3E%3Ccircle cx=%220.9%22 cy=%22-2.9%22 r=%222.2%22/%3E%3Ccircle r=%221.7%22 fill=%22%23ffd1e0%22 fill-opacity=%22.35%22/%3E%3C/g%3E%3Ccircle cx=%22104%22 cy=%2222%22 r=%222%22 fill=%22%23fff%22 fill-opacity=%22.18%22/%3E%3Ccircle cx=%2266%22 cy=%2260%22 r=%221.6%22 fill=%22%23fff%22 fill-opacity=%22.16%22/%3E%3C/svg%3E");--patsz:130px 130px;--motif:var(--m-flower);--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
+:root[data-pal=lavender],[data-pv=lavender]{--bg:light-dark(#f9f7ff,#100e17);--ink:light-dark(#1f1a2e,#ece9f6);--mute:light-dark(#615a75,#aca5c0);--line:light-dark(#e2dcf5,#2c2740);--panel:light-dark(#f1edfc,#17141f);--ox:light-dark(#4f3f80,#231c3a);--ox2:light-dark(#5f4f96,#30284d);--gink:light-dark(#5b3fb0,#c3b3ff);--onox:#f1edff;--onox2:#f7f5ff;--gold:#d9ccff;--navon:light-dark(#4f3f80,#d9ccff);--g1:#5f4f96;--g2:#4f3f80;--band2:light-dark(#554588,#282041);--pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2244%22 height=%2244%22%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%222.2%22 fill=%22%23fff%22 fill-opacity=%22.10%22/%3E%3Ccircle cx=%2233%22 cy=%2233%22 r=%222.2%22 fill=%22%23fff%22 fill-opacity=%22.10%22/%3E%3C/svg%3E");--patsz:44px 44px;--motif:var(--m-flower);--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
+:root[data-pal=mint],[data-pv=mint]{--bg:light-dark(#f5fcf9,#0b1411);--ink:light-dark(#14241f,#e6f2ed);--mute:light-dark(#52675f,#a0b6ad);--line:light-dark(#d3ece2,#23372f);--panel:light-dark(#e9f7f1,#111c18);--ox:light-dark(#2a6457,#123029);--ox2:light-dark(#357567,#1b4038);--gink:light-dark(#1f6e5a,#8fe0c2);--onox:#e8fbf3;--onox2:#f2fcf8;--gold:#bff0dc;--navon:light-dark(#2a6457,#bff0dc);--g1:#357567;--g2:#2a6457;--band2:light-dark(#2e6a5d,#15362e);--pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2244%22 height=%2244%22%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%222.2%22 fill=%22%23fff%22 fill-opacity=%22.10%22/%3E%3Ccircle cx=%2233%22 cy=%2233%22 r=%222.2%22 fill=%22%23fff%22 fill-opacity=%22.10%22/%3E%3C/svg%3E");--patsz:44px 44px;--motif:var(--m-leaf);--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
+:root[data-pal=peach],[data-pv=peach]{--bg:light-dark(#fff8f3,#16100c);--ink:light-dark(#2b1c14,#f6ece4);--mute:light-dark(#6f5a4c,#c2ad9e);--line:light-dark(#f5dccb,#3a2b21);--panel:light-dark(#ffeee3,#1f1712);--ox:light-dark(#8c4227,#3d1f12);--ox2:light-dark(#a65636,#52291a);--gink:light-dark(#a4461b,#ffb48a);--onox:#fff0e6;--onox2:#fff6f1;--gold:#ffdcc4;--navon:light-dark(#8c4227,#ffdcc4);--g1:#a65636;--g2:#8c4227;--band2:light-dark(#95492c,#442215);--pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2244%22 height=%2244%22%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%222.2%22 fill=%22%23fff%22 fill-opacity=%22.10%22/%3E%3Ccircle cx=%2233%22 cy=%2233%22 r=%222.2%22 fill=%22%23fff%22 fill-opacity=%22.10%22/%3E%3C/svg%3E");--patsz:44px 44px;--motif:var(--m-peachsun);--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
+:root[data-pal=forest],[data-pv=forest]{--bg:light-dark(#fffdf8,#0d140f);--ink:light-dark(#16201a,#e9efe9);--mute:light-dark(#58635b,#a5b3a8);--line:light-dark(#e6e2d4,#26332a);--panel:light-dark(#f6f4ec,#131c16);--ox:light-dark(#1f4a37,#10261c);--ox2:light-dark(#2d6249,#1a3a2b);--gink:light-dark(#7a5a0e,#e3bd57);--onox:#d8ebdf;--onox2:#e9f4ed;--gold:#e3b23c;--navon:light-dark(#1f4a37,#e3b23c);--g1:#2d6249;--g2:#1f4a37;--band2:light-dark(#24523d,#142d21);--pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22%3E%3Cg transform=%22translate(14 30) rotate(-30) scale(1)%22%3E%3Cpath d=%22M0 0C6-8 18-8 24 0C18 8 6 8 0 0Z%22 fill=%22%23ffffff%22 fill-opacity=%220.1%22/%3E%3Cpath d=%22M1 0H21%22 stroke=%22%23ffffff%22 stroke-opacity=%220.16%22 stroke-width=%221%22/%3E%3C/g%3E%3Cg transform=%22translate(92 20) rotate(25) scale(0.8)%22%3E%3Cpath d=%22M0 0C6-8 18-8 24 0C18 8 6 8 0 0Z%22 fill=%22%23ffffff%22 fill-opacity=%220.09%22/%3E%3Cpath d=%22M1 0H21%22 stroke=%22%23ffffff%22 stroke-opacity=%220.14%22 stroke-width=%221%22/%3E%3C/g%3E%3Cg transform=%22translate(56 86) rotate(-60) scale(1.1)%22%3E%3Cpath d=%22M0 0C6-8 18-8 24 0C18 8 6 8 0 0Z%22 fill=%22%23ffffff%22 fill-opacity=%220.1%22/%3E%3Cpath d=%22M1 0H21%22 stroke=%22%23ffffff%22 stroke-opacity=%220.16%22 stroke-width=%221%22/%3E%3C/g%3E%3Cg transform=%22translate(112 118) rotate(10) scale(0.8)%22%3E%3Cpath d=%22M0 0C6-8 18-8 24 0C18 8 6 8 0 0Z%22 fill=%22%23ffffff%22 fill-opacity=%220.08%22/%3E%3Cpath d=%22M1 0H21%22 stroke=%22%23ffffff%22 stroke-opacity=%220.13%22 stroke-width=%221%22/%3E%3C/g%3E%3Cg transform=%22translate(10 124) rotate(40) scale(0.7)%22%3E%3Cpath d=%22M0 0C6-8 18-8 24 0C18 8 6 8 0 0Z%22 fill=%22%23ffffff%22 fill-opacity=%220.08%22/%3E%3Cpath d=%22M1 0H21%22 stroke=%22%23ffffff%22 stroke-opacity=%220.13%22 stroke-width=%221%22/%3E%3C/g%3E%3C/svg%3E");--patsz:150px 150px;--motif:var(--m-pine);--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
+:root[data-pal=ocean],[data-pv=ocean]{--bg:light-dark(#ffffff,#0a1316);--ink:light-dark(#122025,#e6f0f2);--mute:light-dark(#53676d,#9fb4ba);--line:light-dark(#dde9ec,#21363c);--panel:light-dark(#f3f8f9,#101c20);--ox:light-dark(#0f4c5c,#0a2a33);--ox2:light-dark(#16677b,#103d49);--gink:light-dark(#9a4a10,#f4b27a);--onox:#d3ebf0;--onox2:#e6f4f6;--gold:#f7bd85;--navon:light-dark(#0f4c5c,#f7bd85);--g1:#16677b;--g2:#0f4c5c;--band2:light-dark(#115567,#0c313b);--pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%2240%22%3E%3Cpath d=%22M0 20q15-10 30 0t30 0 30 0 30 0%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.09%22 stroke-width=%222%22/%3E%3C/svg%3E");--patsz:120px 40px;--motif:var(--m-wave);--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
+:root[data-pal=meadow],[data-pv=meadow]{--bg:light-dark(#fbfdf6,#0f130b);--ink:light-dark(#1b2414,#ecf1e4);--mute:light-dark(#5a6650,#a9b59b);--line:light-dark(#dfe8cc,#2a3420);--panel:light-dark(#f1f6e6,#161c11);--ox:light-dark(#3a5527,#1d2c13);--ox2:light-dark(#4b6a31,#283c1a);--gink:light-dark(#4c6b1f,#c5df8a);--onox:#eaf3dc;--onox2:#f3f8eb;--gold:#e8d36a;--navon:light-dark(#3a5527,#e8d36a);--g1:#4b6a31;--g2:#3a5527;--band2:light-dark(#405c2a,#213215);--pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22%3E%3Cg transform=%22translate(14 30) rotate(-30) scale(1)%22%3E%3Cpath d=%22M0 0C6-8 18-8 24 0C18 8 6 8 0 0Z%22 fill=%22%23ffffff%22 fill-opacity=%220.1%22/%3E%3Cpath d=%22M1 0H21%22 stroke=%22%23ffffff%22 stroke-opacity=%220.16%22 stroke-width=%221%22/%3E%3C/g%3E%3Cg transform=%22translate(92 20) rotate(25) scale(0.8)%22%3E%3Cpath d=%22M0 0C6-8 18-8 24 0C18 8 6 8 0 0Z%22 fill=%22%23ffffff%22 fill-opacity=%220.09%22/%3E%3Cpath d=%22M1 0H21%22 stroke=%22%23ffffff%22 stroke-opacity=%220.14%22 stroke-width=%221%22/%3E%3C/g%3E%3Cg transform=%22translate(56 86) rotate(-60) scale(1.1)%22%3E%3Cpath d=%22M0 0C6-8 18-8 24 0C18 8 6 8 0 0Z%22 fill=%22%23ffffff%22 fill-opacity=%220.1%22/%3E%3Cpath d=%22M1 0H21%22 stroke=%22%23ffffff%22 stroke-opacity=%220.16%22 stroke-width=%221%22/%3E%3C/g%3E%3Cg transform=%22translate(112 118) rotate(10) scale(0.8)%22%3E%3Cpath d=%22M0 0C6-8 18-8 24 0C18 8 6 8 0 0Z%22 fill=%22%23ffffff%22 fill-opacity=%220.08%22/%3E%3Cpath d=%22M1 0H21%22 stroke=%22%23ffffff%22 stroke-opacity=%220.13%22 stroke-width=%221%22/%3E%3C/g%3E%3Cg transform=%22translate(10 124) rotate(40) scale(0.7)%22%3E%3Cpath d=%22M0 0C6-8 18-8 24 0C18 8 6 8 0 0Z%22 fill=%22%23ffffff%22 fill-opacity=%220.08%22/%3E%3Cpath d=%22M1 0H21%22 stroke=%22%23ffffff%22 stroke-opacity=%220.13%22 stroke-width=%221%22/%3E%3C/g%3E%3C/svg%3E");--patsz:150px 150px;--motif:var(--m-flower);--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
+:root[data-pal=autumn],[data-pv=autumn]{--bg:light-dark(#fffaf5,#150e0a);--ink:light-dark(#2a1a12,#f5ebe3);--mute:light-dark(#6c584b,#c2ad9e);--line:light-dark(#f0dccb,#38281e);--panel:light-dark(#fbefe4,#1e1510);--ox:light-dark(#6e2c14,#35160a);--ox2:light-dark(#8c3a19,#48200f);--gink:light-dark(#a8481a,#ffa86e);--onox:#ffe9da;--onox2:#fff2ea;--gold:#ffc15e;--navon:light-dark(#6e2c14,#ffc15e);--g1:#8c3a19;--g2:#6e2c14;--band2:light-dark(#783116,#3c1a0c);--pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22150%22 height=%22150%22%3E%3Cg transform=%22translate(14 30) rotate(-30) scale(1)%22%3E%3Cpath d=%22M0 0C6-8 18-8 24 0C18 8 6 8 0 0Z%22 fill=%22%23ffc15e%22 fill-opacity=%220.22%22/%3E%3Cpath d=%22M1 0H21%22 stroke=%22%23ffc15e%22 stroke-opacity=%220.35%22 stroke-width=%221%22/%3E%3C/g%3E%3Cg transform=%22translate(92 20) rotate(25) scale(0.8)%22%3E%3Cpath d=%22M0 0C6-8 18-8 24 0C18 8 6 8 0 0Z%22 fill=%22%23ff8f4d%22 fill-opacity=%220.16%22/%3E%3Cpath d=%22M1 0H21%22 stroke=%22%23ff8f4d%22 stroke-opacity=%220.26%22 stroke-width=%221%22/%3E%3C/g%3E%3Cg transform=%22translate(56 86) rotate(-60) scale(1.1)%22%3E%3Cpath d=%22M0 0C6-8 18-8 24 0C18 8 6 8 0 0Z%22 fill=%22%23ffd27a%22 fill-opacity=%220.18%22/%3E%3Cpath d=%22M1 0H21%22 stroke=%22%23ffd27a%22 stroke-opacity=%220.29%22 stroke-width=%221%22/%3E%3C/g%3E%3Cg transform=%22translate(112 118) rotate(10) scale(0.8)%22%3E%3Cpath d=%22M0 0C6-8 18-8 24 0C18 8 6 8 0 0Z%22 fill=%22%23ff8f4d%22 fill-opacity=%220.15%22/%3E%3Cpath d=%22M1 0H21%22 stroke=%22%23ff8f4d%22 stroke-opacity=%220.24%22 stroke-width=%221%22/%3E%3C/g%3E%3Cg transform=%22translate(10 124) rotate(40) scale(0.7)%22%3E%3Cpath d=%22M0 0C6-8 18-8 24 0C18 8 6 8 0 0Z%22 fill=%22%23ffc15e%22 fill-opacity=%220.14%22/%3E%3Cpath d=%22M1 0H21%22 stroke=%22%23ffc15e%22 stroke-opacity=%220.22%22 stroke-width=%221%22/%3E%3C/g%3E%3C/svg%3E");--patsz:150px 150px;--motif:var(--m-maple);--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
+:root[data-pal=rainbow],[data-pv=rainbow]{--bg:light-dark(#fffdf7,#100e0a);--ink:light-dark(#1f1a14,#f5f0e6);--mute:light-dark(#625a4e,#bdb4a3);--line:light-dark(#f3e6c4,#363020);--panel:light-dark(#fff6e0,#1a160e);--ox:light-dark(#2453ad,#16306a);--ox2:light-dark(#6a2fa8,#3e1b60);--gink:light-dark(#b4400f,#ffb07a);--onox:#ffffff;--onox2:#ffffff;--gold:#ffd23f;--navon:light-dark(#2453ad,#ffd23f);--g1:#6a2fa8;--g2:#2453ad;--band2:light-dark(#3c46ab,#242966);--pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22140%22 height=%22140%22%3E%3Crect x=%2214%22 y=%2218%22 width=%228%22 height=%223.2%22 rx=%221.6%22 fill=%22%23ffd23f%22 fill-opacity=%22.55%22 transform=%22rotate(35 14 18)%22/%3E%3Ccircle cx=%2260%22 cy=%2210%22 r=%223%22 fill=%22%23ff7ab6%22 fill-opacity=%22.55%22/%3E%3Cpath transform=%22translate(104 30) scale(0.75)%22 d=%22M0-6l1.8 3.9 4.2.5-3.1 2.9.8 4.2L0 3.4l-3.7 2.1.8-4.2-3.1-2.9 4.2-.5z%22 fill=%22%235ee0ff%22 fill-opacity=%220.6%22/%3E%3Ccircle cx=%2230%22 cy=%2262%22 r=%223%22 fill=%22%237dffa1%22 fill-opacity=%22.55%22/%3E%3Cpath transform=%22translate(84 74) scale(0.75)%22 d=%22M0-6l1.8 3.9 4.2.5-3.1 2.9.8 4.2L0 3.4l-3.7 2.1.8-4.2-3.1-2.9 4.2-.5z%22 fill=%22%23ffd23f%22 fill-opacity=%220.6%22/%3E%3Crect x=%22126%22 y=%2292%22 width=%228%22 height=%223.2%22 rx=%221.6%22 fill=%22%23ff7ab6%22 fill-opacity=%22.55%22 transform=%22rotate(35 126 92)%22/%3E%3Crect x=%2246%22 y=%22112%22 width=%228%22 height=%223.2%22 rx=%221.6%22 fill=%22%235ee0ff%22 fill-opacity=%22.55%22 transform=%22rotate(35 46 112)%22/%3E%3Ccircle cx=%22100%22 cy=%22128%22 r=%223%22 fill=%22%237dffa1%22 fill-opacity=%22.55%22/%3E%3Cpath transform=%22translate(8 104) scale(0.75)%22 d=%22M0-6l1.8 3.9 4.2.5-3.1 2.9.8 4.2L0 3.4l-3.7 2.1.8-4.2-3.1-2.9 4.2-.5z%22 fill=%22%23ff9f43%22 fill-opacity=%220.6%22/%3E%3C/svg%3E");--patsz:140px 140px;--motif:var(--m-rainbow);--bandimg:linear-gradient(100deg,light-dark(#2453ad,#16306a),light-dark(#5b33a8,#2c1a55) 50%,light-dark(#a02a6a,#4f1435));--topimg:linear-gradient(100deg,light-dark(#2453ad,#16306a),light-dark(#5b33a8,#2c1a55) 50%,light-dark(#a02a6a,#4f1435))}
+:root[data-pal=sky],[data-pv=sky]{--bg:light-dark(#f6fbff,#0a111b);--ink:light-dark(#132033,#e7f0fa);--mute:light-dark(#52627a,#a3b3c7);--line:light-dark(#d3e6f7,#22344c);--panel:light-dark(#e8f4ff,#101a28);--ox:light-dark(#1a58a0,#0f2f55);--ox2:light-dark(#1f6cb8,#16406f);--gink:light-dark(#1d5fa8,#ffd84d);--onox:#ffffff;--onox2:#ffffff;--gold:#ffe066;--navon:light-dark(#1a58a0,#ffe066);--g1:#1f6cb8;--g2:#1a58a0;--band2:light-dark(#1c5fa8,#11355e);--pat:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22200%22%3E%3Cg fill=%22%23fff%22 fill-opacity=%22.12%22%3E%3Cpath d=%22M20 70a16 16 0 0 1 30-8 14 14 0 0 1 23 10H20z%22/%3E%3Cpath d=%22M190 170a14 14 0 0 1 26-7 12 12 0 0 1 20 9h-46z%22/%3E%3Cpath d=%22M120 118a10 10 0 0 1 18-5 8 8 0 0 1 14 6h-32z%22/%3E%3C/g%3E%3Cg fill=%22%23ffe066%22%3E%3Cpath transform=%22translate(250 40) scale(0.6)%22 d=%22M0-6l1.8 3.9 4.2.5-3.1 2.9.8 4.2L0 3.4l-3.7 2.1.8-4.2-3.1-2.9 4.2-.5z%22 fill=%22%23ffe066%22 fill-opacity=%220.9%22/%3E%3Cpath transform=%22translate(70 150) scale(0.45)%22 d=%22M0-6l1.8 3.9 4.2.5-3.1 2.9.8 4.2L0 3.4l-3.7 2.1.8-4.2-3.1-2.9 4.2-.5z%22 fill=%22%23ffe066%22 fill-opacity=%220.8%22/%3E%3Ccircle cx=%22160%22 cy=%2230%22 r=%221.6%22/%3E%3Ccircle cx=%22270%22 cy=%22120%22 r=%221.4%22/%3E%3C/g%3E%3C/svg%3E");--patsz:300px 200px;--motif:var(--m-sun);--bandimg:linear-gradient(180deg,var(--ox),var(--band2));--topimg:none}
 html :is(.top,.ah,.hero,.th){background-color:var(--ox);background-image:var(--pat),var(--bandimg);background-size:var(--patsz),100% 100%;background-repeat:repeat,no-repeat}
 html .top{background-image:var(--pat),var(--topimg)}
+:root:not([data-pal=snow]) :is(.ah,.hero,.th){position:relative;isolation:isolate;overflow:hidden}
+:root:not([data-pal=snow]) :is(.ah,.hero,.th)::after{content:"";position:absolute;right:-56px;top:-40px;width:min(320px,62vw);aspect-ratio:1;background:var(--motif) center/contain no-repeat;z-index:-1;pointer-events:none}
 :root[data-pal=snow] :is(.ah,.hero,.th){position:relative;isolation:isolate;overflow:hidden;background-image:var(--bandimg);background-size:100% 100%}
 :root[data-pal=snow] :is(.ah,.hero,.th)::before,:root[data-pal=snow] :is(.ah,.hero,.th)::after{content:"";position:absolute;left:0;right:0;top:-160px;bottom:0;background-image:var(--pat);background-size:160px 160px;z-index:-1;pointer-events:none;animation:snowfall 16s linear infinite}
 :root[data-pal=snow] :is(.ah,.hero,.th)::after{top:-240px;background-size:240px 240px;background-position:70px 30px;opacity:.45;animation-duration:26s;animation-name:snowfall2}
@@ -69,10 +73,57 @@ a{color:inherit}
 .swgrp+.swatches{margin-top:8px}
 .sw span{padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:6px}
 .sw[aria-pressed=true] span::after{content:"✓";color:var(--gink);font-weight:700}
+.kidq{background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:10px 14px;margin:12px 0 0;font-size:15px}
+.sty.kid b::before{content:"★ ";color:var(--gink)}
+#storyNote{background:var(--panel);border-radius:12px;padding:12px 14px;margin:8px 0 0}
+.pfs{border:1px solid var(--line);border-radius:12px;padding:8px 14px 10px;margin:0 0 10px;display:grid;gap:6px}
+.pfs legend{font-weight:600;font-size:14px;padding:0 4px}
+.pfs label{display:flex;gap:10px;align-items:center;font-size:15px;min-height:32px}
+@media screen{#printDoc{display:none}}
+@media print{
+  @page{size:A4;margin:14mm 13mm 16mm}
+  :root{color-scheme:light!important}
+  html,body{background:#fff!important}
+  body>*:not(#printDoc){display:none!important}
+  #printDoc{display:block!important;color:#1d1a18;font:10.5pt/1.35 Inter,system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printDoc .wm{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-32deg);font:600 52pt/1 Literata,Georgia,serif;color:var(--pac);opacity:.045;white-space:nowrap;pointer-events:none;z-index:0}
+  #printDoc .ph{border-bottom:2.5pt solid var(--pac);padding-bottom:8pt;margin-bottom:10pt;position:relative;z-index:1}
+  #printDoc .brand{display:flex;align-items:center;gap:6pt;font:600 10pt/1 Literata,Georgia,serif;color:var(--pac);letter-spacing:.02em;margin-bottom:6pt}
+  #printDoc .brand i{display:inline-block;width:8pt;height:11pt;background:var(--pgold);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
+  #printDoc h1{font:700 21pt/1.15 Literata,Georgia,serif;margin:0 0 7pt;color:#1d1a18}
+  #printDoc .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4pt 14pt;font-size:9.5pt}
+  #printDoc .facts b{display:block;font-size:7.5pt;text-transform:uppercase;letter-spacing:.06em;color:#7a716c;font-weight:600}
+  #printDoc .owner{margin:9pt 0 0;font-size:10pt}#printDoc .owner span{display:inline-block;min-width:60mm;border-bottom:.8pt solid #999;margin-left:4pt}
+  #printDoc .mo{position:relative;z-index:1;margin-top:9pt}
+  #printDoc .mo h2{font:600 12.5pt/1.2 Literata,Georgia,serif;color:var(--pac);margin:0 0 4pt;padding-bottom:2pt;border-bottom:.6pt solid #ddd;break-after:avoid}
+  #printDoc.compact .mo ol{columns:2;column-gap:9mm}
+  #printDoc ol{list-style:none;margin:0;padding:0}
+  #printDoc li{break-inside:avoid;padding:3.2pt 0;border-bottom:.5pt dotted #d6cfca;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 6pt}
+  #printDoc .dt{grid-column:1/-1;font-size:8pt;color:#7a716c;display:flex;justify-content:space-between}
+  #printDoc .it{display:grid;grid-template-columns:11pt minmax(0,1fr) auto;gap:0 6pt;align-items:start;grid-column:1/-1}
+  #printDoc .bx{width:10pt;height:10pt;border:1.1pt solid #5a524e;border-radius:2pt;margin-top:1pt;display:grid;place-items:center;font-size:8pt;line-height:1;color:var(--pac)}
+  #printDoc .rf{font-weight:600}#printDoc .tk{font-size:7.5pt;color:#7a716c;font-weight:500;margin-right:3pt;text-transform:uppercase;letter-spacing:.04em}
+  #printDoc .hd{display:block;font-size:8.5pt;color:#5f5753}
+  #printDoc .mn{font-size:8pt;color:#7a716c;white-space:nowrap}
+  #printDoc.roomy li{padding:6pt 0}
+  #printDoc .talk{grid-column:2/-1;font-size:8.5pt;color:#5f5753;margin-top:3pt}
+  #printDoc .talk div{border-bottom:.6pt solid #cfc7c2;height:14pt;margin-top:2pt}
+  #printDoc.compact li{display:block;padding:2.4pt 0;font-size:9pt;line-height:1.3}
+  #printDoc.compact .dt{display:inline;font-size:7.5pt;color:#7a716c;margin-right:4pt}
+  #printDoc.compact .dt .dn{display:none}
+  #printDoc.compact .it{display:inline;margin-right:6pt}
+  #printDoc.compact .it>span:not(.bx):not(.mn){display:inline}
+  #printDoc.compact .bx{display:inline-block;width:8.5pt;height:8.5pt;vertical-align:-1.5pt;margin:0 3pt 0 0;font-size:7pt;text-align:center;line-height:7pt}
+  #printDoc.compact .mn{display:none}
+  #printDoc.compact .hd{display:inline;font-size:7.5pt;margin-left:3pt}
+  #printDoc.compact .tk{display:none}
+  #printDoc .end{margin-top:12pt;font-size:9pt;color:#5f5753;text-align:center;position:relative;z-index:1}
+}
+.moved{background:#fff3cd;color:#3d2e00;padding:12px max(5vw,16px);font-size:15px;border-bottom:1px solid #e9d48a}.moved a{color:#3d2e00}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/></symbol><symbol id="i-today" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18M9 15.5l2 2 4-4"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v17H7.5A2.5 2.5 0 0 0 5 21.5z"/><path d="M5 21.5A2.5 2.5 0 0 1 7.5 19H19M9 7h6"/></symbol><symbol id="i-route" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/></symbol><symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></symbol><symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></symbol><symbol id="i-bars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><rect x="5" y="11" width="3" height="8" rx="1"/><rect x="10.5" y="6" width="3" height="13" rx="1"/><rect x="16" y="13" width="3" height="6" rx="1"/></symbol><symbol id="i-week" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/><path d="M7.5 14h1M11.5 14h1M15.5 14h1M7.5 17.5h1M11.5 17.5h1"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5c1-3.6 3.5-5.6 6.5-5.6s5.5 2 6.5 5.6"/><path d="M15.5 4.6a3.5 3.5 0 0 1 0 6.8M17.8 15c1.9.8 3.1 2.7 3.7 5.5"/></symbol><symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></symbol><symbol id="i-partner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="8" r="3"/><path d="M2.5 19.5c.8-3 2.8-4.7 5.5-4.7 1.6 0 2.9.6 3.9 1.7M21.5 19.5c-.8-3-2.8-4.7-5.5-4.7-1.6 0-2.9.6-3.9 1.7"/><path d="M12 21l-1.6-1.4c-1.2-1-1.2-2.5 0-3 .7-.3 1.3 0 1.6.5.3-.5.9-.8 1.6-.5 1.2.5 1.2 2 0 3z"/></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.6-4 4.6-6 8-6s6.4 2 8 6"/></symbol><symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/></symbol><symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="4" rx="1"/><path d="M5 13v7.5h14V13M12 9v11.5"/><path d="M12 9C10.5 5 7 4.5 7 6.8 7 9 12 9 12 9zM12 9c1.5-4 5-4.5 5-2.2C17 9 12 9 12 9z"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l8 3v6c0 5-3.5 8.6-8 10-4.5-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.4 2.4 4.6-4.6"/></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 17v3h16v-3"/></symbol><symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol><symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol><symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></symbol><symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></symbol><symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol><symbol id="i-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-6.5-2.6-6.5-6.3 0-4.2 3.5-6 4.2-10.2 2.4 1.5 3.2 3.7 3.1 5.3 1-.6 1.7-1.7 1.9-3 2 1.6 3.8 4.4 3.8 7.9 0 3.7-2.5 6.3-6.5 6.3z"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></symbol><symbol id="i-join" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></symbol><symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3M16 7l3 3M14 9l2 2"/></symbol><symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></symbol><symbol id="i-sheet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></symbol><symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8"/></symbol><symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.3-1.1-1.6-1.1-2.8 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></symbol><symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol><symbol id="i-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17A8.5 8.5 0 0 0 12 3.5z" fill="currentColor"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/></symbol><symbol id="i-today" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18M9 15.5l2 2 4-4"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v17H7.5A2.5 2.5 0 0 0 5 21.5z"/><path d="M5 21.5A2.5 2.5 0 0 1 7.5 19H19M9 7h6"/></symbol><symbol id="i-route" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/></symbol><symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></symbol><symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></symbol><symbol id="i-bars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><rect x="5" y="11" width="3" height="8" rx="1"/><rect x="10.5" y="6" width="3" height="13" rx="1"/><rect x="16" y="13" width="3" height="6" rx="1"/></symbol><symbol id="i-week" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/><path d="M7.5 14h1M11.5 14h1M15.5 14h1M7.5 17.5h1M11.5 17.5h1"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5c1-3.6 3.5-5.6 6.5-5.6s5.5 2 6.5 5.6"/><path d="M15.5 4.6a3.5 3.5 0 0 1 0 6.8M17.8 15c1.9.8 3.1 2.7 3.7 5.5"/></symbol><symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></symbol><symbol id="i-partner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="8" r="3"/><path d="M2.5 19.5c.8-3 2.8-4.7 5.5-4.7 1.6 0 2.9.6 3.9 1.7M21.5 19.5c-.8-3-2.8-4.7-5.5-4.7-1.6 0-2.9.6-3.9 1.7"/><path d="M12 21l-1.6-1.4c-1.2-1-1.2-2.5 0-3 .7-.3 1.3 0 1.6.5.3-.5.9-.8 1.6-.5 1.2.5 1.2 2 0 3z"/></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.6-4 4.6-6 8-6s6.4 2 8 6"/></symbol><symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/></symbol><symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="4" rx="1"/><path d="M5 13v7.5h14V13M12 9v11.5"/><path d="M12 9C10.5 5 7 4.5 7 6.8 7 9 12 9 12 9zM12 9c1.5-4 5-4.5 5-2.2C17 9 12 9 12 9z"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l8 3v6c0 5-3.5 8.6-8 10-4.5-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.4 2.4 4.6-4.6"/></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 17v3h16v-3"/></symbol><symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol><symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol><symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></symbol><symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></symbol><symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol><symbol id="i-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-6.5-2.6-6.5-6.3 0-4.2 3.5-6 4.2-10.2 2.4 1.5 3.2 3.7 3.1 5.3 1-.6 1.7-1.7 1.9-3 2 1.6 3.8 4.4 3.8 7.9 0 3.7-2.5 6.3-6.5 6.3z"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></symbol><symbol id="i-join" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></symbol><symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3M16 7l3 3M14 9l2 2"/></symbol><symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></symbol><symbol id="i-sheet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></symbol><symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8"/></symbol><symbol id="i-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/><path d="M17 11.5h.01"/></symbol><symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.3-1.1-1.6-1.1-2.8 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></symbol><symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol><symbol id="i-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17A8.5 8.5 0 0 0 12 3.5z" fill="currentColor"/></symbol></defs></svg>
 
 <style>
 .ic{width:1em;height:1em;flex:none;vertical-align:-.13em}
@@ -140,6 +191,7 @@ h1 .ic,h2 .ic,h3 .ic{width:.9em;height:.9em;margin-right:.32em;color:var(--hic,v
           <li>Tick, skip and catch up; your progress follows you on every device</li>
         </ul>
         <button class="linkbtn" id="authAbout" style="color:var(--onox2);margin-top:14px;font-size:15px"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg>Why I built this: a note from the author</button>
+        <button class="linkbtn" id="authApp" style="color:var(--onox2);margin-top:0;font-size:15px;display:block"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>About the app: how it works</button>
       </div>
       <div class="card">
         <div class="seg" role="group" aria-label="Account" style="margin:0"><button data-atab="in" aria-pressed="true">Sign in</button><button data-atab="up" aria-pressed="false">Create account</button></div>
@@ -261,7 +313,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--ox);flex:none;mar
         <div class="fld" id="weBox"><label for="weLoad">Weekend portion</label>
           <select class="inp" id="weLoad"><option value="0.5">Lighter: half a weekday</option><option value="1">Same as weekdays</option><option value="1.5">Heavier: one and a half</option><option value="2">Double: catch up on weekends</option></select></div>
         <div class="fld"><label for="wpm">Your reading pace</label>
-          <select class="inp" id="wpm"><option value="150">Slow and thoughtful (150 words/min)</option><option value="200">Average (200 words/min)</option><option value="250">Quick (250 words/min)</option></select></div>
+          <select class="inp" id="wpm"><option value="110">Reading with a child (110 words/min)</option><option value="150">Slow and thoughtful (150 words/min)</option><option value="200">Average (200 words/min)</option><option value="250">Quick (250 words/min)</option></select></div>
       </div>
       <!-- step 2 -->
       <div class="step">
@@ -270,6 +322,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--ox);flex:none;mar
         <div class="fld"><div class="chips" id="presets"></div></div>
         <div class="books" id="books"></div>
         <p class="small" id="bookCount"></p>
+        <p class="note" id="storyNote" hidden></p>
       </div>
       <!-- step 3 -->
       <div class="step">
@@ -422,6 +475,7 @@ details.mo>summary .mbar i{display:block;height:100%;background:var(--gold)}
       <div id="list"></div>
       <div id="calBox" hidden></div>
       <div class="acts" style="margin-top:28px">
+        <button class="btn pri" id="printBtn"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>Print or save as PDF</button>
         <button class="btn" id="copyBtn"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>Copy plan as text</button>
         <button class="btn" id="csvBtn"><svg class="ic" aria-hidden="true"><use href="#i-sheet"/></svg>Download CSV</button>
         <button class="btn" id="editBtn"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>Make a new plan from these settings</button>
@@ -583,6 +637,7 @@ h2.sec{font-size:24px;margin:30px 0 6px}
     </div>
     <div class="story">
       <p>It is also my gift to Benni, whose story shaped so much of it. I pray that she, and you, will find it a faithful companion on the journey.</p>
+      <p>The planner is named after our son, Theo. My hope is that his generation, too, will grow up rooted in God’s Word.</p>
     </div>
     <section class="ask" aria-labelledby="askH">
       <h2 id="askH"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg>Will you stand with me?</h2>
@@ -593,6 +648,54 @@ h2.sec{font-size:24px;margin:30px 0 6px}
     <p class="vs">“Your word is a lamp to my feet and a light to my path.” Psalm 119:105 (BSB)</p>
   </div>
 </main>
+<main id="appView" class="band av about appabout" hidden>
+  <div class="wrap">
+    <button class="linkbtn" id="apBack">← Back</button>
+    <h1>About the app</h1>
+    <p class="by">Theo’s Bible plan builder is a free planner that helps you read the Bible in a way that fits your life, and keep going.</p>
+    <h2 class="aph"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>How it works</h2>
+    <ol class="how">
+      <li><b>Build</b><span>Pick a start date and how long you want to take, or just the minutes you have each day. Choose your books and an order: Bible order, chronological, a daily mix, M’Cheyne-style, or a plan for kids and preteens.</span></li>
+      <li><b>Read and tick</b><span>Each day shows today’s reading with a link to open it in your Bible version. Tick it when you’re done and watch your progress grow.</span></li>
+      <li><b>Miss a day? No problem</b><span>Skip a day, start again from today, or spread what’s left over the days ahead. The plan adjusts instead of piling up.</span></li>
+      <li><b>Read together</b><span>Start a group or add an accountability partner with a simple invite link, and encourage each other along the way.</span></li>
+    </ol>
+    <h2 class="aph"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>What makes it different</h2>
+    <div class="feats">
+      <div><b><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Readings that make sense</b><span>Days end where a chapter or section ends, never in the middle of a sentence, and long passages like Psalm 119 are shared out sensibly.</span></div>
+      <div><b><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>Fits your week</b><span>Choose your reading days, lighter or heavier weekends, and see how many minutes each day takes before you start.</span></div>
+      <div><b><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg>Gentle encouragement</b><span>A friendly angel shares one of 50 Bible verses, cheers when you finish, and encourages you after a missed day.</span></div>
+      <div><b><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Kids and preteens</b><span>Story plans with child-friendly titles and a “talk about it” question each day, plus Jesus stories, Luke & Acts, and Proverbs.</span></div>
+      <div><b><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg>See your progress</b><span>A progress chart, a timeline to your finish date, your reading streak and a calendar view.</span></div>
+      <div><b><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>Print it</b><span>Print your plan or save it as a PDF with a box to tick for every reading, for the fridge or your Bible.</span></div>
+      <div><b><svg class="ic" aria-hidden="true"><use href="#i-palette"/></svg>Make it yours</b><span>Light, dark or automatic, and 18 colour themes, from Snow and Christmas to Rainbow for kids.</span></div>
+      <div><b><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>Free and private</b><span>No ads. Your plans are stored securely in the EU, you can download them any time, and you can delete your account yourself.</span></div>
+    </div>
+    <h2 class="aph"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Good to know</h2>
+    <ul class="gtk">
+      <li>The app doesn’t contain the Bible text itself. Each reading links to BibleGateway in the version you choose.</li>
+      <li>Reading times and section titles are based on the Berean Standard Bible, so times are estimates.</li>
+      <li>You can use it without an account. Your plans then stay only in that browser, so download a backup now and then.</li>
+      <li>The chronological order follows the order events happened, as closely as most chronological plans can.</li>
+    </ul>
+    <div class="acts" style="margin-top:22px"><button class="btn pri" id="apStart"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Start a plan</button><button class="btn" id="apStory"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg>Why I built this</button><button class="btn" id="apContact"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Contact & feedback</button></div>
+  </div>
+</main>
+<style>
+.appabout .by{font-size:18px;max-width:62ch;color:var(--ink)}
+.aph{display:flex;align-items:center;gap:8px;font-size:24px;margin:28px 0 12px}
+.aph .ic{color:var(--gink)}
+.how{list-style:none;counter-reset:h;margin:0;padding:0;display:grid;gap:10px}
+.how li{counter-increment:h;display:grid;grid-template-columns:36px minmax(0,1fr);gap:2px 12px;align-items:start}
+.how li::before{content:counter(h);grid-row:span 2;width:32px;height:32px;border-radius:50%;background:var(--ox);color:var(--onox2);display:grid;place-items:center;font-weight:600}
+.how b{font-size:17px}.how span{color:var(--mute)}
+.feats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:720px){.feats{grid-template-columns:minmax(0,1fr)}}
+.feats div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.feats b{display:flex;align-items:center;gap:8px;font-size:17px;margin-bottom:4px}.feats b .ic{color:var(--gink)}
+.feats span{color:var(--mute);font-size:15px}
+.gtk{margin:0;padding-left:20px;display:grid;gap:6px;color:var(--ink);max-width:70ch}
+</style>
 <main id="contactView" class="band av" hidden>
   <div class="wrap">
     <button class="linkbtn" id="cBack">← Back</button>
@@ -625,7 +728,7 @@ h2.sec{font-size:24px;margin:30px 0 6px}
 .sitefoot span{margin-right:auto;font-family:var(--serif);font-weight:600;color:var(--ink)}
 .sitefoot .dev{font-family:Inter,system-ui,sans-serif;font-weight:400;color:var(--mute);font-size:14px;margin-left:8px}
 </style>
-<footer class="sitefoot band" id="siteFoot" hidden><div class="wrap"><span>Theo’s Bible plan builder <small class="dev">Developed by Shelly</small></span><button class="linkbtn" id="footAbout"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg>Why I built this</button><button class="linkbtn" id="footContact"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Contact & feedback</button><button class="linkbtn" id="footGive" hidden><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Give</button><a href="privacy.html"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>Privacy notice</a></div></footer>
+<footer class="sitefoot band" id="siteFoot" hidden><div class="wrap"><span>Theo’s Bible plan builder <small class="dev">Developed by Shelly</small></span><button class="linkbtn" id="footApp"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>About the app</button><button class="linkbtn" id="footAbout"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg>Why I built this</button><button class="linkbtn" id="footContact"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Contact & feedback</button><button class="linkbtn" id="footGive" hidden><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Give</button><a href="privacy.html"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>Privacy notice</a></div></footer>
 
 <!-- ================= GIVE ================= -->
 <style>
@@ -720,6 +823,23 @@ h2.sec{font-size:24px;margin:30px 0 6px}
   <g class="ag-sparks" fill="#e0ad2a"><path d="M14 30 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z"/><path d="M104 26 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6 Z"/><path d="M100 120 l1.4 3.5 3.5 1.4 -3.5 1.4 -1.4 3.5 -1.4 -3.5 -3.5 -1.4 3.5 -1.4 Z"/></g>
 </svg></button>
 </div>
+<div class="ov" id="printBox" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="prT">
+  <h2 id="prT"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>Print or save as PDF</h2>
+  <p class="small" style="margin:0 0 14px">Makes a printable copy of this plan with a box to tick for every reading.</p>
+  <fieldset class="pfs"><legend>Tick boxes</legend>
+    <label><input type="radio" name="pTick" value="blank" checked> Empty, to tick by hand</label>
+    <label><input type="radio" name="pTick" value="mine"> Show what I’ve already ticked</label></fieldset>
+  <fieldset class="pfs"><legend>Layout</legend>
+    <label><input type="radio" name="pLay" value="compact" checked> Compact: two columns, fewer pages</label>
+    <label><input type="radio" name="pLay" value="roomy"> Roomy: one column with space to write</label></fieldset>
+  <fieldset class="pfs"><legend>Include</legend>
+    <label><input type="checkbox" id="pHeads" checked> Section and story titles</label>
+    <label id="pTalkL"><input type="checkbox" id="pTalk" checked> “Talk about it” lines for each story</label>
+    <label><input type="checkbox" id="pName" checked> “This plan belongs to” line</label></fieldset>
+  <p class="small" style="margin:12px 0 0">To get a PDF file, choose <b>Save as PDF</b> as the printer in the next window.</p>
+  <div class="acts" style="margin-top:14px"><button class="btn pri" id="printGo"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>Print / save as PDF</button><button class="btn" id="printCancel">Cancel</button></div>
+</div></div>
+<div id="printDoc" aria-hidden="true"></div>
 <div class="ov" id="askBox" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="askT">
   <h2 id="askT"></h2><p id="askX" style="margin:8px 0 12px"></p>
   <input class="inp" id="askIn" hidden>
@@ -775,6 +895,421 @@ function initEngine(){
   BOOKS.forEach((_,b)=>{for(let c=1;c<NCH(b);c++){const n=NV(b,c);if(!MSS[b][c-1].has(n))continue;WEAK.add(b+':'+c);
     for(let v=n-1;v>=1;v--)if(!MSS[b][c-1].has(v)&&(PS[b][c-1].has(v+1)||HM[b][c-1][v+1])){FIXS.set(b+':'+c+':'+v,1);break}}});
   CHRONO = parseChrono(CHRONO_SRC);
+  parseStories();
+}
+
+
+// Story plans for children: each line is "BOOK chapter:verse-chapter:verse|title". A story is never split.
+const STORY_SRC={
+kids:`GEN 1:1-2:3|God makes the world
+GEN 2:4-25|Adam and Eve in the garden
+GEN 3:1-24|The first sin
+GEN 4:1-16|Cain and Abel
+GEN 6:9-7:24|Noah builds the ark
+GEN 8:1-9:17|The rainbow promise
+GEN 11:1-9|The tower of Babel
+GEN 12:1-9|God calls Abram
+GEN 18:1-15|A promise to Abraham and Sarah
+GEN 21:1-7|Baby Isaac is born
+GEN 22:1-19|Abraham trusts God
+GEN 25:19-34|Jacob and Esau
+GEN 28:10-22|Jacob’s dream of a stairway
+GEN 37:1-36|Joseph’s special coat
+GEN 39:1-23|Joseph stays faithful
+GEN 41:1-40|Joseph explains Pharaoh’s dreams
+GEN 45:1-15|Joseph forgives his brothers
+EXO 2:1-10|Baby Moses in a basket
+EXO 3:1-15|The burning bush
+EXO 12:29-42|God sets His people free
+EXO 14:10-31|Walking through the sea
+EXO 16:11-31|Bread from heaven
+EXO 17:1-7|Water from the rock
+EXO 20:1-17|The Ten Commandments
+NUM 13:25-14:9|The twelve spies
+NUM 22:21-35|Balaam’s talking donkey
+JOS 2:1-24|Rahab helps the spies
+JOS 6:1-27|The walls of Jericho
+JDG 6:11-24|God calls Gideon
+JDG 7:1-22|Gideon’s small army
+JDG 16:15-30|Samson’s strength
+RUT 1:6-22|Ruth stays with Naomi
+1SA 1:9-28|Hannah prays for a baby
+1SA 3:1-21|God calls Samuel
+1SA 16:1-13|David is chosen
+1SA 17:32-50|David and Goliath
+1SA 18:1-16|David and Jonathan
+1SA 24:1-22|David spares King Saul
+2SA 9:1-13|David’s kindness
+1KI 3:5-28|Solomon asks for wisdom
+1KI 17:1-16|Elijah is fed by ravens
+1KI 18:20-39|Fire from heaven
+2KI 2:1-12|Elijah goes up to heaven
+2KI 4:8-37|Elisha and the boy who lived again
+2KI 5:1-14|Naaman is healed
+2KI 22:1-13|King Josiah finds God’s Book
+NEH 2:11-20|Nehemiah rebuilds the wall
+EST 2:5-18|Esther becomes queen
+EST 4:1-17|Brave Queen Esther
+DAN 1:1-21|Daniel and his friends
+DAN 3:13-30|The fiery furnace
+DAN 6:1-23|Daniel in the lions’ den
+JON 1:1-2:10|Jonah and the big fish
+JON 3:1-10|God shows mercy to Nineveh
+PSA 23|The Lord is my shepherd
+LUK 1:26-38|An angel visits Mary
+LUK 2:1-20|Jesus is born
+MAT 2:1-12|Wise men visit Jesus
+LUK 2:41-52|Boy Jesus in the temple
+MAT 3:13-17|Jesus is baptized
+MAT 4:1-11|Jesus says no to the devil
+LUK 5:1-11|Jesus calls fishermen
+JHN 2:1-11|Water into wine
+MRK 2:1-12|Friends who would not give up
+MAT 5:1-16|Happy are those who follow Jesus
+MAT 6:5-15|Jesus teaches us to pray
+MAT 7:24-29|The wise and foolish builders
+MRK 4:35-41|Jesus calms the storm
+MRK 5:21-43|Jesus heals Jairus’s daughter
+JHN 6:1-15|Lunch for five thousand
+MAT 14:22-33|Jesus walks on water
+LUK 10:25-37|The good Samaritan
+LUK 10:38-42|Mary and Martha
+LUK 15:1-10|The lost sheep and the lost coin
+LUK 15:11-32|The lost son comes home
+MRK 10:13-16|Jesus welcomes children
+LUK 17:11-19|Ten men healed, one says thank you
+LUK 19:1-10|Zacchaeus climbs a tree
+JHN 11:17-44|Lazarus lives again
+MRK 10:46-52|Blind Bartimaeus sees
+LUK 19:28-40|Jesus rides into Jerusalem
+JHN 13:1-17|Jesus washes His friends’ feet
+LUK 22:7-20|The Last Supper
+LUK 23:33-49|Jesus dies on the cross
+LUK 24:1-12|Jesus is alive!
+JHN 20:24-29|Thomas believes
+JHN 21:1-14|Breakfast by the sea
+ACT 1:1-11|Jesus goes up to heaven
+ACT 2:1-13|The Holy Spirit comes
+ACT 3:1-10|A man walks and leaps
+ACT 9:1-19|Saul meets Jesus
+ACT 12:1-17|Peter escapes from prison
+ACT 16:16-34|Singing in prison
+ACT 27:27-44|Shipwrecked but safe
+REV 21:1-7|God makes everything new`,
+kidjesus:`LUK 1:26-38|An angel visits Mary
+MAT 1:18-25|Joseph’s dream
+LUK 2:1-7|Jesus is born
+LUK 2:8-20|Shepherds hear the good news
+MAT 2:1-12|Wise men follow the star
+LUK 2:41-52|Boy Jesus in the temple
+MAT 3:13-17|Jesus is baptized
+MAT 4:1-11|Jesus says no to the devil
+LUK 5:1-11|Jesus calls fishermen
+JHN 2:1-11|Water into wine
+MRK 2:1-12|Friends who would not give up
+LUK 6:27-36|Love even your enemies
+MAT 6:5-15|Jesus teaches us to pray
+MAT 6:25-34|Don’t worry, God cares for you
+MAT 7:24-29|The wise and foolish builders
+MRK 4:35-41|Jesus calms the storm
+MRK 5:21-43|Jesus heals Jairus’s daughter
+JHN 6:1-15|Lunch for five thousand
+MAT 14:22-33|Jesus walks on water
+LUK 10:25-37|The good Samaritan
+LUK 10:38-42|Mary and Martha
+LUK 15:1-7|The lost sheep
+LUK 15:11-32|The lost son comes home
+MRK 10:13-16|Jesus welcomes children
+LUK 17:11-19|Ten men healed, one says thank you
+MRK 10:46-52|Blind Bartimaeus sees
+LUK 19:1-10|Zacchaeus climbs a tree
+JHN 10:11-18|Jesus the Good Shepherd
+JHN 11:17-44|Lazarus lives again
+LUK 19:28-40|Jesus rides into Jerusalem
+MRK 12:41-44|A poor widow’s big gift
+JHN 13:1-17|Jesus washes His friends’ feet
+LUK 22:7-20|The Last Supper
+MAT 26:36-46|Jesus prays in the garden
+LUK 23:33-49|Jesus dies on the cross
+LUK 24:1-12|Jesus is alive!
+LUK 24:13-35|Walking to Emmaus
+JHN 21:1-14|Breakfast by the sea
+MAT 28:16-20|Go and tell everyone
+ACT 1:1-11|Jesus goes up to heaven`,
+preteen:`GEN 1|In the beginning
+GEN 2|Made for God and each other
+GEN 3|Sin enters the world
+GEN 4:1-16|The first brothers
+GEN 6:9-22|Noah walks with God
+GEN 7|The flood
+GEN 8:1-9:17|A new start and a rainbow
+GEN 11:1-9|Babel’s tower
+GEN 12:1-9|Abram’s big step of faith
+GEN 15|God’s covenant with Abram
+GEN 18:1-15|Is anything too hard for the Lord?
+GEN 21:1-21|Isaac and Ishmael
+GEN 22:1-19|The test on the mountain
+GEN 25:19-34|Twins and a bowl of stew
+GEN 27:1-40|The stolen blessing
+GEN 28:10-22|Jacob’s ladder
+GEN 32:22-32|Jacob wrestles with God
+GEN 37|Joseph sold by his brothers
+GEN 39|Faithful in Potiphar’s house
+GEN 40|Dreams in prison
+GEN 41:1-40|From prison to palace
+GEN 45:1-15|“God sent me ahead of you”
+GEN 50:15-21|God meant it for good
+EXO 1:6-22|Slaves in Egypt
+EXO 2:1-10|Saved from the river
+EXO 2:11-25|Moses runs away
+EXO 3|I AM WHO I AM
+EXO 4:1-17|“Who am I?”
+EXO 7:14-25|The first plague
+EXO 12:1-14|The Passover lamb
+EXO 12:29-42|Out of Egypt
+EXO 14|The sea opens
+EXO 15:1-21|A song of victory
+EXO 16:11-31|Manna in the desert
+EXO 17:8-16|Hands held up
+EXO 20:1-21|Ten Commandments
+EXO 32:1-20|The golden calf
+NUM 13:17-33|Giants in the land
+NUM 14:1-25|Forty years of wandering
+NUM 21:4-9|The bronze snake
+DEU 6:1-9|Love God with all your heart
+DEU 30:11-20|Choose life
+JOS 1|Be strong and courageous
+JOS 3|Crossing the Jordan
+JOS 6|Jericho falls
+JOS 24:14-28|As for me and my house
+JDG 2:6-19|A cycle of forgetting
+JDG 4|Deborah leads Israel
+JDG 6:11-40|Gideon and the fleece
+JDG 7|Three hundred with trumpets
+JDG 16:4-31|Samson’s last victory
+RUT 1|Where you go, I will go
+RUT 2|Kindness in the fields
+RUT 4:13-22|A family line to David
+1SA 3|“Speak, for your servant is listening”
+1SA 8|Israel asks for a king
+1SA 16|God looks at the heart
+1SA 17:1-25|A giant’s challenge
+1SA 17:26-58|The battle is the Lord’s
+1SA 20|True friendship
+1SA 24|David spares Saul
+2SA 5:1-12|David becomes king
+2SA 7:1-17|A forever kingdom
+2SA 11|David’s great sin
+2SA 12:1-14|“You are the man!”
+PSA 51|Create in me a clean heart
+1KI 3|Solomon’s wisdom
+1KI 12:1-20|A kingdom splits in two
+1KI 17|Elijah and the widow
+1KI 18:16-46|Showdown on Mount Carmel
+1KI 19|A gentle whisper
+2KI 2:1-18|Elijah’s chariot of fire
+2KI 5:1-14|Naaman washes in the Jordan
+2KI 22|The lost Book is found
+2KI 25:1-21|Jerusalem falls
+JER 29:1-14|Plans to give you hope
+DAN 1|Daniel’s choice
+DAN 3|Not bowing down
+DAN 5|Writing on the wall
+DAN 6|The lions’ den
+EZR 1|Going home
+NEH 2|Nehemiah’s prayer and plan
+NEH 8:1-12|Reading God’s Law together
+EST 4|For such a time as this
+EST 7|Haman’s plot fails
+JON 1|Running from God
+JON 2|Prayer from inside the fish
+JON 3|A city turns to God
+JON 4|God’s great mercy
+PSA 1|Two paths
+PSA 8|How majestic is Your name
+PSA 19|The heavens declare
+PSA 23|My shepherd
+PSA 103|Bless the Lord, my soul
+PSA 139|You know me completely
+PRO 3:1-18|Trust in the Lord
+JOB 38:1-21|God answers Job
+ECC 3:1-15|A time for everything
+ISA 6|Here am I, send me
+ISA 9:1-7|A child is born
+ISA 40:21-31|Wings like eagles
+ISA 53|The suffering servant
+MIC 6:1-8|What God asks of you
+LUK 1:26-56|Mary’s song
+LUK 2:1-21|Good news of great joy
+MAT 2|The wise men and the escape
+LUK 2:41-52|In My Father’s house
+MAT 3|John the Baptist
+MAT 4:1-22|Tempted, then calling disciples
+JHN 2:1-11|The first sign
+JHN 3:1-21|Born again
+JHN 4:1-42|The woman at the well
+MAT 5:1-20|The Sermon on the Mount
+MAT 6:5-34|Prayer and worry
+MAT 7:7-29|Ask, seek, knock
+MRK 2:1-12|Through the roof
+MRK 4:1-20|The sower
+MRK 4:35-41|Even the wind obeys Him
+MRK 5:21-43|Two healings
+JHN 6:1-21|Bread for thousands
+MAT 16:13-28|Who do you say I am?
+MRK 9:2-13|Shining on the mountain
+LUK 10:25-42|Neighbours and friends
+LUK 15|Lost and found
+LUK 19:1-10|Zacchaeus
+JHN 10:1-18|The Good Shepherd
+JHN 11:1-44|The resurrection and the life
+MAT 21:1-17|The King on a donkey
+JHN 13:1-17|The servant King
+JHN 14:1-14|The way, the truth and the life
+JHN 15:1-17|The vine and the branches
+MAT 26:17-46|The Last Supper and Gethsemane
+MAT 26:47-75|Arrested and denied
+MAT 27:11-31|Before Pilate
+MAT 27:32-66|The cross
+MAT 28|He has risen!
+LUK 24:13-35|The road to Emmaus
+JHN 21:1-19|Peter is restored
+ACT 1:1-11|Witnesses to the ends of the earth
+ACT 2:1-13|The Spirit comes
+ACT 2:36-47|The first church
+ACT 3|Healing at the gate
+ACT 7:54-8:3|Stephen stands firm
+ACT 8:26-40|The Ethiopian’s question
+ACT 9:1-31|Saul becomes Paul
+ACT 10:1-48|Good news for everyone
+ACT 12:1-19|Prayer and a prison escape
+ACT 16:16-40|Earthquake at midnight
+ACT 27:13-44|Storm at sea
+ROM 8:28-39|Nothing can separate us
+1CO 13|The love chapter
+GAL 5:16-26|Fruit of the Spirit
+EPH 6:10-20|The armour of God
+PHP 4:4-13|Content in all things
+COL 3:1-17|New life in Christ
+1TH 4:13-18|Hope for the future
+HEB 11:1-16|Heroes of faith
+HEB 12:1-3|Run the race
+JAS 1:2-27|Hearers and doers
+JAS 3|Taming the tongue
+1PE 5:6-11|Cast your cares on Him
+1JN 4:7-21|God is love
+REV 21:1-8|All things new
+REV 22|Come, Lord Jesus`,
+preluke:`LUK 1:1-38|
+LUK 1:39-80|
+LUK 2|
+LUK 3|
+LUK 4|
+LUK 5|
+LUK 6|
+LUK 7|
+LUK 8|
+LUK 9|
+LUK 10|
+LUK 11|
+LUK 12|
+LUK 13|
+LUK 14|
+LUK 15|
+LUK 16|
+LUK 17|
+LUK 18|
+LUK 19|
+LUK 20|
+LUK 21|
+LUK 22|
+LUK 23|
+LUK 24|
+ACT 1|
+ACT 2|
+ACT 3|
+ACT 4|
+ACT 5|
+ACT 6|
+ACT 7|
+ACT 8|
+ACT 9|
+ACT 10|
+ACT 11|
+ACT 12|
+ACT 13|
+ACT 14|
+ACT 15|
+ACT 16|
+ACT 17|
+ACT 18|
+ACT 19|
+ACT 20|
+ACT 21:1-26|
+ACT 21:27-22:30|
+ACT 23|
+ACT 24|
+ACT 25|
+ACT 26|
+ACT 27|
+ACT 28|`,
+preprov:`PRO 1|
+PRO 2|
+PRO 3|
+PRO 4|
+PRO 5|
+PRO 6|
+PRO 7|
+PRO 8|
+PRO 9|
+PRO 10|
+PRO 11|
+PRO 12|
+PRO 13|
+PRO 14|
+PRO 15|
+PRO 16|
+PRO 17|
+PRO 18|
+PRO 19|
+PRO 20|
+PRO 21|
+PRO 22|
+PRO 23|
+PRO 24|
+PRO 25|
+PRO 26|
+PRO 27|
+PRO 28|
+PRO 29|
+PRO 30|
+PRO 31|`};
+let STORY={}, STORYN={};
+function parseStories(){
+  for(const k in STORY_SRC){
+    STORY[k]=STORY_SRC[k].split('\n').map(l=>{const [ref,t]=l.split('|');const m=ref.match(/^(\w+) (\d+)(?::(\d+))?(?:-(\d+)(?::(\d+))?)?$/);
+      const b=ID[m[1]],c1=+m[2];let v1,c2,v2;
+      if(m[3]===undefined){v1=1;c2=m[4]?+m[4]:c1;v2=NV(b,c2)}else{v1=+m[3];if(m[5]){c2=+m[4];v2=+m[5]}else{c2=c1;v2=+m[4]}}
+      return {p:[b,c1,v1,c2,v2],t}});
+    STORYN[k]=STORY[k].length;
+  }
+}
+const isStory=s=>!!(s&&STORY_SRC[s.style]);
+const cmpV=(c1,v1,c2,v2)=>c1-c2||v1-v2;
+// cut passages into whole stories (used when building and re-planning a story plan)
+function storyUnits(ps,style){
+  const out=[];
+  for(const [b,c1,v1,c2,v2] of ps){
+    const inside=STORY[style].filter(x=>x.p[0]===b&&cmpV(x.p[1],x.p[2],c1,v1)>=0&&cmpV(x.p[3],x.p[4],c2,v2)<=0);
+    if(!inside.length){out.push({b,c:c1,a:v1,z:v2,w:passageWords([[b,c1,v1,c2,v2]]),k:1,seg:[b,c1,v1,c2,v2]});continue}
+    for(const x of inside){const [B,C1,V1,C2,V2]=x.p;out.push({b:B,c:C1,a:V1,z:V2,w:passageWords([x.p]),k:1,seg:x.p})}
+  }
+  return out;
+}
+function storyTitles(r,style){
+  const L=STORY[style];if(!L)return [];const out=[];
+  for(const [b,c1,v1,c2,v2] of segsOf(r))for(const x of L){const p=x.p;if(p[0]===b&&cmpV(p[1],p[2],c1,v1)>=0&&cmpV(p[3],p[4],c2,v2)<=0&&!out.includes(x.t))out.push(x.t)}
+  return out;
 }
 
 // Approximate chronological order (chapter level). Psalms placed with the events they are linked to.
@@ -852,7 +1387,7 @@ function passageWords(ps){let w=0;for(const [b,c1,v1,c2,v2] of ps)for(let c=c1;c
 // DP partition of units into D consecutive groups, matching per-day targets, preferring good stopping points
 function partition(units,T,lam){
   const U=units.length,D=T.length,S=U+1;
-  const P=new Float64Array(S);for(let i=0;i<U;i++)P[i+1]=P[i]+units[i].w;
+  const P=new Float64Array(S);for(let i=0;i<U;i++)P[i+1]=P[i]+(units[i].pw||units[i].w);
   let prev=new Float64Array(S).fill(Infinity),cur=new Float64Array(S);prev[0]=0;
   const back=new Uint16Array(D*S);
   for(let d=1;d<=D;d++){
@@ -878,6 +1413,8 @@ function spread(U,D){const g=[];let k=0;for(let d=0;d<D;d++){const e=Math.round(
 
 function splitTrack(passages,T,lam=0.35){
   const total=passageWords(passages),D=T.length; if(!total||!D) return {units:[],groups:T.map(()=>[0,0])};
+  if(splitTrack.story){const units=storyUnits(passages,splitTrack.story),avg=units.reduce((a,u)=>a+u.w,0)/(units.length||1);for(const u of units)u.pw=0.35*u.w+0.65*avg;return {units,groups:units.length>=D?partition(units,T,0.35):spread(units.length,D)}}
+
   let thr=0.7*Math.min(...T.filter(x=>x>0)), units;
   for(let n=0;n<12;n++){units=buildUnits(passages,thr); if(units.length>=D*1.15||thr<5)break; thr/=2}
   if(total/D<5000){
@@ -894,7 +1431,9 @@ function splitTrack(passages,T,lam=0.35){
 function unitsToReading(t,us){
   const segs=[];let w=0;
   for(const u of us){
-    w+=u.w;const s=segs[segs.length-1];
+    w+=u.w;
+    if(u.seg){const s=segs[segs.length-1],[b,c1,v1,c2,v2]=u.seg;
+      if(s&&s[0]===b&&((c1===s[3]&&v1===s[4]+1)||(c1===s[3]+1&&v1===1&&s[4]>=NV(b,s[3])))){s[3]=c2;s[4]=v2}else segs.push([b,c1,v1,c2,v2]);continue}const s=segs[segs.length-1];
     if(s&&s[0]===u.b){
       const endC=s[3],endV=s[4],contig=(u.c===endC&&u.a===endV+1)||(u.c===endC+1&&u.a===1&&endV>=NV(s[0],endC));
       if(contig){s[3]=u.c;s[4]=u.z;continue}
@@ -910,6 +1449,7 @@ const whole=b=>[b,1,1,NCH(b),NV(b,NCH(b))];
 function canon(list,sel){return list.filter(b=>sel.has(b)).map(whole)}
 function chronoPassages(sel){return CHRONO.filter(([b])=>sel.has(b)).map(([b,c])=>[b,c,1,c,NV(b,c)])}
 function tracksFor(s){
+  if(isStory(s)) return [{n:'Reading',p:STORY[s.style].map(x=>x.p.slice())}];
   const sel=new Set(s.books), all=range(0,65);
   const daily=s.style==='mix'?[s.mixPs,s.mixPr]:s.style==='mcheyne'?[false,false]:[s.dPs,s.dPr];
   const psT=!!daily[0]&&sel.has(PSA), prT=!!daily[1]&&sel.has(PRO);
@@ -998,7 +1538,9 @@ function generate(s,read){
   if(s.pace==='minutes'&&!(s.minWk>0||s.minWe>0)) return {error:'Set how many minutes you can read.'};
   const {days,wts}=readingDays(s,total,tracks.some(t=>t.cyc)?passageWords([whole(PRO)])/31:0);
   if(!days.length) return {error:'No reading days fall in that time span.'};
+  splitTrack.story=isStory(s)?s.style:null;
   const portions=buildPortions(tracks,days,wts);
+  splitTrack.story=null;
   total=portions.reduce((a,p)=>a+p.r.reduce((b,r)=>b+r[1],0),0);
   return {tracks:tracks.map(t=>t.n),portions,total};
 }
@@ -1018,7 +1560,9 @@ function rebalance(plan,from,end){
   for(let dn=from;dn<=end;dn++){const w=dayWeight(s,dn);if(w>0&&!skip.has(dn)){days.push(dn);wts.push(w)}}
   if(!days.length) return false;
   const sumW=wts.reduce((a,b)=>a+b,0), nu=[];
+  splitTrack.story=isStory(s)?s.style:null;
   const per=pend.map((ps,ti)=>{if(isCyc(s,plan.tracks[ti]))return {cyc:true};const tot=passageWords(ps);return tot?splitTrack(ps,wts.map(w=>tot*w/sumW)):null});
+  splitTrack.story=null;
   days.forEach((d,i)=>{
     const r=[];
     per.forEach((x,ti)=>{if(!x)return;if(x.cyc){r.push(cycReading(ti,d));return}const [a,z]=x.groups[i]||[0,0];if(z>a)r.push(unitsToReading(ti,x.units.slice(a,z)))});
@@ -1079,8 +1623,8 @@ const fmtD=(dn,yr)=>{const [y,m,d]=ymd(dn);return `${WDN[dow(dn)]}, ${MON[m]} ${
 const fmtS=dn=>{const [y,m,d]=ymd(dn);return `${MON[m]} ${d}, ${y}`};
 const num=n=>Math.round(n).toLocaleString('en-US');
 const VERS=[['NIV','New International Version'],['ESV','English Standard Version'],['KJV','King James Version'],['NKJV','New King James Version'],['NLT','New Living Translation'],['NASB','New American Standard Bible'],['CSB','Christian Standard Bible'],['NRSVUE','NRSV Updated Edition'],['AMP','Amplified Bible'],['MSG','The Message'],['NET','New English Translation'],['WEB','World English Bible'],['LUTH1545','Luther 1545 (German)'],['SCH2000','Schlachter 2000 (German)'],['HOF','Hoffnung für Alle (German)'],['NGU-DE','Neue Genfer Übersetzung (German)'],['BG1940','Bulgarian Bible 1940'],['RVR1960','Reina-Valera 1960 (Spanish)'],['LSG','Louis Segond (French)']];
-const STYLES=[['bible','Bible order','Genesis to Revelation, in the order of your Bible.'],['chrono','Chronological','Events in the order they happened: Psalms beside David’s life, prophets beside the kings they spoke to. The Gospels follow a harmony of the four accounts.'],['mix','Daily mix','Old Testament, New Testament, a Psalm and a few verses of Proverbs every day.'],['mcheyne','M’Cheyne-style','Four readings a day in four streams: the Old Testament once, the New Testament and Psalms twice.']];
-const SNAME={bible:'Bible order',chrono:'Chronological',mix:'Daily mix',mcheyne:'M’Cheyne-style'};
+const STYLES=[['bible','Bible order','Genesis to Revelation, in the order of your Bible.'],['chrono','Chronological','Events in the order they happened: Psalms beside David’s life, prophets beside the kings they spoke to. The Gospels follow a harmony of the four accounts.'],['mix','Daily mix','Old Testament, New Testament, a Psalm and a few verses of Proverbs every day.'],['mcheyne','M’Cheyne-style','Four readings a day in four streams: the Old Testament once, the New Testament and Psalms twice.'],['kids','Bible stories','95 favourite Bible stories, one a day, from Creation to the new heaven and earth. Each story is kept whole and has a child-friendly title. Lovely to read together.'],['kidjesus','Jesus stories','40 stories from the life of Jesus, from the angel’s visit to Mary to Jesus going up to heaven. Short readings, perfect for bedtime.'],['preteen','The big story','164 key readings that walk through the whole Bible story, from Genesis to Revelation, with titles that show where each part fits.'],['preluke','Luke & Acts: Jesus and His church','The life of Jesus in Luke, then the adventure of the early church in Acts. About a chapter a day.'],['preprov','Proverbs for growing up','Wisdom for friends, words, work and choices: one chapter of Proverbs a day for a month.']];
+const SNAME={bible:'Bible order',chrono:'Chronological',mix:'Daily mix',mcheyne:'M’Cheyne-style',kids:'Kids: Bible stories',kidjesus:'Kids: Jesus stories',preteen:'Preteens: The big story',preluke:'Preteens: Luke & Acts',preprov:'Preteens: Proverbs'};
 const SPANS=[[30,'30 days'],[50,'50 days'],[90,'90 days'],[182,'6 months'],[365,'1 year'],[730,'2 years'],[1095,'3 years']];
 const PRESETS=[['Whole Bible',()=>range(0,65)],['Old Testament',()=>range(0,38)],['New Testament',()=>range(39,65)],['Gospels only',()=>range(39,42)],['NT, Psalms & Proverbs',()=>[18,19,...range(39,65)]]];
 const CATS=[];
@@ -1121,7 +1665,7 @@ function buildForm(){
   $('dows').innerHTML=[1,2,3,4,5,6,0].map(i=>`<button class="chip" data-dow="${i}" aria-label="${WDN[i]}">${WDN[i].slice(0,2)}</button>`).join('');
   $('presets').innerHTML=PRESETS.map((p,i)=>`<button class="chip" data-preset="${i}">${p[0]}</button>`).join('');
   $('books').innerHTML=CATS.map((c,ci)=>`<div class="bgrp"><header><span>${esc(c.n)}</span><button data-cat="${ci}">All / none</button></header><div class="chips">${c.b.map(b=>`<button class="chip bk" data-book="${b}">${esc(BOOKS[b][1])}</button>`).join('')}</div></div>`).join('');
-  $('styles').innerHTML=STYLES.map(([k,n,d])=>`<button class="sty" data-style="${k}"><b>${n}</b><span>${d}</span></button>`).join('');
+  $('styles').innerHTML=STYLES.map(([k,n,d])=>(k==='kids'?`<p class="swgrp" style="grid-column:1/-1;margin:6px 0 0">For kids (ages 6–9)</p>`:k==='preteen'?`<p class="swgrp" style="grid-column:1/-1;margin:6px 0 0">For preteens (ages 10–13)</p>`:'')+`<button class="sty${STORY_SRC[k]?' kid':''}" data-style="${k}"><b>${n}</b><span>${d}</span></button>`).join('');
   $('ver').innerHTML=VERS.map(([c,n])=>`<option value="${c}">${esc(n)} (${c})</option>`).join('');
 }
 function syncForm(){
@@ -1141,7 +1685,8 @@ function syncForm(){
   $('bookCount').textContent=`${F.books.length} of 66 books · ${num(ch)} chapters${pn?'':' · custom selection'}`;
   document.querySelectorAll('[data-style]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.style===F.style));
   const mix=F.style==='mix',ps=mix?F.mixPs:F.dPs,pr=mix?F.mixPr:F.dPr;
-  $('dailyBox').hidden=F.style==='mcheyne';$('mixPs').checked=!!ps;$('mixPr').checked=!!pr;
+  const story=isStory(F);['presets','books','bookCount'].forEach(id=>{const el=$(id);(el.closest('.fld')||el).hidden=story});$('storyNote').hidden=!story;if(story)$('storyNote').textContent=`This plan follows its own list of ${STORYN[F.style]} readings from across the Bible, so the book choices don’t apply.`;
+  $('dailyBox').hidden=F.style==='mcheyne'||story;$('mixPs').checked=!!ps;$('mixPr').checked=!!pr;
   const sel2=new Set(F.books),on=[ps&&sel2.has(PSA)&&'Psalms',pr&&sel2.has(PRO)&&'Proverbs'].filter(Boolean);
   $('prMode').hidden=!(pr&&sel2.has(PRO));$('prMode').value=F.prMode==='chapter'?'chapter':'verses';
   const prTxt=!(pr&&sel2.has(PRO))?'':F.prMode==='chapter'?' Proverbs follows the date (Proverbs 14 on the 14th), so you read it once a month. On the last day of a shorter month you read the remaining chapters.':' Proverbs is read once, a few verses a day, finishing on your last day.';
@@ -1172,10 +1717,13 @@ function preview(){
   if(avg(mins)>90)w.push('That is a lot of reading each day. A longer timeline might be kinder.');
   if(F.pace==='minutes'&&P.length>=3650)w.push('At that pace this would take more than ten years; it stops at ten.');
   warn.hidden=!w.length;warn.textContent=w.join(' ');
-  pv.innerHTML=P.slice(0,7).map(p=>`<div class="r"><div><b>${fmtD(p.d)}</b></div><div>${p.r.map(r=>`<div>${last.tracks.length>1?`<span class="tr">${esc(last.tracks[r[0]])}</span>`:''}${esc(readingLabel(r))}<small>${esc(readingHeads(r,3).join(' · '))}</small></div>`).join('')}</div><div class="small">${rm(p.r.reduce((a,r)=>a+r[1],0)/wpm)} min</div></div>`).join('');
+  pv.innerHTML=P.slice(0,7).map(p=>`<div class="r"><div><b>${fmtD(p.d)}</b></div><div>${p.r.map(r=>`<div>${last.tracks.length>1?`<span class="tr">${esc(last.tracks[r[0]])}</span>`:''}${esc(readingLabel(r))}<small>${esc(headsFor(r,F,3).join(' · '))}</small></div>`).join('')}</div><div class="small">${rm(p.r.reduce((a,r)=>a+r[1],0)/wpm)} min</div></div>`).join('');
   $('createNote').textContent=`${num(P.length)} days of readings, ticked off one by one.`;
 }
+function spanForDays(n){let k=0,d=F.start;for(;d<F.start+3653;d++){if(dayWeight(F,d)>0&&++k>=n)break}return d-F.start+1}
+const headsFor=(r,s,n=3)=>{if(isStory(s)){const t=storyTitles(r,s.style).filter(Boolean);if(t.length)return t}return readingHeads(r,n)};
 function autoName(){
+  if(isStory(F)){const sp=F.pace==='span'?(SPANS.find(s=>s[0]===F.span)||[0,`${F.span} days`])[1]:`${F.minWk} min a day`;return `${SNAME[F.style]} · ${sp}`}
   const pn=presetName(F.books)||'Custom selection';
   const sp=F.pace==='span'?(SPANS.find(s=>s[0]===F.span)||[0,`${F.span} days`])[1]:`${F.minWk} min a day`;
   const ex=F.style!=='mix'&&F.style!=='mcheyne'?[F.dPs&&'daily Psalm',F.dPr&&'daily Proverbs'].filter(Boolean):[];
@@ -1525,7 +2073,7 @@ const ANGEL_CATCH=['That’s the way! Catching up step by step.','Well done! Eve
 const ANGEL_DONE=['Well done! Today’s reading is finished.','Wonderful! Another day in God’s Word.','You did it! Keep going, you’re doing great.','Today’s reading is complete. Praise God!','Faithful again today. That makes me smile!'];
 const angelOn=()=>!LS.get('brp.angelOff',0);
 let angelT=null;
-function angelVisible(){const a=$('angel');if(!a)return;a.hidden=!((me||guest)&&view!=='contact'&&view!=='about');const on=angelOn();$('agBody').hidden=!on;$('agMini').hidden=on;if(!on)$('agBub').hidden=true}
+function angelVisible(){const a=$('angel');if(!a)return;a.hidden=!((me||guest)&&!PAGEV.includes(view));const on=angelOn();$('agBody').hidden=!on;$('agMini').hidden=on;if(!on)$('agBub').hidden=true}
 function pickVerse(kind){
   const recent=LS.get('brp.angelRecent',[]),pool=VERSES.map((v,i)=>i).filter(i=>!kind||VERSES[i][0]===kind);
   let opts=pool.filter(i=>!recent.includes(i));if(!opts.length)opts=pool;
@@ -1608,15 +2156,57 @@ function spreadOut(){
 function link(r){return `https://www.biblegateway.com/passage/?search=${encodeURIComponent(readingLinkQuery(r))}&version=${encodeURIComponent(plan.s.ver)}`}
 function readHtml(pi,ri){
   const p=plan.portions[pi],r=p.r[ri],ok=!!p.x[ri],trk=plan.tracks.length>1?plan.tracks[r[0]]:'';
-  return `<label class="rd${ok?' ok':''}"><input type="checkbox" data-p="${pi}" data-r="${ri}"${ok?' checked':''}><span>${trk?`<span class="trk">${esc(trk)}</span>`:''}<span class="ref"><a href="${esc(link(r))}" target="_blank" rel="noopener">${esc(readingLabel(r))}</a></span><small>${esc(readingHeads(r,3).join(' · '))}</small></span></label>`;
+  return `<label class="rd${ok?' ok':''}"><input type="checkbox" data-p="${pi}" data-r="${ri}"${ok?' checked':''}><span>${trk?`<span class="trk">${esc(trk)}</span>`:''}<span class="ref"><a href="${esc(link(r))}" target="_blank" rel="noopener">${esc(readingLabel(r))}</a></span><small>${esc(headsFor(r,plan.s,3).join(' · '))}</small></span></label>`;
 }
 const mins=p=>{const m=pw(p)/plan.s.wpm;return m<1?'<1':String(Math.round(m))};
+
+
+// ---------- print / save as PDF ----------
+function openPrint(){
+  const st=isStory(plan.s);$('pTalkL').hidden=!st;$('pTalk').checked=st;
+  document.querySelector(`input[name=pLay][value=${st?'roomy':'compact'}]`).checked=true;$('pHeads').checked=st;
+  document.querySelectorAll('input[name=pLay]').forEach(r=>r.onchange=()=>{$('pHeads').checked=r.value==='roomy'});
+  $('printBox').hidden=false;
+}
+function buildPrint(o){
+  const s=plan.s,P=plan.portions,mt=plan.tracks.length>1,st=isStory(s);
+  const css=getComputedStyle(document.documentElement);
+  const pac=(PALS.find(p=>p[0]===themeNow().pal)||PALS[0]),probe=document.createElement('i');
+  probe.style.cssText='position:absolute;color:var(--g2)';document.body.appendChild(probe);const acc=getComputedStyle(probe).color;probe.remove();
+  const pn=st?`${STORYN[s.style]} readings`:presetName(s.books)||`${s.books.length} books`;
+  const days=[1,2,3,4,5,6,0].filter(i=>s.dow[i]).map(i=>WDN[i]);
+  const minsAll=P.map(p=>pw(p)/s.wpm),avg=minsAll.reduce((a,b)=>a+b,0)/(minsAll.length||1);
+  const nDone=P.filter(done).length;
+  const facts=[['Plan',SNAME[s.style]],['Reading',pn],['Bible version',s.ver],['Dates',`${fmtS(P[0]?P[0].d:s.start)} to ${fmtS(plan.end)}`],['Length',`${num(P.length)} reading days · about ${avg<1?'1':Math.round(avg)} min a day`],['Reading days',days.length===7?'Every day':days.join(', ')]];
+  if(o.mine)facts.push(['Progress',`${num(nDone)} of ${num(P.length)} days ticked`]);
+  facts.push(['Made with',`${location.host} · printed ${fmtS(T0())}`]);
+  let h=`<div class="wm">Theo’s Bible Plan Builder</div>
+  <header class="ph"><div class="brand"><i></i>Theo’s Bible Plan Builder</div><h1>${esc(plan.name)}</h1><div class="facts">${facts.map(([k,v])=>`<div><b>${k}</b>${esc(v)}</div>`).join('')}</div>${o.name?'<p class="owner">This plan belongs to:<span></span></p>':''}</header>`;
+  let curM=-1,open=false;
+  P.forEach((p,i)=>{
+    const [y,m]=ymd(p.d);const key=y*12+m;
+    if(key!==curM){if(open)h+='</ol></section>';h+=`<section class="mo"><h2>${MONL[m]} ${y}</h2><ol>`;curM=key;open=true}
+    const items=p.r.map((r,ri)=>{const ok=o.mine&&!!p.x[ri];const hd=o.heads?headsFor(r,s,3).join(' · '):'';
+      return `<div class="it"><span class="bx">${ok?'✓':''}</span><span>${mt?`<span class="tk">${esc(plan.tracks[r[0]])}</span>`:''}<span class="rf">${esc(readingLabel(r))}</span>${hd?`<span class="hd">${esc(hd)}</span>`:''}</span><span class="mn">${Math.max(1,Math.round(r[1]/s.wpm))} min</span></div>`}).join('');
+    const talk=st&&o.talk?`<div class="talk">What happened? What does it show me about God?<div></div><div></div></div>`:'';
+    h+=`<li><span class="dt"><span>${WDN[dow(p.d)]} ${ymd(p.d)[2]} ${MON[ymd(p.d)[1]]}</span><span class="dn">Day ${i+1}</span></span>${items}${talk}</li>`;
+  });
+  if(open)h+='</ol></section>';
+  h+=`<p class="end">“Your word is a lamp to my feet and a light to my path.” Psalm 119:105</p>`;
+  const d=$('printDoc');d.className=o.roomy?'roomy':'compact';d.style.setProperty('--pac',acc);d.style.setProperty('--pgold',pac[4]);d.innerHTML=h;
+}
+function doPrint(){
+  const o={mine:document.querySelector('input[name=pTick]:checked').value==='mine',roomy:document.querySelector('input[name=pLay]:checked').value==='roomy',heads:$('pHeads').checked,talk:$('pTalk').checked,name:$('pName').checked};
+  buildPrint(o);$('printBox').hidden=true;
+  const t0=document.title;document.title=`${plan.name} · Theo’s Bible Plan Builder`;
+  setTimeout(()=>{window.print();document.title=t0},60);
+}
 
 // ---------- tracker render ----------
 function renderHero(){
   const S=stats(),s=plan.s,pct=S.tw?S.dw/S.tw*100:0;
   if(document.activeElement!==$('tName'))$('tName').textContent=plan.name;
-  const pn=presetName(s.books)||`${s.books.length} books`;
+  const pn=isStory(s)?`${STORYN[s.style]} readings`:presetName(s.books)||`${s.books.length} books`;
   $('tMeta').textContent=`${SNAME[s.style]} · ${pn} · ${s.ver} · ${fmtS(s.start)} to ${fmtS(plan.end)}`;
   $('tPct').textContent=(pct>0&&pct<1?'<1':Math.round(pct))+'%';
   const nDone=plan.portions.filter(done).length;
@@ -1675,7 +2265,7 @@ function renderToday(){
   let h='<div>';
   if(S.dw>=S.tw){h+=`<h2>${ic('flag')}Finished</h2><p>Every reading in this plan is ticked. Well done.</p>`}
   else if(t<plan.s.start){const i0=0;h+=`<h2>${ic('cal')}Starts ${fmtD(plan.s.start,true)}</h2><p class="small">Your first reading:</p>${P[i0].r.map((r,ri)=>readHtml(i0,ri)).join('')}`}
-  else if(idx.length){h+=`<h2>${ic('sun')}Today · ${fmtD(t)}</h2>`+idx.map(i=>P[i].r.map((r,ri)=>readHtml(i,ri)).join('')).join('')+`<p class="small">About ${idx.reduce((a,i)=>a+pw(P[i]),0)/plan.s.wpm<1?'1':Math.round(idx.reduce((a,i)=>a+pw(P[i]),0)/plan.s.wpm)} min</p>`}
+  else if(idx.length){h+=`<h2>${ic('sun')}Today · ${fmtD(t)}</h2>`+idx.map(i=>P[i].r.map((r,ri)=>readHtml(i,ri)).join('')).join('')+(isStory(plan.s)?`<p class="kidq"><b>Talk about it:</b> What happened in the story? What does it show you about God?</p>`:'')+`<p class="small">About ${idx.reduce((a,i)=>a+pw(P[i]),0)/plan.s.wpm<1?'1':Math.round(idx.reduce((a,i)=>a+pw(P[i]),0)/plan.s.wpm)} min</p>`}
   else{const n=P.findIndex(p=>p.d>t&&!done(p));h+=`<h2>${ic('sun')}No reading today</h2>`+(n>=0?`<p class="small">Next: ${fmtD(P[n].d)}</p>${P[n].r.map((r,ri)=>readHtml(n,ri)).join('')}`:'')}
   if(S.late)h+=`<div class="notice"><p style="margin:0 0 10px"><b>${S.lateR} reading${S.lateR>1?'s':''}</b> from earlier days ${S.lateR>1?'are':'is'} still open.</p><div class="acts"><button class="btn" id="restartBtn">${ic('sun')}Restart from today</button>${plan.end>=t?`<button class="btn" id="spreadBtn">${ic('route')}Spread over the days left</button>`:''}<button class="btn" id="showOpen">${ic('list')}Show them</button></div></div>`;
   h+='</div><div class="acts">';
@@ -1874,7 +2464,7 @@ function renderAccount(){
   <form id="nameForm" class="namef"><div><label for="fn">First name</label><input class="inp" id="fn" autocomplete="given-name" maxlength="40" value="${esc(md.first_name||'')}"></div><div><label for="ln">Last name</label><input class="inp" id="ln" autocomplete="family-name" maxlength="60" value="${esc(md.last_name||'')}"></div><button class="btn pri" type="submit">Save name</button></form>
   <label class="consent" style="display:flex;margin-top:22px;font-size:15px"><input type="checkbox" id="angelTog"${angelOn()?' checked':''}> Show the angel with encouraging verses</label>
   ${appearanceHTML()}
-  <div class="acts" style="margin-top:22px"><button class="btn" id="signOut">${ic('logout')}Sign out</button><button class="btn" id="exportAll">${ic('download')}Download all my data</button><button class="btn" id="toContact">${ic('mail')}Contact & feedback</button><button class="btn" id="acctAbout">${ic('heart')}Why I built this</button>${giveOn()?`<button class="btn" id="openGive">${ic('gift')}Give</button>`:''}<a class="btn" href="privacy.html">${ic('shield')}Privacy notice</a></div>
+  <div class="acts" style="margin-top:22px"><button class="btn" id="signOut">${ic('logout')}Sign out</button><button class="btn" id="exportAll">${ic('download')}Download all my data</button><button class="btn" id="toContact">${ic('mail')}Contact & feedback</button><button class="btn" id="acctApp">${ic('book')}About the app</button><button class="btn" id="acctAbout">${ic('heart')}Why I built this</button>${giveOn()?`<button class="btn" id="openGive">${ic('gift')}Give</button>`:''}<a class="btn" href="privacy.html">${ic('shield')}Privacy notice</a></div>
   <p class="small" style="max-width:720px">Your plans are stored safely in your account. “Download all my data” saves a copy of your name, email and every plan to your device as one file, which you can also use with “Restore from a backup”.</p>
   <div class="danger"><h2>${ic('trash')}Delete account</h2><p class="small">This removes your name, email and every plan and tick for good. Copy a backup first if you want to keep a plan.</p><button class="btn" id="delAcct" style="color:var(--late)">Delete my account</button></div>`;
   $('nameForm').addEventListener('submit',saveName);
@@ -1890,12 +2480,13 @@ async function saveName(e){
   me=data.user;renderGreet();toast(`Thanks, ${first_name}!`);
 }
 let prevView='plan';
+const PAGEV=['contact','about','aboutapp'];
 function show(v){
-  if(v&&v!==view){if(view!=='contact'&&view!=='about')prevView=view;view=v}
+  if(v&&v!==view){if(!PAGEV.includes(view))prevView=view;view=v}
   $('loading').hidden=true;$('siteFoot').hidden=false;$('footGive').hidden=!giveOn();
   const signedOut=!me&&!guest;
-  $('contactView').hidden=view!=='contact';$('aboutView').hidden=view!=='about';
-  if(view==='contact'||view==='about'){angelVisible();$('auth').hidden=true;$('tabs').hidden=signedOut;['builder','tracker','plansView','acctView','groupsView'].forEach(id=>$(id).hidden=true);if(view==='contact')renderContact();markNav();return}
+  $('contactView').hidden=view!=='contact';$('aboutView').hidden=view!=='about';$('appView').hidden=view!=='aboutapp';
+  if(PAGEV.includes(view)){angelVisible();$('auth').hidden=true;$('tabs').hidden=signedOut;['builder','tracker','plansView','acctView','groupsView'].forEach(id=>$(id).hidden=true);if(view==='contact')renderContact();markNav();return}
   const out=signedOut;$('auth').hidden=!out;$('tabs').hidden=out;if(out){$('angel').hidden=true}
   plan=cur&&plans[cur]?plans[cur]:null;
   if(!out&&view==='plan'&&!plan)view=Object.keys(plans).length?'plans':'new';
@@ -1991,7 +2582,7 @@ function bind(){
     else if(ds.preset){F.books=PRESETS[+ds.preset][1]();changed()}
     else if(ds.book){const k=+ds.book,s=new Set(F.books);s.has(k)?s.delete(k):s.add(k);F.books=[...s].sort((a,b)=>a-b);changed()}
     else if(ds.cat){const c=CATS[+ds.cat].b,s=new Set(F.books),all=c.every(x=>s.has(x));c.forEach(x=>all?s.delete(x):s.add(x));F.books=[...s].sort((a,b)=>a-b);changed()}
-    else if(ds.style){F.style=ds.style;changed()}
+    else if(ds.style){const was=isStory(F);F.style=ds.style;if(isStory(F)){F.pace='span';F.span=spanForDays(STORYN[F.style]);if(F.wpm===200)F.wpm=110}else if(was&&F.wpm===110)F.wpm=200;changed()}
     else if(ds.start){const t=T0(),[y]=ymd(t);F.start=ds.start==='today'?t:ds.start==='monday'?t+((8-dow(t))%7||7):dnOf(ymd(t)[1]===0&&ymd(t)[2]===1?y:y+1,0,1);changed()}
     else if(ds.skip!=null){skipDay(+ds.skip)}
     else if(ds.unskip!=null){unskip(+ds.unskip)}
@@ -2021,10 +2612,18 @@ function bind(){
       case 'lnkClose':$('linkBox').hidden=true;break;
       case 'toContact':case 'footContact':show('contact');window.scrollTo(0,0);break;
       case 'footAbout':case 'authAbout':case 'acctAbout':show('about');window.scrollTo(0,0);break;
+      case 'footApp':case 'authApp':case 'acctApp':case 'apStoryBack':show('aboutapp');window.scrollTo(0,0);break;
+      case 'apBack':show(!me&&!guest?'plan':prevView);window.scrollTo(0,0);break;
+      case 'apStory':show('about');window.scrollTo(0,0);break;
+      case 'apContact':show('contact');window.scrollTo(0,0);break;
+      case 'apStart':show(!me&&!guest?'plan':'new');window.scrollTo(0,0);break;
       case 'abBack':show(!me&&!guest?'plan':prevView);window.scrollTo(0,0);break;
       case 'abContact':show('contact');window.scrollTo(0,0);break;
       case 'abGive':openGive(false);break;
       case 'abShare':shareApp();break;
+      case 'printBtn':openPrint();break;
+      case 'printGo':doPrint();break;
+      case 'printCancel':$('printBox').hidden=true;break;
       case 'cBack':show(!me&&!guest?'plan':prevView);window.scrollTo(0,0);break;
       case 'openGive':case 'footGive':openGive(false);break;
       case 'gClose':$('giveBox').hidden=true;if(angelOn()&&plan)angelSay({msg:'Enjoy your reading! The planner stays free for you.',kind:'word'});else toast('Enjoy your reading! The planner stays free.');break;
@@ -2096,6 +2695,7 @@ async function boot(){
     const D=JSON.parse(txt);BOOKS=D.BOOKS;VW=D.VW;HD=D.HD;PR=D.PR;MS=D.MS||[];
   }catch(e){$('loadMsg').textContent='The Bible index could not be loaded. Please reload the page.';return}
   initEngine();applyTheme(themeNow());
+  if(window.__moved){const n=document.createElement('div');n.className='moved';n.innerHTML='<b>This planner has moved to <a href="https://theos-bible-plan.pages.dev">theos-bible-plan.pages.dev</a>.</b> Your plans here are saved only in this browser. Go to Account → “Download all my plans”, then open the new address and use “Restore from a backup”.';document.body.prepend(n)}
   F=Object.assign(defaults(),LS.get('brp.form',{}));
   guest=!!LS.get('brp.guest',0);
   readLinkParams();buildForm();bind();authTab('in');

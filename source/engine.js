@@ -19,6 +19,421 @@ function initEngine(){
   BOOKS.forEach((_,b)=>{for(let c=1;c<NCH(b);c++){const n=NV(b,c);if(!MSS[b][c-1].has(n))continue;WEAK.add(b+':'+c);
     for(let v=n-1;v>=1;v--)if(!MSS[b][c-1].has(v)&&(PS[b][c-1].has(v+1)||HM[b][c-1][v+1])){FIXS.set(b+':'+c+':'+v,1);break}}});
   CHRONO = parseChrono(CHRONO_SRC);
+  parseStories();
+}
+
+
+// Story plans for children: each line is "BOOK chapter:verse-chapter:verse|title". A story is never split.
+const STORY_SRC={
+kids:`GEN 1:1-2:3|God makes the world
+GEN 2:4-25|Adam and Eve in the garden
+GEN 3:1-24|The first sin
+GEN 4:1-16|Cain and Abel
+GEN 6:9-7:24|Noah builds the ark
+GEN 8:1-9:17|The rainbow promise
+GEN 11:1-9|The tower of Babel
+GEN 12:1-9|God calls Abram
+GEN 18:1-15|A promise to Abraham and Sarah
+GEN 21:1-7|Baby Isaac is born
+GEN 22:1-19|Abraham trusts God
+GEN 25:19-34|Jacob and Esau
+GEN 28:10-22|Jacob’s dream of a stairway
+GEN 37:1-36|Joseph’s special coat
+GEN 39:1-23|Joseph stays faithful
+GEN 41:1-40|Joseph explains Pharaoh’s dreams
+GEN 45:1-15|Joseph forgives his brothers
+EXO 2:1-10|Baby Moses in a basket
+EXO 3:1-15|The burning bush
+EXO 12:29-42|God sets His people free
+EXO 14:10-31|Walking through the sea
+EXO 16:11-31|Bread from heaven
+EXO 17:1-7|Water from the rock
+EXO 20:1-17|The Ten Commandments
+NUM 13:25-14:9|The twelve spies
+NUM 22:21-35|Balaam’s talking donkey
+JOS 2:1-24|Rahab helps the spies
+JOS 6:1-27|The walls of Jericho
+JDG 6:11-24|God calls Gideon
+JDG 7:1-22|Gideon’s small army
+JDG 16:15-30|Samson’s strength
+RUT 1:6-22|Ruth stays with Naomi
+1SA 1:9-28|Hannah prays for a baby
+1SA 3:1-21|God calls Samuel
+1SA 16:1-13|David is chosen
+1SA 17:32-50|David and Goliath
+1SA 18:1-16|David and Jonathan
+1SA 24:1-22|David spares King Saul
+2SA 9:1-13|David’s kindness
+1KI 3:5-28|Solomon asks for wisdom
+1KI 17:1-16|Elijah is fed by ravens
+1KI 18:20-39|Fire from heaven
+2KI 2:1-12|Elijah goes up to heaven
+2KI 4:8-37|Elisha and the boy who lived again
+2KI 5:1-14|Naaman is healed
+2KI 22:1-13|King Josiah finds God’s Book
+NEH 2:11-20|Nehemiah rebuilds the wall
+EST 2:5-18|Esther becomes queen
+EST 4:1-17|Brave Queen Esther
+DAN 1:1-21|Daniel and his friends
+DAN 3:13-30|The fiery furnace
+DAN 6:1-23|Daniel in the lions’ den
+JON 1:1-2:10|Jonah and the big fish
+JON 3:1-10|God shows mercy to Nineveh
+PSA 23|The Lord is my shepherd
+LUK 1:26-38|An angel visits Mary
+LUK 2:1-20|Jesus is born
+MAT 2:1-12|Wise men visit Jesus
+LUK 2:41-52|Boy Jesus in the temple
+MAT 3:13-17|Jesus is baptized
+MAT 4:1-11|Jesus says no to the devil
+LUK 5:1-11|Jesus calls fishermen
+JHN 2:1-11|Water into wine
+MRK 2:1-12|Friends who would not give up
+MAT 5:1-16|Happy are those who follow Jesus
+MAT 6:5-15|Jesus teaches us to pray
+MAT 7:24-29|The wise and foolish builders
+MRK 4:35-41|Jesus calms the storm
+MRK 5:21-43|Jesus heals Jairus’s daughter
+JHN 6:1-15|Lunch for five thousand
+MAT 14:22-33|Jesus walks on water
+LUK 10:25-37|The good Samaritan
+LUK 10:38-42|Mary and Martha
+LUK 15:1-10|The lost sheep and the lost coin
+LUK 15:11-32|The lost son comes home
+MRK 10:13-16|Jesus welcomes children
+LUK 17:11-19|Ten men healed, one says thank you
+LUK 19:1-10|Zacchaeus climbs a tree
+JHN 11:17-44|Lazarus lives again
+MRK 10:46-52|Blind Bartimaeus sees
+LUK 19:28-40|Jesus rides into Jerusalem
+JHN 13:1-17|Jesus washes His friends’ feet
+LUK 22:7-20|The Last Supper
+LUK 23:33-49|Jesus dies on the cross
+LUK 24:1-12|Jesus is alive!
+JHN 20:24-29|Thomas believes
+JHN 21:1-14|Breakfast by the sea
+ACT 1:1-11|Jesus goes up to heaven
+ACT 2:1-13|The Holy Spirit comes
+ACT 3:1-10|A man walks and leaps
+ACT 9:1-19|Saul meets Jesus
+ACT 12:1-17|Peter escapes from prison
+ACT 16:16-34|Singing in prison
+ACT 27:27-44|Shipwrecked but safe
+REV 21:1-7|God makes everything new`,
+kidjesus:`LUK 1:26-38|An angel visits Mary
+MAT 1:18-25|Joseph’s dream
+LUK 2:1-7|Jesus is born
+LUK 2:8-20|Shepherds hear the good news
+MAT 2:1-12|Wise men follow the star
+LUK 2:41-52|Boy Jesus in the temple
+MAT 3:13-17|Jesus is baptized
+MAT 4:1-11|Jesus says no to the devil
+LUK 5:1-11|Jesus calls fishermen
+JHN 2:1-11|Water into wine
+MRK 2:1-12|Friends who would not give up
+LUK 6:27-36|Love even your enemies
+MAT 6:5-15|Jesus teaches us to pray
+MAT 6:25-34|Don’t worry, God cares for you
+MAT 7:24-29|The wise and foolish builders
+MRK 4:35-41|Jesus calms the storm
+MRK 5:21-43|Jesus heals Jairus’s daughter
+JHN 6:1-15|Lunch for five thousand
+MAT 14:22-33|Jesus walks on water
+LUK 10:25-37|The good Samaritan
+LUK 10:38-42|Mary and Martha
+LUK 15:1-7|The lost sheep
+LUK 15:11-32|The lost son comes home
+MRK 10:13-16|Jesus welcomes children
+LUK 17:11-19|Ten men healed, one says thank you
+MRK 10:46-52|Blind Bartimaeus sees
+LUK 19:1-10|Zacchaeus climbs a tree
+JHN 10:11-18|Jesus the Good Shepherd
+JHN 11:17-44|Lazarus lives again
+LUK 19:28-40|Jesus rides into Jerusalem
+MRK 12:41-44|A poor widow’s big gift
+JHN 13:1-17|Jesus washes His friends’ feet
+LUK 22:7-20|The Last Supper
+MAT 26:36-46|Jesus prays in the garden
+LUK 23:33-49|Jesus dies on the cross
+LUK 24:1-12|Jesus is alive!
+LUK 24:13-35|Walking to Emmaus
+JHN 21:1-14|Breakfast by the sea
+MAT 28:16-20|Go and tell everyone
+ACT 1:1-11|Jesus goes up to heaven`,
+preteen:`GEN 1|In the beginning
+GEN 2|Made for God and each other
+GEN 3|Sin enters the world
+GEN 4:1-16|The first brothers
+GEN 6:9-22|Noah walks with God
+GEN 7|The flood
+GEN 8:1-9:17|A new start and a rainbow
+GEN 11:1-9|Babel’s tower
+GEN 12:1-9|Abram’s big step of faith
+GEN 15|God’s covenant with Abram
+GEN 18:1-15|Is anything too hard for the Lord?
+GEN 21:1-21|Isaac and Ishmael
+GEN 22:1-19|The test on the mountain
+GEN 25:19-34|Twins and a bowl of stew
+GEN 27:1-40|The stolen blessing
+GEN 28:10-22|Jacob’s ladder
+GEN 32:22-32|Jacob wrestles with God
+GEN 37|Joseph sold by his brothers
+GEN 39|Faithful in Potiphar’s house
+GEN 40|Dreams in prison
+GEN 41:1-40|From prison to palace
+GEN 45:1-15|“God sent me ahead of you”
+GEN 50:15-21|God meant it for good
+EXO 1:6-22|Slaves in Egypt
+EXO 2:1-10|Saved from the river
+EXO 2:11-25|Moses runs away
+EXO 3|I AM WHO I AM
+EXO 4:1-17|“Who am I?”
+EXO 7:14-25|The first plague
+EXO 12:1-14|The Passover lamb
+EXO 12:29-42|Out of Egypt
+EXO 14|The sea opens
+EXO 15:1-21|A song of victory
+EXO 16:11-31|Manna in the desert
+EXO 17:8-16|Hands held up
+EXO 20:1-21|Ten Commandments
+EXO 32:1-20|The golden calf
+NUM 13:17-33|Giants in the land
+NUM 14:1-25|Forty years of wandering
+NUM 21:4-9|The bronze snake
+DEU 6:1-9|Love God with all your heart
+DEU 30:11-20|Choose life
+JOS 1|Be strong and courageous
+JOS 3|Crossing the Jordan
+JOS 6|Jericho falls
+JOS 24:14-28|As for me and my house
+JDG 2:6-19|A cycle of forgetting
+JDG 4|Deborah leads Israel
+JDG 6:11-40|Gideon and the fleece
+JDG 7|Three hundred with trumpets
+JDG 16:4-31|Samson’s last victory
+RUT 1|Where you go, I will go
+RUT 2|Kindness in the fields
+RUT 4:13-22|A family line to David
+1SA 3|“Speak, for your servant is listening”
+1SA 8|Israel asks for a king
+1SA 16|God looks at the heart
+1SA 17:1-25|A giant’s challenge
+1SA 17:26-58|The battle is the Lord’s
+1SA 20|True friendship
+1SA 24|David spares Saul
+2SA 5:1-12|David becomes king
+2SA 7:1-17|A forever kingdom
+2SA 11|David’s great sin
+2SA 12:1-14|“You are the man!”
+PSA 51|Create in me a clean heart
+1KI 3|Solomon’s wisdom
+1KI 12:1-20|A kingdom splits in two
+1KI 17|Elijah and the widow
+1KI 18:16-46|Showdown on Mount Carmel
+1KI 19|A gentle whisper
+2KI 2:1-18|Elijah’s chariot of fire
+2KI 5:1-14|Naaman washes in the Jordan
+2KI 22|The lost Book is found
+2KI 25:1-21|Jerusalem falls
+JER 29:1-14|Plans to give you hope
+DAN 1|Daniel’s choice
+DAN 3|Not bowing down
+DAN 5|Writing on the wall
+DAN 6|The lions’ den
+EZR 1|Going home
+NEH 2|Nehemiah’s prayer and plan
+NEH 8:1-12|Reading God’s Law together
+EST 4|For such a time as this
+EST 7|Haman’s plot fails
+JON 1|Running from God
+JON 2|Prayer from inside the fish
+JON 3|A city turns to God
+JON 4|God’s great mercy
+PSA 1|Two paths
+PSA 8|How majestic is Your name
+PSA 19|The heavens declare
+PSA 23|My shepherd
+PSA 103|Bless the Lord, my soul
+PSA 139|You know me completely
+PRO 3:1-18|Trust in the Lord
+JOB 38:1-21|God answers Job
+ECC 3:1-15|A time for everything
+ISA 6|Here am I, send me
+ISA 9:1-7|A child is born
+ISA 40:21-31|Wings like eagles
+ISA 53|The suffering servant
+MIC 6:1-8|What God asks of you
+LUK 1:26-56|Mary’s song
+LUK 2:1-21|Good news of great joy
+MAT 2|The wise men and the escape
+LUK 2:41-52|In My Father’s house
+MAT 3|John the Baptist
+MAT 4:1-22|Tempted, then calling disciples
+JHN 2:1-11|The first sign
+JHN 3:1-21|Born again
+JHN 4:1-42|The woman at the well
+MAT 5:1-20|The Sermon on the Mount
+MAT 6:5-34|Prayer and worry
+MAT 7:7-29|Ask, seek, knock
+MRK 2:1-12|Through the roof
+MRK 4:1-20|The sower
+MRK 4:35-41|Even the wind obeys Him
+MRK 5:21-43|Two healings
+JHN 6:1-21|Bread for thousands
+MAT 16:13-28|Who do you say I am?
+MRK 9:2-13|Shining on the mountain
+LUK 10:25-42|Neighbours and friends
+LUK 15|Lost and found
+LUK 19:1-10|Zacchaeus
+JHN 10:1-18|The Good Shepherd
+JHN 11:1-44|The resurrection and the life
+MAT 21:1-17|The King on a donkey
+JHN 13:1-17|The servant King
+JHN 14:1-14|The way, the truth and the life
+JHN 15:1-17|The vine and the branches
+MAT 26:17-46|The Last Supper and Gethsemane
+MAT 26:47-75|Arrested and denied
+MAT 27:11-31|Before Pilate
+MAT 27:32-66|The cross
+MAT 28|He has risen!
+LUK 24:13-35|The road to Emmaus
+JHN 21:1-19|Peter is restored
+ACT 1:1-11|Witnesses to the ends of the earth
+ACT 2:1-13|The Spirit comes
+ACT 2:36-47|The first church
+ACT 3|Healing at the gate
+ACT 7:54-8:3|Stephen stands firm
+ACT 8:26-40|The Ethiopian’s question
+ACT 9:1-31|Saul becomes Paul
+ACT 10:1-48|Good news for everyone
+ACT 12:1-19|Prayer and a prison escape
+ACT 16:16-40|Earthquake at midnight
+ACT 27:13-44|Storm at sea
+ROM 8:28-39|Nothing can separate us
+1CO 13|The love chapter
+GAL 5:16-26|Fruit of the Spirit
+EPH 6:10-20|The armour of God
+PHP 4:4-13|Content in all things
+COL 3:1-17|New life in Christ
+1TH 4:13-18|Hope for the future
+HEB 11:1-16|Heroes of faith
+HEB 12:1-3|Run the race
+JAS 1:2-27|Hearers and doers
+JAS 3|Taming the tongue
+1PE 5:6-11|Cast your cares on Him
+1JN 4:7-21|God is love
+REV 21:1-8|All things new
+REV 22|Come, Lord Jesus`,
+preluke:`LUK 1:1-38|
+LUK 1:39-80|
+LUK 2|
+LUK 3|
+LUK 4|
+LUK 5|
+LUK 6|
+LUK 7|
+LUK 8|
+LUK 9|
+LUK 10|
+LUK 11|
+LUK 12|
+LUK 13|
+LUK 14|
+LUK 15|
+LUK 16|
+LUK 17|
+LUK 18|
+LUK 19|
+LUK 20|
+LUK 21|
+LUK 22|
+LUK 23|
+LUK 24|
+ACT 1|
+ACT 2|
+ACT 3|
+ACT 4|
+ACT 5|
+ACT 6|
+ACT 7|
+ACT 8|
+ACT 9|
+ACT 10|
+ACT 11|
+ACT 12|
+ACT 13|
+ACT 14|
+ACT 15|
+ACT 16|
+ACT 17|
+ACT 18|
+ACT 19|
+ACT 20|
+ACT 21:1-26|
+ACT 21:27-22:30|
+ACT 23|
+ACT 24|
+ACT 25|
+ACT 26|
+ACT 27|
+ACT 28|`,
+preprov:`PRO 1|
+PRO 2|
+PRO 3|
+PRO 4|
+PRO 5|
+PRO 6|
+PRO 7|
+PRO 8|
+PRO 9|
+PRO 10|
+PRO 11|
+PRO 12|
+PRO 13|
+PRO 14|
+PRO 15|
+PRO 16|
+PRO 17|
+PRO 18|
+PRO 19|
+PRO 20|
+PRO 21|
+PRO 22|
+PRO 23|
+PRO 24|
+PRO 25|
+PRO 26|
+PRO 27|
+PRO 28|
+PRO 29|
+PRO 30|
+PRO 31|`};
+let STORY={}, STORYN={};
+function parseStories(){
+  for(const k in STORY_SRC){
+    STORY[k]=STORY_SRC[k].split('\n').map(l=>{const [ref,t]=l.split('|');const m=ref.match(/^(\w+) (\d+)(?::(\d+))?(?:-(\d+)(?::(\d+))?)?$/);
+      const b=ID[m[1]],c1=+m[2];let v1,c2,v2;
+      if(m[3]===undefined){v1=1;c2=m[4]?+m[4]:c1;v2=NV(b,c2)}else{v1=+m[3];if(m[5]){c2=+m[4];v2=+m[5]}else{c2=c1;v2=+m[4]}}
+      return {p:[b,c1,v1,c2,v2],t}});
+    STORYN[k]=STORY[k].length;
+  }
+}
+const isStory=s=>!!(s&&STORY_SRC[s.style]);
+const cmpV=(c1,v1,c2,v2)=>c1-c2||v1-v2;
+// cut passages into whole stories (used when building and re-planning a story plan)
+function storyUnits(ps,style){
+  const out=[];
+  for(const [b,c1,v1,c2,v2] of ps){
+    const inside=STORY[style].filter(x=>x.p[0]===b&&cmpV(x.p[1],x.p[2],c1,v1)>=0&&cmpV(x.p[3],x.p[4],c2,v2)<=0);
+    if(!inside.length){out.push({b,c:c1,a:v1,z:v2,w:passageWords([[b,c1,v1,c2,v2]]),k:1,seg:[b,c1,v1,c2,v2]});continue}
+    for(const x of inside){const [B,C1,V1,C2,V2]=x.p;out.push({b:B,c:C1,a:V1,z:V2,w:passageWords([x.p]),k:1,seg:x.p})}
+  }
+  return out;
+}
+function storyTitles(r,style){
+  const L=STORY[style];if(!L)return [];const out=[];
+  for(const [b,c1,v1,c2,v2] of segsOf(r))for(const x of L){const p=x.p;if(p[0]===b&&cmpV(p[1],p[2],c1,v1)>=0&&cmpV(p[3],p[4],c2,v2)<=0&&!out.includes(x.t))out.push(x.t)}
+  return out;
 }
 
 // Approximate chronological order (chapter level). Psalms placed with the events they are linked to.
@@ -96,7 +511,7 @@ function passageWords(ps){let w=0;for(const [b,c1,v1,c2,v2] of ps)for(let c=c1;c
 // DP partition of units into D consecutive groups, matching per-day targets, preferring good stopping points
 function partition(units,T,lam){
   const U=units.length,D=T.length,S=U+1;
-  const P=new Float64Array(S);for(let i=0;i<U;i++)P[i+1]=P[i]+units[i].w;
+  const P=new Float64Array(S);for(let i=0;i<U;i++)P[i+1]=P[i]+(units[i].pw||units[i].w);
   let prev=new Float64Array(S).fill(Infinity),cur=new Float64Array(S);prev[0]=0;
   const back=new Uint16Array(D*S);
   for(let d=1;d<=D;d++){
@@ -122,6 +537,8 @@ function spread(U,D){const g=[];let k=0;for(let d=0;d<D;d++){const e=Math.round(
 
 function splitTrack(passages,T,lam=0.35){
   const total=passageWords(passages),D=T.length; if(!total||!D) return {units:[],groups:T.map(()=>[0,0])};
+  if(splitTrack.story){const units=storyUnits(passages,splitTrack.story),avg=units.reduce((a,u)=>a+u.w,0)/(units.length||1);for(const u of units)u.pw=0.35*u.w+0.65*avg;return {units,groups:units.length>=D?partition(units,T,0.35):spread(units.length,D)}}
+
   let thr=0.7*Math.min(...T.filter(x=>x>0)), units;
   for(let n=0;n<12;n++){units=buildUnits(passages,thr); if(units.length>=D*1.15||thr<5)break; thr/=2}
   if(total/D<5000){
@@ -138,7 +555,9 @@ function splitTrack(passages,T,lam=0.35){
 function unitsToReading(t,us){
   const segs=[];let w=0;
   for(const u of us){
-    w+=u.w;const s=segs[segs.length-1];
+    w+=u.w;
+    if(u.seg){const s=segs[segs.length-1],[b,c1,v1,c2,v2]=u.seg;
+      if(s&&s[0]===b&&((c1===s[3]&&v1===s[4]+1)||(c1===s[3]+1&&v1===1&&s[4]>=NV(b,s[3])))){s[3]=c2;s[4]=v2}else segs.push([b,c1,v1,c2,v2]);continue}const s=segs[segs.length-1];
     if(s&&s[0]===u.b){
       const endC=s[3],endV=s[4],contig=(u.c===endC&&u.a===endV+1)||(u.c===endC+1&&u.a===1&&endV>=NV(s[0],endC));
       if(contig){s[3]=u.c;s[4]=u.z;continue}
@@ -154,6 +573,7 @@ const whole=b=>[b,1,1,NCH(b),NV(b,NCH(b))];
 function canon(list,sel){return list.filter(b=>sel.has(b)).map(whole)}
 function chronoPassages(sel){return CHRONO.filter(([b])=>sel.has(b)).map(([b,c])=>[b,c,1,c,NV(b,c)])}
 function tracksFor(s){
+  if(isStory(s)) return [{n:'Reading',p:STORY[s.style].map(x=>x.p.slice())}];
   const sel=new Set(s.books), all=range(0,65);
   const daily=s.style==='mix'?[s.mixPs,s.mixPr]:s.style==='mcheyne'?[false,false]:[s.dPs,s.dPr];
   const psT=!!daily[0]&&sel.has(PSA), prT=!!daily[1]&&sel.has(PRO);
@@ -242,7 +662,9 @@ function generate(s,read){
   if(s.pace==='minutes'&&!(s.minWk>0||s.minWe>0)) return {error:'Set how many minutes you can read.'};
   const {days,wts}=readingDays(s,total,tracks.some(t=>t.cyc)?passageWords([whole(PRO)])/31:0);
   if(!days.length) return {error:'No reading days fall in that time span.'};
+  splitTrack.story=isStory(s)?s.style:null;
   const portions=buildPortions(tracks,days,wts);
+  splitTrack.story=null;
   total=portions.reduce((a,p)=>a+p.r.reduce((b,r)=>b+r[1],0),0);
   return {tracks:tracks.map(t=>t.n),portions,total};
 }
@@ -262,7 +684,9 @@ function rebalance(plan,from,end){
   for(let dn=from;dn<=end;dn++){const w=dayWeight(s,dn);if(w>0&&!skip.has(dn)){days.push(dn);wts.push(w)}}
   if(!days.length) return false;
   const sumW=wts.reduce((a,b)=>a+b,0), nu=[];
+  splitTrack.story=isStory(s)?s.style:null;
   const per=pend.map((ps,ti)=>{if(isCyc(s,plan.tracks[ti]))return {cyc:true};const tot=passageWords(ps);return tot?splitTrack(ps,wts.map(w=>tot*w/sumW)):null});
+  splitTrack.story=null;
   days.forEach((d,i)=>{
     const r=[];
     per.forEach((x,ti)=>{if(!x)return;if(x.cyc){r.push(cycReading(ti,d));return}const [a,z]=x.groups[i]||[0,0];if(z>a)r.push(unitsToReading(ti,x.units.slice(a,z)))});
@@ -309,4 +733,4 @@ function readingHeads(r,max=3){
     }
   return out.slice(0,max).concat(out.length>max?[`+${out.length-max} more`]:[]);
 }
-if(typeof module!=="undefined")module.exports={initEngine,generate,rebalance,readingLabel,readingHeads,readingLinkQuery,dnOf,isoOf,tracksFor,passageWords};
+if(typeof module!=="undefined")module.exports={initEngine,generate,rebalance,readingLabel,readingHeads,readingLinkQuery,dnOf,isoOf,tracksFor,passageWords,storyTitles,isStory,STORY};
