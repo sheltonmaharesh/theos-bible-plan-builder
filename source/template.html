@@ -128,6 +128,11 @@ a{color:inherit}
 .qb b{font-size:15px}.qb span{font-size:13px;color:var(--mute)}.qb.kid b::before{content:"★ ";color:var(--gink)}
 .qb:hover{border-color:var(--gink)}.qb[aria-pressed=true]{border-color:var(--gink);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 40%,transparent)}
 .dedic{font-family:var(--serif);font-style:italic;font-size:18px;color:var(--ink);border-left:3px solid var(--gold);padding:2px 0 2px 14px;margin:0 0 24px}
+.sptop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;font-size:15px}
+#spClock{font-variant-numeric:tabular-nums;font-weight:600;color:var(--gink)}
+.sptext{font-family:var(--serif);font-size:19px;line-height:1.7;max-height:55vh;overflow:auto;padding:4px 2px}
+.sptext p{margin:0 0 12px}.sptext sup{font-family:Inter,sans-serif;font-size:11px;color:var(--mute);margin-right:3px}
+.spres{font-family:var(--serif);font-size:22px;margin:4px 0 8px}
 </style>
 </head>
 <body>
@@ -326,7 +331,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--ox);flex:none;mar
         <div class="fld" id="weBox"><label for="weLoad">Weekend portion</label>
           <select class="inp" id="weLoad"><option value="0.5">Lighter: half a weekday</option><option value="1">Same as weekdays</option><option value="1.5">Heavier: one and a half</option><option value="2">Double: catch up on weekends</option></select></div>
         <div class="fld"><label for="wpm">Your reading pace</label>
-          <select class="inp" id="wpm"></select></div>
+          <select class="inp" id="wpm"></select>
+          <button type="button" class="linkbtn" id="speedTestB" style="margin-top:8px"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>Not sure? Test your reading speed</button></div>
       </div>
       <!-- step 2 -->
       <div class="step">
@@ -857,6 +863,26 @@ h2.sec{font-size:24px;margin:30px 0 6px}
   <div class="acts" style="margin-top:14px"><button class="btn pri" id="printGo"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>Print / save as PDF</button><button class="btn" id="printCancel">Cancel</button></div>
 </div></div>
 <div id="printDoc" aria-hidden="true"></div>
+<div class="ov" id="speedBox" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="spT" style="max-width:640px">
+  <h2 id="spT"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>Test your reading speed</h2>
+  <div id="spStep1">
+    <p>Read one short passage the way you normally read the Bible: not skimming, not studying. The app times you and uses your own speed to work out reading times and how much fits into your minutes.</p>
+    <p class="small" style="margin:12px 0 6px">Choose a passage</p>
+    <div class="chips" id="spPick"></div>
+    <p class="small" id="spPickNote" style="margin-top:8px"></p>
+    <div class="acts" style="margin-top:16px"><button class="btn pri" id="spStart"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>Start reading</button><button class="btn" id="spCancel">Cancel</button></div>
+  </div>
+  <div id="spStep2" hidden>
+    <div class="sptop"><b id="spRef"></b><span><span id="spClock">0:00</span> <button type="button" class="linkbtn" id="spHide">Hide timer</button></span></div>
+    <div class="sptext" id="spText"></div>
+    <div class="acts" style="margin-top:14px"><button class="btn pri" id="spDone"><svg class="ic" aria-hidden="true"><use href="#i-today"/></svg>I’ve finished reading</button><button class="btn" id="spCancel2">Cancel</button></div>
+  </div>
+  <div id="spStep3" hidden>
+    <p class="spres" id="spRes"></p>
+    <p class="small" id="spNote"></p>
+    <div class="acts" style="margin-top:14px"><button class="btn pri" id="spUse">Use my speed</button><button class="btn" id="spAgain">Try another passage</button><button class="btn" id="spCancel3">Close</button></div>
+  </div>
+</div></div>
 <div class="ov" id="askBox" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="askT">
   <h2 id="askT"></h2><p id="askX" style="margin:8px 0 12px"></p>
   <input class="inp" id="askIn" hidden>

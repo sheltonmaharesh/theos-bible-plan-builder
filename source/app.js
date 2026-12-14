@@ -13,7 +13,7 @@ const num=n=>Math.round(n).toLocaleString('en-US');
 const VERS=[['NIV','New International Version'],['ESV','English Standard Version'],['KJV','King James Version'],['NKJV','New King James Version'],['NLT','New Living Translation'],['NASB','New American Standard Bible'],['CSB','Christian Standard Bible'],['NRSVUE','NRSV Updated Edition'],['AMP','Amplified Bible'],['MSG','The Message'],['NET','New English Translation'],['WEB','World English Bible'],['LUTH1545','Luther 1545 (German)'],['SCH2000','Schlachter 2000 (German)'],['HOF','Hoffnung für Alle (German)'],['NGU-DE','Neue Genfer Übersetzung (German)'],['BG1940','Bulgarian Bible 1940'],['RVR1960','Reina-Valera 1960 (Spanish)'],['LSG','Louis Segond (French)']];
 const STYLES=[['bible','Bible order','Genesis to Revelation, in the order of your Bible.'],['chrono','Chronological','Events in the order they happened: Psalms beside David’s life, prophets beside the kings they spoke to. The Gospels follow a harmony of the four accounts.'],['mix','Daily mix','Old Testament, New Testament, a Psalm and a few verses of Proverbs every day.'],['mcheyne','M’Cheyne-style','Four readings a day in four streams: the Old Testament once, the New Testament and Psalms twice.'],['kids','Bible stories','95 favourite Bible stories, one a day, from Creation to the new heaven and earth. Each story is kept whole and has a child-friendly title. Lovely to read together.'],['kidjesus','Jesus stories','40 stories from the life of Jesus, from the angel’s visit to Mary to Jesus going up to heaven. Short readings, perfect for bedtime.'],['preteen','The big story','164 key readings that walk through the whole Bible story, from Genesis to Revelation, with titles that show where each part fits.'],['preluke','Luke & Acts: Jesus and His church','The life of Jesus in Luke, then the adventure of the early church in Acts. About a chapter a day.'],['preprov','Proverbs for growing up','Wisdom for friends, words, work and choices: one chapter of Proverbs a day for a month.']];
 const WPMS=[[110,'Reading with a child'],[130,'Careful, with time to reflect'],[150,'Unhurried (recommended)'],[200,'Average'],[250,'Quick']];
-const wpmOpts=v=>WPMS.map(([w,l])=>`<option value="${w}"${w===v?' selected':''}>${l} (${w} words/min)</option>`).join('');
+const wpmOpts=v=>(WPMS.some(x=>x[0]===v)?'':`<option value="${v}" selected>Your measured speed (${v} words/min)</option>`)+WPMS.map(([w,l])=>`<option value="${w}"${w===v?' selected':''}>${l} (${w} words/min)</option>`).join('');
 const upMin=w=>Math.max(1,Math.ceil(w));
 const SNAME={bible:'Bible order',chrono:'Chronological',mix:'Daily mix',mcheyne:'M’Cheyne-style',kids:'Kids: Bible stories',kidjesus:'Kids: Jesus stories',preteen:'Preteens: The big story',preluke:'Preteens: Luke & Acts',preprov:'Preteens: Proverbs'};
 const SPANS=[[30,'30 days'],[50,'50 days'],[90,'90 days'],[182,'6 months'],[365,'1 year'],[730,'2 years'],[1095,'3 years']];
@@ -46,7 +46,7 @@ function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout
 function presetName(books){const k=[...books].sort((a,b)=>a-b).join();const p=PRESETS.find(p=>p[1]().sort((a,b)=>a-b).join()===k);return p?p[0]:null}
 function defaults(){
   const t=T0(),[y,m]=ymd(t);
-  return {start:m===11?dnOf(y+1,0,1):t,pace:'span',span:365,dow:[1,1,1,1,1,1,1],weLoad:1,minWk:15,minWe:20,wpm:150,books:range(0,65),style:'bible',mixPs:true,mixPr:true,dPs:false,dPr:false,prMode:'verses',ver:'NIV',name:''};
+  return {start:m===11?dnOf(y+1,0,1):t,pace:'span',span:365,dow:[1,1,1,1,1,1,1],weLoad:1,minWk:15,minWe:20,wpm:LS.get('brp.mywpm',150)||150,books:range(0,65),style:'bible',mixPs:true,mixPr:true,dPs:false,dPr:false,prMode:'verses',ver:'NIV',name:''};
 }
 
 // ---------- builder ----------
@@ -67,7 +67,7 @@ function syncForm(){
   $('spanBox').hidden=!isSpan;$('minBox').hidden=isSpan;$('weBox').hidden=!isSpan;
   document.querySelectorAll('[data-span]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.span===F.span));
   $('spanDays').value=F.span;$('endDate').value=isoOf(F.start+F.span-1);
-  $('minWk').value=F.minWk;$('minWe').value=F.minWe;$('weLoad').value=String(F.weLoad);if(!WPMS.some(x=>x[0]===F.wpm))F.wpm=150;$('wpm').innerHTML=wpmOpts(F.wpm);
+  $('minWk').value=F.minWk;$('minWe').value=F.minWe;$('weLoad').value=String(F.weLoad);if(!(F.wpm>=60&&F.wpm<=450))F.wpm=150;$('wpm').innerHTML=wpmOpts(F.wpm);
   document.querySelectorAll('[data-dow]').forEach(b=>b.setAttribute('aria-pressed',!!F.dow[+b.dataset.dow]));
   const sel=new Set(F.books);
   document.querySelectorAll('[data-book]').forEach(b=>b.setAttribute('aria-pressed',sel.has(+b.dataset.book)));
@@ -572,6 +572,30 @@ function readHtml(pi,ri){
 const mins=p=>String(upMin(pw(p)/plan.s.wpm));
 
 
+
+// ---------- reading speed test (Berean Standard Bible text, public domain) ----------
+const SPEED_TEXTS={"ps128": {"words": 95, "paras": [[[1, "Blessed are all who fear the LORD, who walk in His ways!"], [2, "For when you eat the fruit of your labor, blessings and prosperity will be yours."], [3, "Your wife will be like a fruitful vine flourishing within your house, your sons like olive shoots sitting around your table."], [4, "In this way indeed shall blessing come to the man who fears the LORD."]], [[5, "May the LORD bless you from Zion, that you may see the prosperity of Jerusalem all the days of your life,"], [6, "that you may see your children’s children. Peace be upon Israel!"]]], "ref": "Psalm 128"}, "kings": {"words": 197, "paras": [[[1, "Now the wife of one of the sons of the prophets cried out to Elisha, “Your servant, my husband, is dead, and you know that your servant feared the LORD. And now his creditor is coming to take my two children as his slaves!”"]], [[2, "“How can I help you?” asked Elisha. “Tell me, what do you have in the house?”"]], [[2, "She answered, “Your servant has nothing in the house but a jar of oil.”"]], [[3, "“Go,” said Elisha, “borrow jars, even empty ones, from all your neighbors. Do not gather just a few."], [4, "Then go inside, shut the door behind you and your sons, and pour oil into all these jars, setting the full ones aside.”"]], [[5, "So she left him, and after she had shut the door behind her and her sons, they kept bringing jars to her, and she kept pouring."], [6, "When all the jars were full, she said to her son, “Bring me another.”"]], [[6, "But he replied, “There are no more jars.” Then the oil stopped flowing."]], [[7, "She went and told the man of God, and he said, “Go, sell the oil, and pay your debt. Then you and your sons can live on the remainder.”"]]], "ref": "2 Kings 4:1–7"}, "neh": {"words": 260, "paras": [[[4, "When I heard these words, I sat down and wept. I mourned for days, fasting and praying before the God of heaven."]], [[5, "Then I said:"]], [[5, "“O LORD, God of heaven, the great and awesome God who keeps His covenant of loving devotion with those who love Him and keep His commandments,"], [6, "let Your eyes be open and Your ears attentive to hear the prayer that I, Your servant, now pray before You day and night for Your servants, the Israelites."]], [[6, "I confess the sins that we Israelites have committed against You. Both I and my father’s house have sinned."], [7, "We have behaved corruptly against You and have not kept the commandments, statutes, and ordinances that You gave Your servant Moses."]], [[8, "Remember, I pray, the word that You commanded Your servant Moses when You said, ‘If you are unfaithful, I will scatter you among the nations,"], [9, "but if you return to Me and keep and practice My commandments, then even if your exiles have been banished to the farthest horizon, I will gather them from there and bring them to the place I have chosen as a dwelling for My Name.’"]], [[10, "They are Your servants and Your people. You redeemed them by Your great power and mighty hand."], [11, "O Lord, may Your ear be attentive to my prayer and to the prayers of Your servants who delight to revere Your name. Give Your servant success this day, I pray, and grant him mercy in the sight of this man.” (At that time I was the cupbearer to the king.)"]]], "ref": "Nehemiah 1:4–11"}};
+const SPEED_ORDER=[['kings','A story','Less familiar, so the most accurate'],['neh','A prayer','Less familiar, a little longer'],['ps128','Well known','Short and familiar, so it may come out a bit fast']];
+let spPick='kings',spT0=0,spTimer=null,spFor='form',spW=0;
+function openSpeed(forWhat){spFor=forWhat;['spStep2','spStep3'].forEach(id=>$(id).hidden=true);$('spStep1').hidden=false;renderSpPick();$('speedBox').hidden=false}
+function renderSpPick(){$('spPick').innerHTML=SPEED_ORDER.map(([k,l])=>`<button type="button" class="chip" data-sp="${k}" aria-pressed="${k===spPick}">${l}: ${SPEED_TEXTS[k].ref}</button>`).join('');$('spPickNote').textContent=SPEED_ORDER.find(x=>x[0]===spPick)[2]+` · ${SPEED_TEXTS[spPick].words} words`}
+function spClockTick(){const s=Math.floor((Date.now()-spT0)/1000);$('spClock').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
+function startSpeed(){const T=SPEED_TEXTS[spPick];$('spRef').textContent=T.ref;let lv=0;$('spText').innerHTML=T.paras.map(p=>'<p>'+p.map(([v,x])=>{const s=v!==lv?`<sup>${v}</sup>`:'';lv=v;return s+esc(x)}).join(' ')+'</p>').join('');
+  $('spStep1').hidden=true;$('spStep2').hidden=false;$('spText').scrollTop=0;spT0=Date.now();spClockTick();clearInterval(spTimer);spTimer=setInterval(spClockTick,1000)}
+function stopSpeed(){clearInterval(spTimer);const sec=(Date.now()-spT0)/1000,T=SPEED_TEXTS[spPick];spW=Math.round(T.words/(sec/60));
+  const m=Math.floor(sec/60),s=Math.round(sec%60);
+  $('spRes').textContent=`You read ${T.words} words in ${m?m+' min ':''}${s} sec: about ${spW} words a minute.`;
+  let note=spW>400?'That’s very fast for Bible reading. If you skimmed, try again at your normal pace.':spW<70?'That’s quite slow. If you were interrupted, try again.':'Reading times in your plans will be based on this.';
+  if(spPick==='ps128'&&spW<=400)note+=' Psalm 128 is short and well known, so you may read longer passages a little slower.';
+  $('spNote').textContent=note;spW=Math.min(450,Math.max(60,spW));
+  $('spStep2').hidden=true;$('spStep3').hidden=false}
+function useSpeed(){LS.set('brp.mywpm',spW);
+  if(spFor==='plan'&&plan){plan.s.wpm=spW;plan.s.wv=2;persist(plan);renderTracker();toast(plan.s.pace==='min'?'Reading times updated. To change how much you read each day, use Edit plan.':`Reading times now use your speed: ${spW} words a minute`)}
+  else{F.wpm=spW;changed();syncForm();toast(`Your speed is set: ${spW} words a minute`)}
+  if(me&&sb)sb.auth.updateUser({data:{wpm:spW}}).then(({data})=>{if(data&&data.user)me=data.user}).catch(()=>{});
+  $('speedBox').hidden=true}
+function closeSpeed(){clearInterval(spTimer);$('speedBox').hidden=true}
+
 // ---------- print / save as PDF ----------
 function openPrint(){
   const st=isStory(plan.s);$('pTalkL').hidden=!st;$('pTalk').checked=st;
@@ -676,7 +700,7 @@ function renderToday(){
   let h='<div>';
   if(S.dw>=S.tw){h+=`<h2>${ic('flag')}Finished</h2><p>Every reading in this plan is ticked. Well done.</p>`}
   else if(t<plan.s.start){const i0=0;h+=`<h2>${ic('cal')}Starts ${fmtD(plan.s.start,true)}</h2><p class="small">Your first reading:</p>${P[i0].r.map((r,ri)=>readHtml(i0,ri)).join('')}`}
-  else if(idx.length){h+=`<h2>${ic('sun')}Today · ${fmtD(t)}</h2>`+idx.map(i=>P[i].r.map((r,ri)=>readHtml(i,ri)).join('')).join('')+(isStory(plan.s)?`<p class="kidq"><b>Talk about it:</b> What happened in the story? What does it show you about God?</p>`:'')+`<div class="spd"><span>About ${upMin(idx.reduce((a,i)=>a+pw(P[i]),0)/plan.s.wpm)} min</span><label>Reading speed <select class="inp" id="planWpm">${wpmOpts(plan.s.wpm)}</select></label></div>`}
+  else if(idx.length){h+=`<h2>${ic('sun')}Today · ${fmtD(t)}</h2>`+idx.map(i=>P[i].r.map((r,ri)=>readHtml(i,ri)).join('')).join('')+(isStory(plan.s)?`<p class="kidq"><b>Talk about it:</b> What happened in the story? What does it show you about God?</p>`:'')+`<div class="spd"><span>About ${upMin(idx.reduce((a,i)=>a+pw(P[i]),0)/plan.s.wpm)} min</span><label>Reading speed <select class="inp" id="planWpm">${wpmOpts(plan.s.wpm)}</select></label><button type="button" class="linkbtn" id="speedTestP">${ic('clock')}Test my speed</button></div>`}
   else{const n=P.findIndex(p=>p.d>t&&!done(p));h+=`<h2>${ic('sun')}No reading today</h2>`+(n>=0?`<p class="small">Next: ${fmtD(P[n].d)}</p>${P[n].r.map((r,ri)=>readHtml(n,ri)).join('')}`:'')}
   if(S.late)h+=`<div class="notice"><p style="margin:0 0 10px"><b>${S.lateR} reading${S.lateR>1?'s':''}</b> from earlier days ${S.lateR>1?'are':'is'} still open.</p><div class="acts"><button class="btn" id="restartBtn">${ic('sun')}Restart from today</button>${plan.end>=t?`<button class="btn" id="spreadBtn">${ic('route')}Spread over the days left</button>`:''}<button class="btn" id="showOpen">${ic('list')}Show them</button></div></div>`;
   h+='</div><div class="acts">';
@@ -851,7 +875,7 @@ async function setTheme(part,save=true){
   document.querySelectorAll('[data-pal]').forEach(b=>{if(b.classList.contains('sw'))b.setAttribute('aria-pressed',b.dataset.pal===t.pal)});
   if(save&&me&&sb){try{const {data}=await sb.auth.updateUser({data:{theme:t}});if(data&&data.user)me=data.user}catch(e){}}
 }
-function adoptAccountTheme(){const t=me&&me.user_metadata&&me.user_metadata.theme;if(t&&t.pal){const c=themeNow();if(c.pal!==t.pal||c.mode!==t.mode){LS.set('brp.theme',{pal:t.pal,mode:t.mode||'auto'});applyTheme(themeNow())}}}
+function adoptAccountTheme(){const w=me&&me.user_metadata&&me.user_metadata.wpm;if(w>=60&&w<=450&&!LS.get('brp.mywpm',0))LS.set('brp.mywpm',w);const t=me&&me.user_metadata&&me.user_metadata.theme;if(t&&t.pal){const c=themeNow();if(c.pal!==t.pal||c.mode!==t.mode){LS.set('brp.theme',{pal:t.pal,mode:t.mode||'auto'});applyTheme(themeNow())}}}
 function appearanceHTML(){
   const t=themeNow();
   return `<section class="appear" aria-labelledby="apH"><h2 id="apH">${ic('palette')}Appearance</h2>
@@ -1001,6 +1025,7 @@ function bind(){
     else if(ds.preset){F.books=PRESETS[+ds.preset][1]();changed()}
     else if(ds.book){const k=+ds.book,s=new Set(F.books);s.has(k)?s.delete(k):s.add(k);F.books=[...s].sort((a,b)=>a-b);changed()}
     else if(ds.cat){const c=CATS[+ds.cat].b,s=new Set(F.books),all=c.every(x=>s.has(x));c.forEach(x=>all?s.delete(x):s.add(x));F.books=[...s].sort((a,b)=>a-b);changed()}
+    else if(ds.sp){spPick=ds.sp;renderSpPick()}
     else if(ds.quick!==undefined){applyQuick(+ds.quick)}
     else if(ds.style){const was=isStory(F);F.style=ds.style;if(isStory(F)){F.pace='span';F.span=spanForDays(STORYN[F.style]);F.wpm=110}else if(was&&F.wpm===110)F.wpm=150;changed()}
     else if(ds.start){const t=T0(),[y]=ymd(t);F.start=ds.start==='today'?t:ds.start==='monday'?t+((8-dow(t))%7||7):dnOf(ymd(t)[1]===0&&ymd(t)[2]===1?y:y+1,0,1);changed()}
@@ -1042,6 +1067,14 @@ function bind(){
       case 'abGive':openGive(false);break;
       case 'abShare':shareApp();break;
       case 'printBtn':openPrint();break;
+      case 'speedTestB':openSpeed('form');break;
+      case 'speedTestP':openSpeed('plan');break;
+      case 'spStart':startSpeed();break;
+      case 'spDone':stopSpeed();break;
+      case 'spUse':useSpeed();break;
+      case 'spAgain':openSpeed(spFor);break;
+      case 'spHide':{const c=$('spClock');c.hidden=!c.hidden;$('spHide').textContent=c.hidden?'Show timer':'Hide timer'}break;
+      case 'spCancel':case 'spCancel2':case 'spCancel3':closeSpeed();break;
       case 'printGo':doPrint();break;
       case 'printCancel':$('printBox').hidden=true;break;
       case 'cBack':show(!me&&!guest?'plan':prevView);window.scrollTo(0,0);break;
