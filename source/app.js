@@ -3,14 +3,20 @@ const $=id=>document.getElementById(id);
 const ic=(k,c='ic')=>`<svg class="${c}" aria-hidden="true"><use href="#i-${k}"/></svg>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const WDN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+// ---------- language: English or German ----------
+const I18N_READY=false; // switched on once the German translation is complete
+const LANG=(()=>{if(!I18N_READY)return 'en';try{const v=JSON.parse(localStorage.getItem('brp.lang')||'null');if(v==='de'||v==='en')return v}catch(e){}return /^de\b/i.test(navigator.language||'')?'de':'en'})();
+const DEL=LANG==='de';
+document.documentElement.lang=LANG;
+const MON=DEL?['Jan.','Feb.','März','Apr.','Mai','Juni','Juli','Aug.','Sep.','Okt.','Nov.','Dez.']:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONL=DEL?['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']:['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WDN=DEL?['So.','Mo.','Di.','Mi.','Do.','Fr.','Sa.']:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const ymd=dn=>{const d=new Date(dn*DAY);return [d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()]};
-const fmtD=(dn,yr)=>{const [y,m,d]=ymd(dn);return `${WDN[dow(dn)]}, ${MON[m]} ${d}`+(yr?`, ${y}`:'')};
-const fmtS=dn=>{const [y,m,d]=ymd(dn);return `${MON[m]} ${d}, ${y}`};
-const num=n=>Math.round(n).toLocaleString('en-US');
-const VERS=[['NIV','New International Version'],['ESV','English Standard Version'],['KJV','King James Version'],['NKJV','New King James Version'],['NLT','New Living Translation'],['NASB','New American Standard Bible'],['CSB','Christian Standard Bible'],['NRSVUE','NRSV Updated Edition'],['AMP','Amplified Bible'],['MSG','The Message'],['NET','New English Translation'],['WEB','World English Bible'],['LUTH1545','Luther 1545 (German)'],['SCH2000','Schlachter 2000 (German)'],['HOF','Hoffnung für Alle (German)'],['NGU-DE','Neue Genfer Übersetzung (German)'],['BG1940','Bulgarian Bible 1940'],['RVR1960','Reina-Valera 1960 (Spanish)'],['LSG','Louis Segond (French)']];
+const fmtD=(dn,yr)=>{const [y,m,d]=ymd(dn);return DEL?`${WDN[dow(dn)]}, ${d}. ${MON[m]}`+(yr?` ${y}`:''):`${WDN[dow(dn)]}, ${MON[m]} ${d}`+(yr?`, ${y}`:'')};
+const fmtS=dn=>{const [y,m,d]=ymd(dn);return DEL?`${d}. ${MON[m]} ${y}`:`${MON[m]} ${d}, ${y}`};
+const num=n=>Math.round(n).toLocaleString(DEL?'de-DE':'en-US');
+const VERS=[['NKJV','New King James Version'],['NIV','New International Version'],['ESV','English Standard Version'],['KJV','King James Version'],['NLT','New Living Translation'],['NASB','New American Standard Bible'],['CSB','Christian Standard Bible'],['AMP','Amplified Bible'],['MSG','The Message']];
+const VERS_DE=[['LUT','Lutherbibel 2017'],['ELB','Elberfelder Bibel'],['SLT','Schlachter 2000'],['HFA','Hoffnung für alle'],['NGÜ','Neue Genfer Übersetzung']];
 const STYLES=[['bible','Bible order','Genesis to Revelation, in the order of your Bible.'],['chrono','Chronological','Events in the order they happened: Psalms beside David’s life, prophets beside the kings they spoke to. The Gospels follow a harmony of the four accounts.'],['mix','Daily mix','Old Testament, New Testament, a Psalm and a few verses of Proverbs every day.'],['mcheyne','M’Cheyne-style','Four readings a day in four streams: the Old Testament once, the New Testament and Psalms twice.'],['kids','Bible stories','95 favourite Bible stories, one a day, from Creation to the new heaven and earth. Each story is kept whole and has a child-friendly title. Lovely to read together.'],['kidjesus','Jesus stories','40 stories from the life of Jesus, from the angel’s visit to Mary to Jesus going up to heaven. Short readings, perfect for bedtime.'],['preteen','The big story','164 key readings that walk through the whole Bible story, from Genesis to Revelation, with titles that show where each part fits.'],['preluke','Luke & Acts: Jesus and His church','The life of Jesus in Luke, then the adventure of the early church in Acts. About a chapter a day.'],['preprov','Proverbs for growing up','Wisdom for friends, words, work and choices: one chapter of Proverbs a day for a month.']];
 const WPMS=[[110,'Reading with a child'],[130,'Careful, with time to reflect'],[150,'Unhurried (recommended)'],[200,'Average'],[250,'Quick']];
 const wpmOpts=v=>(WPMS.some(x=>x[0]===v)?'':`<option value="${v}" selected>Your measured speed (${v} words/min)</option>`)+WPMS.map(([w,l])=>`<option value="${w}"${w===v?' selected':''}>${l} (${w} words/min)</option>`).join('');
@@ -46,7 +52,7 @@ function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout
 function presetName(books){const k=[...books].sort((a,b)=>a-b).join();const p=PRESETS.find(p=>p[1]().sort((a,b)=>a-b).join()===k);return p?p[0]:null}
 function defaults(){
   const t=T0(),[y,m]=ymd(t);
-  return {start:m===11?dnOf(y+1,0,1):t,pace:'span',span:365,dow:[1,1,1,1,1,1,1],weLoad:1,minWk:15,minWe:20,wpm:LS.get('brp.mywpm',150)||150,books:range(0,65),style:'bible',mixPs:true,mixPr:true,dPs:false,dPr:false,prMode:'verses',ver:'NIV',name:''};
+  return {start:m===11?dnOf(y+1,0,1):t,pace:'span',span:365,dow:[1,1,1,1,1,1,1],weLoad:1,minWk:15,minWe:20,wpm:LS.get('brp.mywpm',150)||150,books:range(0,65),style:'bible',mixPs:true,mixPr:true,dPs:false,dPr:false,prMode:'verses',ver:DEL?'LUT':'NKJV',name:''};
 }
 
 // ---------- builder ----------
@@ -58,7 +64,7 @@ function buildForm(){
   $('books').innerHTML=CATS.map((c,ci)=>`<div class="bgrp"><header><span>${esc(c.n)}</span><button data-cat="${ci}">All / none</button></header><div class="chips">${c.b.map(b=>`<button class="chip bk" data-book="${b}">${esc(BOOKS[b][1])}</button>`).join('')}</div></div>`).join('');
   renderQuick();
   $('styles').innerHTML=STYLES.map(([k,n,d])=>(k==='kids'?`<p class="swgrp" style="grid-column:1/-1;margin:6px 0 0">For kids (ages 6–9)</p>`:k==='preteen'?`<p class="swgrp" style="grid-column:1/-1;margin:6px 0 0">For preteens (ages 10–13)</p>`:'')+`<button class="sty${STORY_SRC[k]?' kid':''}" data-style="${k}"><b>${n}</b><span>${d}</span></button>`).join('');
-  $('ver').innerHTML=VERS.map(([c,n])=>`<option value="${c}">${esc(n)} (${c})</option>`).join('');
+  {const g=(lab,L)=>`<optgroup label="${lab}">`+L.map(([c,n])=>`<option value="${c}">${esc(n)} (${c})</option>`).join('')+'</optgroup>';const en=g('English · BibleGateway',VERS),de=g('Deutsch · bibleserver.com',VERS_DE);$('ver').innerHTML=DEL?de+en:en+de;if(![...VERS,...VERS_DE].some(x=>x[0]===F.ver))$('ver').insertAdjacentHTML('afterbegin',`<option value="${esc(F.ver)}">${esc(F.ver)}</option>`)}
 }
 function syncForm(){
   $('start').value=isoOf(F.start);
@@ -132,7 +138,7 @@ function applyQuick(i){
   toast(l+' is set up. Check the summary, then create it.');
 }
 function spanForDays(n){let k=0,d=F.start;for(;d<F.start+3653;d++){if(dayWeight(F,d)>0&&++k>=n)break}return d-F.start+1}
-const headsFor=(r,s,n=3)=>{if(isStory(s)){const t=storyTitles(r,s.style).filter(Boolean);if(t.length)return t}return readingHeads(r,n)};
+const headsFor=(r,s,n=3)=>{if(isStory(s)){const t=storyTitles(r,s.style).filter(Boolean);if(t.length)return t}return DEL?[]:readingHeads(r,n)};
 function autoName(){
   if(isStory(F)){const sp=F.pace==='span'?(SPANS.find(s=>s[0]===F.span)||[0,`${F.span} days`])[1]:`${F.minWk} min a day`;return `${SNAME[F.style]} · ${sp}`}
   const pn=presetName(F.books)||'Custom selection';
@@ -564,7 +570,7 @@ function spreadOut(){
   if(plan.end<t){toast('Your planned finish date has passed, so use “Restart from today” instead.');return}
   rebalance(plan,Math.max(t,plan.s.start),plan.end);persist(plan);renderTracker();toast(`Open readings spread over the days left. You still finish ${fmtS(plan.end)}.`);if(angelOn())angelSay({msg:'All spread out. A little each day and you’ll still finish on time!',kind:'strength'});
 }
-function link(r){return `https://www.biblegateway.com/passage/?search=${encodeURIComponent(readingLinkQuery(r))}&version=${encodeURIComponent(plan.s.ver)}`}
+function link(r){const v=plan.s.ver;if(VERS_DE.some(x=>x[0]===v)){const s=r.slice(2,5);return `https://www.bibleserver.com/${encodeURIComponent(v)}/${encodeURIComponent(BOOKS_DE[s[0]].replace('. ','.').replace('Psalmen','Psalm'))}${s[1]}${s[2]>1?'%2C'+s[2]:''}`}return `https://www.biblegateway.com/passage/?search=${encodeURIComponent(readingLinkQuery(r))}&version=${encodeURIComponent(v)}`}
 function readHtml(pi,ri){
   const p=plan.portions[pi],r=p.r[ri],ok=!!p.x[ri],trk=plan.tracks.length>1?plan.tracks[r[0]]:'';
   return `<label class="rd${ok?' ok':''}"><input type="checkbox" data-p="${pi}" data-r="${ri}"${ok?' checked':''}><span>${trk?`<span class="trk">${esc(trk)}</span>`:''}<span class="ref"><a href="${esc(link(r))}" target="_blank" rel="noopener">${esc(readingLabel(r))}</a></span><small>${esc(headsFor(r,plan.s,3).join(' · '))}</small></span></label>`;
@@ -875,11 +881,15 @@ async function setTheme(part,save=true){
   document.querySelectorAll('[data-pal]').forEach(b=>{if(b.classList.contains('sw'))b.setAttribute('aria-pressed',b.dataset.pal===t.pal)});
   if(save&&me&&sb){try{const {data}=await sb.auth.updateUser({data:{theme:t}});if(data&&data.user)me=data.user}catch(e){}}
 }
-function adoptAccountTheme(){const w=me&&me.user_metadata&&me.user_metadata.wpm;if(w>=60&&w<=450&&!LS.get('brp.mywpm',0))LS.set('brp.mywpm',w);const t=me&&me.user_metadata&&me.user_metadata.theme;if(t&&t.pal){const c=themeNow();if(c.pal!==t.pal||c.mode!==t.mode){LS.set('brp.theme',{pal:t.pal,mode:t.mode||'auto'});applyTheme(themeNow())}}}
+function setLang(l){LS.set('brp.lang',l);if(me&&sb){sb.auth.updateUser({data:{lang:l}}).finally(()=>location.reload())}else location.reload()}
+function adoptAccountLang(){const l=me&&me.user_metadata&&me.user_metadata.lang;if((l==='de'||l==='en')&&l!==LANG&&!LS.get('brp.lang',null)){LS.set('brp.lang',l);location.reload()}}
+function adoptAccountTheme(){adoptAccountLang();const w=me&&me.user_metadata&&me.user_metadata.wpm;if(w>=60&&w<=450&&!LS.get('brp.mywpm',0))LS.set('brp.mywpm',w);const t=me&&me.user_metadata&&me.user_metadata.theme;if(t&&t.pal){const c=themeNow();if(c.pal!==t.pal||c.mode!==t.mode){LS.set('brp.theme',{pal:t.pal,mode:t.mode||'auto'});applyTheme(themeNow())}}}
 function appearanceHTML(){
   const t=themeNow();
   return `<section class="appear" aria-labelledby="apH"><h2 id="apH">${ic('palette')}Appearance</h2>
-  <p class="small" style="margin:4px 0 10px">Light or dark</p>
+  ${I18N_READY?`<p class="small" style="margin:4px 0 10px">Language · Sprache</p>
+  <div class="tseg" role="group" aria-label="Language" data-noi18n><button type="button" id="langEn" aria-pressed="${!DEL}">English</button><button type="button" id="langDe" aria-pressed="${DEL}">Deutsch</button></div>`:''}
+  <p class="small" style="margin:18px 0 10px">Light or dark</p>
   <div class="tseg" role="group" aria-label="Light or dark">${MODES.map(([k,l,i])=>`<button type="button" data-mode="${k}" aria-pressed="${t.mode===k}">${ic(i)}${l}</button>`).join('')}</div>
   <p class="small" style="margin:8px 0 0">Automatic follows your phone or computer, so it turns dark at night if your device does.</p>
   <p class="small" style="margin:18px 0 0">Colour theme</p>
@@ -893,11 +903,11 @@ function wireAppearance(){
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(themeNow()))}catch(e){}
 function renderAccount(){
   const box=$('acctBody');
-  if(!me){box.innerHTML=`<h1>${ic('user')}You’re not signed in</h1><p class="lede2">Right now your plans are saved only in this browser. Create a free account to keep them safe and use them on every device.</p><div class="acts"><button class="btn pri" id="toAuth">Sign in or create account</button><button class="btn" id="exportAll">Download all my plans</button></div><label class="consent" style="display:flex;margin-top:22px;font-size:15px"><input type="checkbox" id="angelTog"${angelOn()?' checked':''}> Show the angel with encouraging verses</label>${appearanceHTML()}`;$('angelTog').addEventListener('change',e=>{LS.set('brp.angelOff',e.target.checked?0:1);angelVisible()});wireAppearance();return}
+  if(!me){box.innerHTML=`<h1>${ic('user')}You’re not signed in</h1><p class="lede2">Right now your plans are saved only in this browser. Create a free account to keep them safe and use them on every device.</p><div class="acts"><button class="btn pri" id="toAuth">Sign in or create account</button><button class="btn" id="exportAll">Download all my plans</button></div><label class="consent" style="display:flex;margin-top:22px;font-size:15px"><input type="checkbox" id="angelTog"${angelOn()?' checked':''}> Show Theora the angel with encouraging verses</label>${appearanceHTML()}`;$('angelTog').addEventListener('change',e=>{LS.set('brp.angelOff',e.target.checked?0:1);angelVisible()});wireAppearance();return}
   const md=me.user_metadata||{};
   box.innerHTML=`<h1 id="greetP"></h1><p class="lede2">Signed in as <b>${esc(me.email)}</b></p>
   <form id="nameForm" class="namef"><div><label for="fn">First name</label><input class="inp" id="fn" autocomplete="given-name" maxlength="40" value="${esc(md.first_name||'')}"></div><div><label for="ln">Last name</label><input class="inp" id="ln" autocomplete="family-name" maxlength="60" value="${esc(md.last_name||'')}"></div><button class="btn pri" type="submit">Save name</button></form>
-  <label class="consent" style="display:flex;margin-top:22px;font-size:15px"><input type="checkbox" id="angelTog"${angelOn()?' checked':''}> Show the angel with encouraging verses</label>
+  <label class="consent" style="display:flex;margin-top:22px;font-size:15px"><input type="checkbox" id="angelTog"${angelOn()?' checked':''}> Show Theora the angel with encouraging verses</label>
   ${appearanceHTML()}
   <div class="acts" style="margin-top:22px"><button class="btn" id="signOut">${ic('logout')}Sign out</button><button class="btn" id="exportAll">${ic('download')}Download all my data</button><button class="btn" id="toContact">${ic('mail')}Contact & feedback</button><button class="btn" id="acctApp">${ic('book')}About the app</button><button class="btn" id="acctAbout">${ic('heart')}Why I built this</button>${giveOn()?`<button class="btn" id="openGive">${ic('gift')}Give</button>`:''}<a class="btn" href="/privacy.html">${ic('shield')}Privacy notice</a></div>
   <p class="small" style="max-width:720px">Your plans are stored safely in your account. “Download all my data” saves a copy of your name, email and every plan to your device as one file, which you can also use with “Restore from a backup”.</p>
@@ -920,7 +930,7 @@ const PAGEV=['contact','about','aboutapp'];
 const ROUTES={'/':'plan','/new':'new','/plans':'plans','/together':'together','/account':'account','/story':'about','/about':'aboutapp','/contact':'contact'};
 const PATHS={plan:'/',new:'/new',plans:'/plans',together:'/together',account:'/account',about:'/story',aboutapp:'/about',contact:'/contact'};
 let bootView=ROUTES[location.pathname.replace(/\/+$/,'')||'/']||'plan',popping=false;
-function syncUrl(){if(popping)return;const p=PATHS[view]||'/';if(location.pathname!==p){try{history.pushState(null,'',p+(p==='/'?location.search:''))}catch(e){}}const T={plan:'',new:'New plan',plans:'My plans',together:'Together',account:'Account',about:'Why I built this',aboutapp:'About the app',contact:'Contact & feedback'}[view];document.title=(T?T+' · ':'')+'Theo’s Bible plan builder'}
+function syncUrl(){if(popping)return;const p=PATHS[view]||'/';if(location.pathname!==p){try{history.pushState(null,'',p+(p==='/'?location.search:''))}catch(e){}}const T_=T({plan:'',new:'New plan',plans:'My plans',together:'Together',account:'Account',about:'Why I built this',aboutapp:'About the app',contact:'Contact & feedback'}[view]||'');document.title=(T_?T_+' · ':'')+'Theo’s Bible plan builder'}
 document.addEventListener('click',e=>{const l=e.target.closest('a[data-route]');if(!l||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();show(ROUTES[l.getAttribute('href')]||'plan');window.scrollTo(0,0)});
 window.addEventListener('popstate',()=>{popping=true;try{show(ROUTES[location.pathname.replace(/\/+$/,'')||'/']||'plan')}finally{popping=false}window.scrollTo(0,0)});
 function show(v){
@@ -1067,6 +1077,9 @@ function bind(){
       case 'abGive':openGive(false);break;
       case 'abShare':shareApp();break;
       case 'printBtn':openPrint();break;
+      case 'langBtn':setLang(DEL?'en':'de');break;
+      case 'langEn':setLang('en');break;
+      case 'langDe':setLang('de');break;
       case 'speedTestB':openSpeed('form');break;
       case 'speedTestP':openSpeed('plan');break;
       case 'spStart':startSpeed();break;
@@ -1148,7 +1161,8 @@ async function boot(){
     else txt=await res.text();
     const D=JSON.parse(txt);BOOKS=D.BOOKS;VW=D.VW;HD=D.HD;PR=D.PR;MS=D.MS||[];
   }catch(e){$('loadMsg').textContent='The Bible index could not be loaded. Please reload the page.';return}
-  initEngine();applyTheme(themeNow());
+  setEngineLang(LANG);initEngine();applyTheme(themeNow());
+  $('langBtn').hidden=!I18N_READY;$('langBtn').textContent=DEL?'EN':'DE';$('langBtn').setAttribute('aria-label',DEL?'Switch to English':'Auf Deutsch umschalten');$('langBtn').title=DEL?'Switch to English':'Auf Deutsch umschalten';startI18n();
   if(window.__moved){const n=document.createElement('div');n.className='moved';n.innerHTML='<b>This planner has moved to <a href="https://theos-bible-plan.pages.dev">theos-bible-plan.pages.dev</a>.</b> Your plans here are saved only in this browser. Go to Account → “Download all my plans”, then open the new address and use “Restore from a backup”.';document.body.prepend(n)}
   F=Object.assign(defaults(),LS.get('brp.form',{}));if(F.wpm===200&&!F.wv){F.wpm=150;F.wv=2}
   guest=!!LS.get('brp.guest',0);

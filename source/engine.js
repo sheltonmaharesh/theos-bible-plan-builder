@@ -697,16 +697,19 @@ function rebalance(plan,from,end){
 }
 
 // ---- labels ----
-function bookName(b,one){const n=BOOKS[b][1];return one&&b===PSA?'Psalm':n}
+let ELANG='en';
+const BOOKS_DE=["1. Mose", "2. Mose", "3. Mose", "4. Mose", "5. Mose", "Josua", "Richter", "Rut", "1. Samuel", "2. Samuel", "1. Könige", "2. Könige", "1. Chronik", "2. Chronik", "Esra", "Nehemia", "Ester", "Hiob", "Psalmen", "Sprüche", "Prediger", "Hoheslied", "Jesaja", "Jeremia", "Klagelieder", "Hesekiel", "Daniel", "Hosea", "Joel", "Amos", "Obadja", "Jona", "Micha", "Nahum", "Habakuk", "Zefanja", "Haggai", "Sacharja", "Maleachi", "Matthäus", "Markus", "Lukas", "Johannes", "Apostelgeschichte", "Römer", "1. Korinther", "2. Korinther", "Galater", "Epheser", "Philipper", "Kolosser", "1. Thessalonicher", "2. Thessalonicher", "1. Timotheus", "2. Timotheus", "Titus", "Philemon", "Hebräer", "Jakobus", "1. Petrus", "2. Petrus", "1. Johannes", "2. Johannes", "3. Johannes", "Judas", "Offenbarung"];
+function setEngineLang(l){ELANG=l==='de'?'de':'en'}
+function bookName(b,one){const n=ELANG==='de'?BOOKS_DE[b]:BOOKS[b][1];return one&&b===PSA?'Psalm':n}
 function segRef(seg,link){
   const [b,c1,v1,c2,v2]=seg, full1=v1===1, full2=v2>=NV(b,c2), single=NCH(b)===1;
-  const dash=link?'-':'–';
-  if(single){ if(full1&&full2) return ''; return v1===v2?`1:${v1}`:`1:${v1}${dash}${v2}` }
+  const dash=link?'-':'–',cv=!link&&ELANG==='de'?',':':';
+  if(single){ if(full1&&full2) return ''; return v1===v2?`1${cv}${v1}`:`1${cv}${v1}${dash}${v2}` }
   if(full1&&full2) return c1===c2?`${c1}`:`${c1}${dash}${c2}`;
-  if(c1===c2) return v1===v2?`${c1}:${v1}`:`${c1}:${v1}${dash}${v2}`;
-  if(!link&&full2) return `${c1}:${v1}${dash}${c2}`;
-  if(!link&&full1) return `${c1}${dash}${c2}:${v2}`;
-  return `${c1}:${v1}${dash}${c2}:${v2}`;
+  if(c1===c2) return v1===v2?`${c1}${cv}${v1}`:`${c1}${cv}${v1}${dash}${v2}`;
+  if(!link&&full2) return `${c1}${cv}${v1}${dash}${c2}`;
+  if(!link&&full1) return `${c1}${dash}${c2}${cv}${v2}`;
+  return `${c1}${cv}${v1}${dash}${c2}${cv}${v2}`;
 }
 function segsOf(r){const s=[];for(let k=2;k<r.length;k+=5)s.push(r.slice(k,k+5));return s}
 function readingLabel(r){

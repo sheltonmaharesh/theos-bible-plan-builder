@@ -133,6 +133,8 @@ a{color:inherit}
 .sptext{font-family:var(--serif);font-size:19px;line-height:1.7;max-height:55vh;overflow:auto;padding:4px 2px}
 .sptext p{margin:0 0 12px}.sptext sup{font-family:Inter,sans-serif;font-size:11px;color:var(--mute);margin-right:3px}
 .spres{font-family:var(--serif);font-size:22px;margin:4px 0 8px}
+.langbtn{order:2;border:1px solid #ffffff55;background:#ffffff14;color:#fff;border-radius:999px;min-height:36px;padding:0 12px;font:600 13px/1 Inter,sans-serif;letter-spacing:.06em;cursor:pointer}
+.langbtn:hover{background:#ffffff26}
 </style>
 </head>
 <body>
@@ -165,6 +167,7 @@ h1 .ic,h2 .ic,h3 .ic{width:.9em;height:.9em;margin-right:.32em;color:var(--hic,v
 <header class="top band">
   <div class="wrap">
     <a class="brand" href="/story" data-route title="Why I built this" style="color:inherit;text-decoration:none"><svg width="22" height="30" viewBox="0 0 22 30" aria-hidden="true"><path d="M2 0h18v30l-9-7-9 7z" fill="var(--gold)"/></svg>Theo’s Bible plan builder</a>
+    <button type="button" class="langbtn" id="langBtn" data-noi18n></button>
     <nav id="tabs" hidden aria-label="Main"><button data-nav="today" aria-current="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18M9 15.5l2 2 4-4"/></svg><span>Today</span></button><button data-nav="readings" aria-current="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg><span>Readings</span></button><button data-nav="progress" aria-current="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg><span>Progress</span></button><button data-nav="plans" aria-current="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v17H7.5A2.5 2.5 0 0 0 5 21.5z"/><path d="M5 21.5A2.5 2.5 0 0 1 7.5 19H19M9 7h6"/></svg><span>My plans</span></button><button data-nav="together" aria-current="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5c1-3.6 3.5-5.6 6.5-5.6s5.5 2 6.5 5.6"/><path d="M15.5 4.6a3.5 3.5 0 0 1 0 6.8M17.8 15c1.9.8 3.1 2.7 3.7 5.5"/></svg><span>Together</span></button><button data-nav="account" aria-current="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.6-4 4.6-6 8-6s6.4 2 8 6"/></svg><span id=navAcctL>Account</span></button></nav>
   </div>
 </header>
@@ -685,7 +688,7 @@ h2.sec{font-size:24px;margin:30px 0 6px}
     <div class="feats">
       <div><b><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Readings that make sense</b><span>Days end where a chapter or section ends, never in the middle of a sentence, and long passages like Psalm 119 are shared out sensibly.</span></div>
       <div><b><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>Fits your week</b><span>Choose your reading days, lighter or heavier weekends, and see how many minutes each day takes before you start.</span></div>
-      <div><b><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg>Gentle encouragement</b><span>A friendly angel shares one of 50 Bible verses, cheers when you finish, and encourages you after a missed day.</span></div>
+      <div><b><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg>Gentle encouragement</b><span>Theora, a friendly angel, shares one of 50 Bible verses, cheers when you finish, and encourages you after a missed day.</span></div>
       <div><b><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Kids and preteens</b><span>Story plans with child-friendly titles and a “talk about it” question each day, plus Jesus stories, Luke & Acts, and Proverbs.</span></div>
       <div><b><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg>See your progress</b><span>A progress chart, a timeline to your finish date, your reading streak and a calendar view.</span></div>
       <div><b><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>Print it</b><span>Print your plan or save it as a PDF with a box to tick for every reading, for the fridge or your Bible.</span></div>
@@ -789,17 +792,20 @@ h2.sec{font-size:24px;margin:30px 0 6px}
 .abody{border:0;background:none;padding:0;cursor:pointer;line-height:0;filter:drop-shadow(0 6px 10px #0002)}
 .amini{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--bg);box-shadow:0 6px 18px #0002;cursor:pointer;display:grid;place-items:center;padding:0}
 .amini[hidden]{display:none}
-.abody svg{display:block;animation:agfloat 4s ease-in-out infinite}
-.m-cheer .abody svg{animation:agjump .9s ease-in-out 3,agfloat 4s ease-in-out 2.7s infinite}
-.m-sad .abody svg{animation:agfloat 6s ease-in-out infinite;transform-origin:50% 100%}
+.agfig{position:relative;display:block;width:89px;height:110px;animation:agfloat 4s ease-in-out infinite;transition:filter .4s,transform .4s}
+.agfig img{display:block;width:89px;height:110px;user-select:none}
+.m-cheer .agfig{animation:agjump .9s ease-in-out 3,agfloat 4s ease-in-out 2.7s infinite}
+.m-sad .agfig{animation:agfloat 6s ease-in-out infinite;filter:saturate(.7) brightness(.96)}
+.m-sad .agfig img{transform:rotate(-7deg) translateY(4px);transform-origin:50% 100%;transition:transform .4s}
 @keyframes agfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 @keyframes agjump{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-18px) rotate(-4deg)}70%{transform:translateY(-6px) rotate(3deg)}}
-.angel .e-cheer,.angel .e-sad,.angel .ag-arms-up,.angel .ag-sparks{display:none}
-.m-cheer .e-happy,.m-cheer .ag-book,.m-sad .e-happy{display:none}
-.m-cheer .e-cheer,.m-cheer .ag-arms-up,.m-cheer .ag-sparks,.m-sad .e-sad{display:inline}
-.m-sad .ag-halo{transform:rotate(-12deg) translateY(3px);transform-origin:60px 15px}
-.m-sad .ag-wings{transform:translateY(5px);transform-origin:60px 80px}
-.m-sad .ag-glow{opacity:.4}
+.ag-cloud,.ag-sparks{position:absolute;pointer-events:none;display:none}
+.ag-cloud{width:40px;left:-14px;top:-12px}
+.ag-sparks{width:120px;left:-16px;top:-8px}
+.m-sad .ag-cloud,.m-cheer .ag-sparks{display:block}
+.m-cheer .ag-sparks{animation:agspark 1.2s ease-in-out 3}
+@keyframes agspark{0%,100%{opacity:.2;transform:scale(.9)}50%{opacity:1;transform:scale(1.05)}}
+.abubble .aname{margin:0 30px 4px 0;font:600 13px/1.2 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--gink)}
 .abubble{position:relative;width:min(330px,calc(100vw - 40px));background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:16px 16px 10px;margin:0 6px 10px 0;box-shadow:0 14px 40px #0003;font-size:15px;line-height:1.5;max-height:min(60vh,420px);overflow:auto}
 .abubble::after{content:"";position:absolute;right:34px;bottom:-9px;width:16px;height:16px;background:var(--bg);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
 .abubble .amsg{margin:0 22px 8px 0;font-weight:600}
@@ -810,41 +816,19 @@ h2.sec{font-size:24px;margin:30px 0 6px}
 .aacts .linkbtn{font-size:13px}
 .m-sad .abubble{border-color:color-mix(in srgb,#7cc3f0 60%,var(--line))}
 .m-cheer .abubble{border-color:var(--gold)}
-@media (prefers-reduced-motion:reduce){.abody svg{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.agfig,.ag-sparks{animation:none!important}}
 
 </style>
 <div class="angel m-happy" id="angel" hidden>
   <div class="abubble" id="agBub" hidden role="status" aria-live="polite">
     <button class="x" id="agX" aria-label="Close">×</button>
+    <p class="aname" data-noi18n>Theora</p>
     <p class="amsg" id="agMsg" hidden></p>
     <blockquote id="agVerse"></blockquote><cite id="agRef"></cite>
-    <div class="aacts"><button class="linkbtn" id="agMore">Another verse</button><button class="linkbtn" id="agHide">Hide the angel</button></div>
+    <div class="aacts"><button class="linkbtn" id="agMore">Another verse</button><button class="linkbtn" id="agHide">Hide Theora</button></div>
   </div>
-  <button class="amini" id="agMini" hidden aria-label="Bring back the angel" title="Bring back the angel"><svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true"><ellipse cx="20" cy="14" rx="13" ry="4.5" fill="none" stroke="#e0ad2a" stroke-width="3.5"/><path d="M8 26 q6 -5 12 0 q6 -5 12 0" fill="none" stroke="#d9cfe6" stroke-width="3" stroke-linecap="round"/></svg></button>
-  <button class="abody" id="agBody" aria-label="Angel: tap for an encouraging verse"><svg viewBox="0 0 120 150" width="84" height="105" aria-hidden="true">
-  <defs>
-    <radialGradient id="agGlow" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#fff6d6" stop-opacity=".95"/><stop offset="1" stop-color="#fff6d6" stop-opacity="0"/></radialGradient>
-    <linearGradient id="agWing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9e2f2"/></linearGradient>
-    <linearGradient id="agGown" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--g1)"/><stop offset="1" style="stop-color:var(--g2)"/></linearGradient>
-  </defs>
-  <ellipse class="ag-glow" cx="60" cy="72" rx="58" ry="62" fill="url(#agGlow)"/>
-  <g class="ag-wings">
-    <path d="M44 74 C22 52 2 62 6 84 C9 100 26 104 36 96 C30 96 22 92 22 86 C30 90 40 88 46 82 Z" fill="url(#agWing)" stroke="#d9cfe6" stroke-width="1.5"/>
-    <path d="M76 74 C98 52 118 62 114 84 C111 100 94 104 84 96 C90 96 98 92 98 86 C90 90 80 88 74 82 Z" fill="url(#agWing)" stroke="#d9cfe6" stroke-width="1.5"/>
-  </g>
-  <path d="M42 76 Q60 66 78 76 L92 132 Q60 144 28 132 Z" fill="url(#agGown)"/>
-  <path d="M60 70 L60 138" stroke="#ffffff22" stroke-width="2"/>
-  <g class="ag-book"><path d="M44 98 Q52 94 60 98 Q68 94 76 98 L76 112 Q68 108 60 112 Q52 108 44 112 Z" fill="#fffdf6" stroke="#c9a227" stroke-width="1.5"/><path d="M60 98 V112" stroke="#c9a227" stroke-width="1.2"/><path d="M48 101 h8 M48 104 h8 M64 101 h8 M64 104 h8" stroke="#d8cfbf" stroke-width="1"/></g>
-  <g class="ag-arms-up"><path d="M44 82 Q34 70 30 58" stroke="#f3cfae" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M76 82 Q86 70 90 58" stroke="#f3cfae" stroke-width="6" stroke-linecap="round" fill="none"/></g>
-  <circle cx="60" cy="48" r="21" fill="#f6d9bb"/>
-  <path d="M39 47 Q38 26 60 25 Q82 26 81 47 Q78 35 70 33 Q66 39 58 36 Q50 40 44 36 Q40 40 39 47 Z" fill="#d79a3a"/>
-  <ellipse class="ag-halo" cx="60" cy="15" rx="20" ry="5.5" fill="none" stroke="#e0ad2a" stroke-width="4"/>
-  <circle cx="48" cy="55" r="4" fill="#f2a7a0" opacity=".55"/><circle cx="72" cy="55" r="4" fill="#f2a7a0" opacity=".55"/>
-  <g class="e-happy"><circle cx="52" cy="48" r="2.6" fill="#3a2a2a"/><circle cx="68" cy="48" r="2.6" fill="#3a2a2a"/><circle cx="53" cy="47" r=".9" fill="#fff"/><circle cx="69" cy="47" r=".9" fill="#fff"/><path d="M53 56 Q60 62 67 56" stroke="#8a3b3b" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>
-  <g class="e-cheer"><path d="M48 49 Q52 45 56 49 M64 49 Q68 45 72 49" stroke="#3a2a2a" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M52 55 Q60 66 68 55 Z" fill="#8a3b3b"/></g>
-  <g class="e-sad"><path d="M47 45 L55 41.5 M73 45 L65 41.5" stroke="#3a2a2a" stroke-width="1.8" stroke-linecap="round"/><circle cx="52" cy="49" r="2.4" fill="#3a2a2a"/><circle cx="68" cy="49" r="2.4" fill="#3a2a2a"/><path d="M54 60 Q60 55 66 60" stroke="#8a3b3b" stroke-width="2.2" fill="none" stroke-linecap="round"/><path class="ag-tear" d="M70 53 q2.5 4 0 6 q-2.5 -2 0 -6 Z" fill="#7cc3f0"/></g>
-  <g class="ag-sparks" fill="#e0ad2a"><path d="M14 30 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z"/><path d="M104 26 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6 Z"/><path d="M100 120 l1.4 3.5 3.5 1.4 -3.5 1.4 -1.4 3.5 -1.4 -3.5 -3.5 -1.4 3.5 -1.4 Z"/></g>
-</svg></button>
+  <button class="amini" id="agMini" hidden aria-label="Bring back Theora" title="Bring back Theora"><svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true"><ellipse cx="20" cy="14" rx="13" ry="4.5" fill="none" stroke="#e0ad2a" stroke-width="3.5"/><path d="M8 26 q6 -5 12 0 q6 -5 12 0" fill="none" stroke="#d9cfe6" stroke-width="3" stroke-linecap="round"/></svg></button>
+  <button class="abody" id="agBody" aria-label="Theora: tap for an encouraging verse"><span class="agfig"><svg class="ag-cloud" viewBox="0 0 60 40" aria-hidden="true"><path d="M14 30a10 10 0 0 1 2-19.8A13 13 0 0 1 41 9a10 10 0 0 1 5 21z" fill="#cfe3f5" stroke="#8fb5d8" stroke-width="2"/><path d="M20 34v4M30 34v5M40 34v4" stroke="#7cc3f0" stroke-width="2.5" stroke-linecap="round"/></svg><svg class="ag-sparks" viewBox="0 0 120 120" aria-hidden="true"><g fill="#f5c542"><path d="M18 22l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M100 14l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M104 70l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M12 76l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g></svg><picture><source srcset="/theora.webp" type="image/webp"><img src="/theora.png" alt="" width="89" height="110" draggable="false"></picture></span></button>
 </div>
 <div class="ov" id="printBox" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="prT">
   <h2 id="prT"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>Print or save as PDF</h2>
@@ -1616,16 +1600,19 @@ function rebalance(plan,from,end){
 }
 
 // ---- labels ----
-function bookName(b,one){const n=BOOKS[b][1];return one&&b===PSA?'Psalm':n}
+let ELANG='en';
+const BOOKS_DE=["1. Mose", "2. Mose", "3. Mose", "4. Mose", "5. Mose", "Josua", "Richter", "Rut", "1. Samuel", "2. Samuel", "1. Könige", "2. Könige", "1. Chronik", "2. Chronik", "Esra", "Nehemia", "Ester", "Hiob", "Psalmen", "Sprüche", "Prediger", "Hoheslied", "Jesaja", "Jeremia", "Klagelieder", "Hesekiel", "Daniel", "Hosea", "Joel", "Amos", "Obadja", "Jona", "Micha", "Nahum", "Habakuk", "Zefanja", "Haggai", "Sacharja", "Maleachi", "Matthäus", "Markus", "Lukas", "Johannes", "Apostelgeschichte", "Römer", "1. Korinther", "2. Korinther", "Galater", "Epheser", "Philipper", "Kolosser", "1. Thessalonicher", "2. Thessalonicher", "1. Timotheus", "2. Timotheus", "Titus", "Philemon", "Hebräer", "Jakobus", "1. Petrus", "2. Petrus", "1. Johannes", "2. Johannes", "3. Johannes", "Judas", "Offenbarung"];
+function setEngineLang(l){ELANG=l==='de'?'de':'en'}
+function bookName(b,one){const n=ELANG==='de'?BOOKS_DE[b]:BOOKS[b][1];return one&&b===PSA?'Psalm':n}
 function segRef(seg,link){
   const [b,c1,v1,c2,v2]=seg, full1=v1===1, full2=v2>=NV(b,c2), single=NCH(b)===1;
-  const dash=link?'-':'–';
-  if(single){ if(full1&&full2) return ''; return v1===v2?`1:${v1}`:`1:${v1}${dash}${v2}` }
+  const dash=link?'-':'–',cv=!link&&ELANG==='de'?',':':';
+  if(single){ if(full1&&full2) return ''; return v1===v2?`1${cv}${v1}`:`1${cv}${v1}${dash}${v2}` }
   if(full1&&full2) return c1===c2?`${c1}`:`${c1}${dash}${c2}`;
-  if(c1===c2) return v1===v2?`${c1}:${v1}`:`${c1}:${v1}${dash}${v2}`;
-  if(!link&&full2) return `${c1}:${v1}${dash}${c2}`;
-  if(!link&&full1) return `${c1}${dash}${c2}:${v2}`;
-  return `${c1}:${v1}${dash}${c2}:${v2}`;
+  if(c1===c2) return v1===v2?`${c1}${cv}${v1}`:`${c1}${cv}${v1}${dash}${v2}`;
+  if(!link&&full2) return `${c1}${cv}${v1}${dash}${c2}`;
+  if(!link&&full1) return `${c1}${dash}${c2}${cv}${v2}`;
+  return `${c1}${cv}${v1}${dash}${c2}${cv}${v2}`;
 }
 function segsOf(r){const s=[];for(let k=2;k<r.length;k+=5)s.push(r.slice(k,k+5));return s}
 function readingLabel(r){
@@ -1653,19 +1640,62 @@ function readingHeads(r,max=3){
   return out.slice(0,max).concat(out.length>max?[`+${out.length-max} more`]:[]);
 }
 
+// ---------- German translation layer ----------
+// The app is written in English. When German is chosen, every piece of text that appears on the
+// page is looked up here and replaced: exact sentences in I18N_DE, sentences with numbers or names
+// in I18N_RX. Anything inside an element marked data-noi18n (plan names, people, Bible text) is left
+// alone. Missing translations are collected in window.__i18nMiss so they are easy to find.
+const I18N_DE={};
+const I18N_RX=[];
+const trMiss=new Set();window.__i18nMiss=trMiss;
+function trS(s){
+  const k=s.replace(/\s+/g,' ').trim();if(!k||!/[A-Za-z]/.test(k))return s;
+  let v=I18N_DE[k];
+  if(v===undefined)for(const [re,rep] of I18N_RX){const m=k.match(re);if(m){v=typeof rep==='function'?rep(...m):k.replace(re,rep);break}}
+  if(v===undefined){trMiss.add(k);return s}
+  const lead=s.match(/^\s*/)[0],tail=s.match(/\s*$/)[0];return lead+v+tail;
+}
+const T=s=>typeof DEL!=='undefined'&&DEL?trS(String(s)):s;
+const TR_ATTR=['placeholder','title','aria-label','alt'];
+function trSkip(el){return el&&el.closest&&el.closest('[data-noi18n],script,style,textarea,#printDoc .rf')}
+function trText(n){if(trSkip(n.parentElement))return;const v=trS(n.data);if(v!==n.data)n.data=v}
+function trEl(el){
+  if(el.nodeType===3){trText(el);return}
+  if(el.nodeType!==1||trSkip(el))return;
+  for(const a of TR_ATTR){const v=el.getAttribute(a);if(v){const w=trS(v);if(w!==v)el.setAttribute(a,w)}}
+  if(el.tagName==='OPTGROUP'){const v=el.label;const w=trS(v);if(w!==v)el.label=w}
+  const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,{acceptNode:n=>n.nodeType===1&&n.matches('[data-noi18n],script,style,textarea')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  let n;while((n=w.nextNode())){if(n.nodeType===3)trText(n);else{for(const a of TR_ATTR){const v=n.getAttribute(a);if(v){const x=trS(v);if(x!==v)n.setAttribute(a,x)}}if(n.tagName==='OPTGROUP'){const v=n.label,x=trS(v);if(x!==v)n.label=x}}}
+}
+function startI18n(){
+  if(!DEL)return;
+  trEl(document.body);document.title=trS(document.title);
+  new MutationObserver(ms=>{for(const m of ms){
+    if(m.type==='characterData'){if(m.target.nodeType===3)trText(m.target)}
+    else if(m.type==='attributes'){trEl(m.target)}
+    else for(const n of m.addedNodes)trEl(n)
+  }}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:TR_ATTR});
+}
+
 // ===== App =====
 const $=id=>document.getElementById(id);
 const ic=(k,c='ic')=>`<svg class="${c}" aria-hidden="true"><use href="#i-${k}"/></svg>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const WDN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+// ---------- language: English or German ----------
+const I18N_READY=false; // switched on once the German translation is complete
+const LANG=(()=>{if(!I18N_READY)return 'en';try{const v=JSON.parse(localStorage.getItem('brp.lang')||'null');if(v==='de'||v==='en')return v}catch(e){}return /^de\b/i.test(navigator.language||'')?'de':'en'})();
+const DEL=LANG==='de';
+document.documentElement.lang=LANG;
+const MON=DEL?['Jan.','Feb.','März','Apr.','Mai','Juni','Juli','Aug.','Sep.','Okt.','Nov.','Dez.']:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONL=DEL?['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']:['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WDN=DEL?['So.','Mo.','Di.','Mi.','Do.','Fr.','Sa.']:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const ymd=dn=>{const d=new Date(dn*DAY);return [d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()]};
-const fmtD=(dn,yr)=>{const [y,m,d]=ymd(dn);return `${WDN[dow(dn)]}, ${MON[m]} ${d}`+(yr?`, ${y}`:'')};
-const fmtS=dn=>{const [y,m,d]=ymd(dn);return `${MON[m]} ${d}, ${y}`};
-const num=n=>Math.round(n).toLocaleString('en-US');
-const VERS=[['NIV','New International Version'],['ESV','English Standard Version'],['KJV','King James Version'],['NKJV','New King James Version'],['NLT','New Living Translation'],['NASB','New American Standard Bible'],['CSB','Christian Standard Bible'],['NRSVUE','NRSV Updated Edition'],['AMP','Amplified Bible'],['MSG','The Message'],['NET','New English Translation'],['WEB','World English Bible'],['LUTH1545','Luther 1545 (German)'],['SCH2000','Schlachter 2000 (German)'],['HOF','Hoffnung für Alle (German)'],['NGU-DE','Neue Genfer Übersetzung (German)'],['BG1940','Bulgarian Bible 1940'],['RVR1960','Reina-Valera 1960 (Spanish)'],['LSG','Louis Segond (French)']];
+const fmtD=(dn,yr)=>{const [y,m,d]=ymd(dn);return DEL?`${WDN[dow(dn)]}, ${d}. ${MON[m]}`+(yr?` ${y}`:''):`${WDN[dow(dn)]}, ${MON[m]} ${d}`+(yr?`, ${y}`:'')};
+const fmtS=dn=>{const [y,m,d]=ymd(dn);return DEL?`${d}. ${MON[m]} ${y}`:`${MON[m]} ${d}, ${y}`};
+const num=n=>Math.round(n).toLocaleString(DEL?'de-DE':'en-US');
+const VERS=[['NKJV','New King James Version'],['NIV','New International Version'],['ESV','English Standard Version'],['KJV','King James Version'],['NLT','New Living Translation'],['NASB','New American Standard Bible'],['CSB','Christian Standard Bible'],['AMP','Amplified Bible'],['MSG','The Message']];
+const VERS_DE=[['LUT','Lutherbibel 2017'],['ELB','Elberfelder Bibel'],['SLT','Schlachter 2000'],['HFA','Hoffnung für alle'],['NGÜ','Neue Genfer Übersetzung']];
 const STYLES=[['bible','Bible order','Genesis to Revelation, in the order of your Bible.'],['chrono','Chronological','Events in the order they happened: Psalms beside David’s life, prophets beside the kings they spoke to. The Gospels follow a harmony of the four accounts.'],['mix','Daily mix','Old Testament, New Testament, a Psalm and a few verses of Proverbs every day.'],['mcheyne','M’Cheyne-style','Four readings a day in four streams: the Old Testament once, the New Testament and Psalms twice.'],['kids','Bible stories','95 favourite Bible stories, one a day, from Creation to the new heaven and earth. Each story is kept whole and has a child-friendly title. Lovely to read together.'],['kidjesus','Jesus stories','40 stories from the life of Jesus, from the angel’s visit to Mary to Jesus going up to heaven. Short readings, perfect for bedtime.'],['preteen','The big story','164 key readings that walk through the whole Bible story, from Genesis to Revelation, with titles that show where each part fits.'],['preluke','Luke & Acts: Jesus and His church','The life of Jesus in Luke, then the adventure of the early church in Acts. About a chapter a day.'],['preprov','Proverbs for growing up','Wisdom for friends, words, work and choices: one chapter of Proverbs a day for a month.']];
 const WPMS=[[110,'Reading with a child'],[130,'Careful, with time to reflect'],[150,'Unhurried (recommended)'],[200,'Average'],[250,'Quick']];
 const wpmOpts=v=>(WPMS.some(x=>x[0]===v)?'':`<option value="${v}" selected>Your measured speed (${v} words/min)</option>`)+WPMS.map(([w,l])=>`<option value="${w}"${w===v?' selected':''}>${l} (${w} words/min)</option>`).join('');
@@ -1701,7 +1731,7 @@ function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout
 function presetName(books){const k=[...books].sort((a,b)=>a-b).join();const p=PRESETS.find(p=>p[1]().sort((a,b)=>a-b).join()===k);return p?p[0]:null}
 function defaults(){
   const t=T0(),[y,m]=ymd(t);
-  return {start:m===11?dnOf(y+1,0,1):t,pace:'span',span:365,dow:[1,1,1,1,1,1,1],weLoad:1,minWk:15,minWe:20,wpm:LS.get('brp.mywpm',150)||150,books:range(0,65),style:'bible',mixPs:true,mixPr:true,dPs:false,dPr:false,prMode:'verses',ver:'NIV',name:''};
+  return {start:m===11?dnOf(y+1,0,1):t,pace:'span',span:365,dow:[1,1,1,1,1,1,1],weLoad:1,minWk:15,minWe:20,wpm:LS.get('brp.mywpm',150)||150,books:range(0,65),style:'bible',mixPs:true,mixPr:true,dPs:false,dPr:false,prMode:'verses',ver:DEL?'LUT':'NKJV',name:''};
 }
 
 // ---------- builder ----------
@@ -1713,7 +1743,7 @@ function buildForm(){
   $('books').innerHTML=CATS.map((c,ci)=>`<div class="bgrp"><header><span>${esc(c.n)}</span><button data-cat="${ci}">All / none</button></header><div class="chips">${c.b.map(b=>`<button class="chip bk" data-book="${b}">${esc(BOOKS[b][1])}</button>`).join('')}</div></div>`).join('');
   renderQuick();
   $('styles').innerHTML=STYLES.map(([k,n,d])=>(k==='kids'?`<p class="swgrp" style="grid-column:1/-1;margin:6px 0 0">For kids (ages 6–9)</p>`:k==='preteen'?`<p class="swgrp" style="grid-column:1/-1;margin:6px 0 0">For preteens (ages 10–13)</p>`:'')+`<button class="sty${STORY_SRC[k]?' kid':''}" data-style="${k}"><b>${n}</b><span>${d}</span></button>`).join('');
-  $('ver').innerHTML=VERS.map(([c,n])=>`<option value="${c}">${esc(n)} (${c})</option>`).join('');
+  {const g=(lab,L)=>`<optgroup label="${lab}">`+L.map(([c,n])=>`<option value="${c}">${esc(n)} (${c})</option>`).join('')+'</optgroup>';const en=g('English · BibleGateway',VERS),de=g('Deutsch · bibleserver.com',VERS_DE);$('ver').innerHTML=DEL?de+en:en+de;if(![...VERS,...VERS_DE].some(x=>x[0]===F.ver))$('ver').insertAdjacentHTML('afterbegin',`<option value="${esc(F.ver)}">${esc(F.ver)}</option>`)}
 }
 function syncForm(){
   $('start').value=isoOf(F.start);
@@ -1787,7 +1817,7 @@ function applyQuick(i){
   toast(l+' is set up. Check the summary, then create it.');
 }
 function spanForDays(n){let k=0,d=F.start;for(;d<F.start+3653;d++){if(dayWeight(F,d)>0&&++k>=n)break}return d-F.start+1}
-const headsFor=(r,s,n=3)=>{if(isStory(s)){const t=storyTitles(r,s.style).filter(Boolean);if(t.length)return t}return readingHeads(r,n)};
+const headsFor=(r,s,n=3)=>{if(isStory(s)){const t=storyTitles(r,s.style).filter(Boolean);if(t.length)return t}return DEL?[]:readingHeads(r,n)};
 function autoName(){
   if(isStory(F)){const sp=F.pace==='span'?(SPANS.find(s=>s[0]===F.span)||[0,`${F.span} days`])[1]:`${F.minWk} min a day`;return `${SNAME[F.style]} · ${sp}`}
   const pn=presetName(F.books)||'Custom selection';
@@ -2219,7 +2249,7 @@ function spreadOut(){
   if(plan.end<t){toast('Your planned finish date has passed, so use “Restart from today” instead.');return}
   rebalance(plan,Math.max(t,plan.s.start),plan.end);persist(plan);renderTracker();toast(`Open readings spread over the days left. You still finish ${fmtS(plan.end)}.`);if(angelOn())angelSay({msg:'All spread out. A little each day and you’ll still finish on time!',kind:'strength'});
 }
-function link(r){return `https://www.biblegateway.com/passage/?search=${encodeURIComponent(readingLinkQuery(r))}&version=${encodeURIComponent(plan.s.ver)}`}
+function link(r){const v=plan.s.ver;if(VERS_DE.some(x=>x[0]===v)){const s=r.slice(2,5);return `https://www.bibleserver.com/${encodeURIComponent(v)}/${encodeURIComponent(BOOKS_DE[s[0]].replace('. ','.').replace('Psalmen','Psalm'))}${s[1]}${s[2]>1?'%2C'+s[2]:''}`}return `https://www.biblegateway.com/passage/?search=${encodeURIComponent(readingLinkQuery(r))}&version=${encodeURIComponent(v)}`}
 function readHtml(pi,ri){
   const p=plan.portions[pi],r=p.r[ri],ok=!!p.x[ri],trk=plan.tracks.length>1?plan.tracks[r[0]]:'';
   return `<label class="rd${ok?' ok':''}"><input type="checkbox" data-p="${pi}" data-r="${ri}"${ok?' checked':''}><span>${trk?`<span class="trk">${esc(trk)}</span>`:''}<span class="ref"><a href="${esc(link(r))}" target="_blank" rel="noopener">${esc(readingLabel(r))}</a></span><small>${esc(headsFor(r,plan.s,3).join(' · '))}</small></span></label>`;
@@ -2530,11 +2560,15 @@ async function setTheme(part,save=true){
   document.querySelectorAll('[data-pal]').forEach(b=>{if(b.classList.contains('sw'))b.setAttribute('aria-pressed',b.dataset.pal===t.pal)});
   if(save&&me&&sb){try{const {data}=await sb.auth.updateUser({data:{theme:t}});if(data&&data.user)me=data.user}catch(e){}}
 }
-function adoptAccountTheme(){const w=me&&me.user_metadata&&me.user_metadata.wpm;if(w>=60&&w<=450&&!LS.get('brp.mywpm',0))LS.set('brp.mywpm',w);const t=me&&me.user_metadata&&me.user_metadata.theme;if(t&&t.pal){const c=themeNow();if(c.pal!==t.pal||c.mode!==t.mode){LS.set('brp.theme',{pal:t.pal,mode:t.mode||'auto'});applyTheme(themeNow())}}}
+function setLang(l){LS.set('brp.lang',l);if(me&&sb){sb.auth.updateUser({data:{lang:l}}).finally(()=>location.reload())}else location.reload()}
+function adoptAccountLang(){const l=me&&me.user_metadata&&me.user_metadata.lang;if((l==='de'||l==='en')&&l!==LANG&&!LS.get('brp.lang',null)){LS.set('brp.lang',l);location.reload()}}
+function adoptAccountTheme(){adoptAccountLang();const w=me&&me.user_metadata&&me.user_metadata.wpm;if(w>=60&&w<=450&&!LS.get('brp.mywpm',0))LS.set('brp.mywpm',w);const t=me&&me.user_metadata&&me.user_metadata.theme;if(t&&t.pal){const c=themeNow();if(c.pal!==t.pal||c.mode!==t.mode){LS.set('brp.theme',{pal:t.pal,mode:t.mode||'auto'});applyTheme(themeNow())}}}
 function appearanceHTML(){
   const t=themeNow();
   return `<section class="appear" aria-labelledby="apH"><h2 id="apH">${ic('palette')}Appearance</h2>
-  <p class="small" style="margin:4px 0 10px">Light or dark</p>
+  ${I18N_READY?`<p class="small" style="margin:4px 0 10px">Language · Sprache</p>
+  <div class="tseg" role="group" aria-label="Language" data-noi18n><button type="button" id="langEn" aria-pressed="${!DEL}">English</button><button type="button" id="langDe" aria-pressed="${DEL}">Deutsch</button></div>`:''}
+  <p class="small" style="margin:18px 0 10px">Light or dark</p>
   <div class="tseg" role="group" aria-label="Light or dark">${MODES.map(([k,l,i])=>`<button type="button" data-mode="${k}" aria-pressed="${t.mode===k}">${ic(i)}${l}</button>`).join('')}</div>
   <p class="small" style="margin:8px 0 0">Automatic follows your phone or computer, so it turns dark at night if your device does.</p>
   <p class="small" style="margin:18px 0 0">Colour theme</p>
@@ -2548,11 +2582,11 @@ function wireAppearance(){
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(themeNow()))}catch(e){}
 function renderAccount(){
   const box=$('acctBody');
-  if(!me){box.innerHTML=`<h1>${ic('user')}You’re not signed in</h1><p class="lede2">Right now your plans are saved only in this browser. Create a free account to keep them safe and use them on every device.</p><div class="acts"><button class="btn pri" id="toAuth">Sign in or create account</button><button class="btn" id="exportAll">Download all my plans</button></div><label class="consent" style="display:flex;margin-top:22px;font-size:15px"><input type="checkbox" id="angelTog"${angelOn()?' checked':''}> Show the angel with encouraging verses</label>${appearanceHTML()}`;$('angelTog').addEventListener('change',e=>{LS.set('brp.angelOff',e.target.checked?0:1);angelVisible()});wireAppearance();return}
+  if(!me){box.innerHTML=`<h1>${ic('user')}You’re not signed in</h1><p class="lede2">Right now your plans are saved only in this browser. Create a free account to keep them safe and use them on every device.</p><div class="acts"><button class="btn pri" id="toAuth">Sign in or create account</button><button class="btn" id="exportAll">Download all my plans</button></div><label class="consent" style="display:flex;margin-top:22px;font-size:15px"><input type="checkbox" id="angelTog"${angelOn()?' checked':''}> Show Theora the angel with encouraging verses</label>${appearanceHTML()}`;$('angelTog').addEventListener('change',e=>{LS.set('brp.angelOff',e.target.checked?0:1);angelVisible()});wireAppearance();return}
   const md=me.user_metadata||{};
   box.innerHTML=`<h1 id="greetP"></h1><p class="lede2">Signed in as <b>${esc(me.email)}</b></p>
   <form id="nameForm" class="namef"><div><label for="fn">First name</label><input class="inp" id="fn" autocomplete="given-name" maxlength="40" value="${esc(md.first_name||'')}"></div><div><label for="ln">Last name</label><input class="inp" id="ln" autocomplete="family-name" maxlength="60" value="${esc(md.last_name||'')}"></div><button class="btn pri" type="submit">Save name</button></form>
-  <label class="consent" style="display:flex;margin-top:22px;font-size:15px"><input type="checkbox" id="angelTog"${angelOn()?' checked':''}> Show the angel with encouraging verses</label>
+  <label class="consent" style="display:flex;margin-top:22px;font-size:15px"><input type="checkbox" id="angelTog"${angelOn()?' checked':''}> Show Theora the angel with encouraging verses</label>
   ${appearanceHTML()}
   <div class="acts" style="margin-top:22px"><button class="btn" id="signOut">${ic('logout')}Sign out</button><button class="btn" id="exportAll">${ic('download')}Download all my data</button><button class="btn" id="toContact">${ic('mail')}Contact & feedback</button><button class="btn" id="acctApp">${ic('book')}About the app</button><button class="btn" id="acctAbout">${ic('heart')}Why I built this</button>${giveOn()?`<button class="btn" id="openGive">${ic('gift')}Give</button>`:''}<a class="btn" href="/privacy.html">${ic('shield')}Privacy notice</a></div>
   <p class="small" style="max-width:720px">Your plans are stored safely in your account. “Download all my data” saves a copy of your name, email and every plan to your device as one file, which you can also use with “Restore from a backup”.</p>
@@ -2575,7 +2609,7 @@ const PAGEV=['contact','about','aboutapp'];
 const ROUTES={'/':'plan','/new':'new','/plans':'plans','/together':'together','/account':'account','/story':'about','/about':'aboutapp','/contact':'contact'};
 const PATHS={plan:'/',new:'/new',plans:'/plans',together:'/together',account:'/account',about:'/story',aboutapp:'/about',contact:'/contact'};
 let bootView=ROUTES[location.pathname.replace(/\/+$/,'')||'/']||'plan',popping=false;
-function syncUrl(){if(popping)return;const p=PATHS[view]||'/';if(location.pathname!==p){try{history.pushState(null,'',p+(p==='/'?location.search:''))}catch(e){}}const T={plan:'',new:'New plan',plans:'My plans',together:'Together',account:'Account',about:'Why I built this',aboutapp:'About the app',contact:'Contact & feedback'}[view];document.title=(T?T+' · ':'')+'Theo’s Bible plan builder'}
+function syncUrl(){if(popping)return;const p=PATHS[view]||'/';if(location.pathname!==p){try{history.pushState(null,'',p+(p==='/'?location.search:''))}catch(e){}}const T_=T({plan:'',new:'New plan',plans:'My plans',together:'Together',account:'Account',about:'Why I built this',aboutapp:'About the app',contact:'Contact & feedback'}[view]||'');document.title=(T_?T_+' · ':'')+'Theo’s Bible plan builder'}
 document.addEventListener('click',e=>{const l=e.target.closest('a[data-route]');if(!l||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();show(ROUTES[l.getAttribute('href')]||'plan');window.scrollTo(0,0)});
 window.addEventListener('popstate',()=>{popping=true;try{show(ROUTES[location.pathname.replace(/\/+$/,'')||'/']||'plan')}finally{popping=false}window.scrollTo(0,0)});
 function show(v){
@@ -2722,6 +2756,9 @@ function bind(){
       case 'abGive':openGive(false);break;
       case 'abShare':shareApp();break;
       case 'printBtn':openPrint();break;
+      case 'langBtn':setLang(DEL?'en':'de');break;
+      case 'langEn':setLang('en');break;
+      case 'langDe':setLang('de');break;
       case 'speedTestB':openSpeed('form');break;
       case 'speedTestP':openSpeed('plan');break;
       case 'spStart':startSpeed();break;
@@ -2803,7 +2840,8 @@ async function boot(){
     else txt=await res.text();
     const D=JSON.parse(txt);BOOKS=D.BOOKS;VW=D.VW;HD=D.HD;PR=D.PR;MS=D.MS||[];
   }catch(e){$('loadMsg').textContent='The Bible index could not be loaded. Please reload the page.';return}
-  initEngine();applyTheme(themeNow());
+  setEngineLang(LANG);initEngine();applyTheme(themeNow());
+  $('langBtn').hidden=!I18N_READY;$('langBtn').textContent=DEL?'EN':'DE';$('langBtn').setAttribute('aria-label',DEL?'Switch to English':'Auf Deutsch umschalten');$('langBtn').title=DEL?'Switch to English':'Auf Deutsch umschalten';startI18n();
   if(window.__moved){const n=document.createElement('div');n.className='moved';n.innerHTML='<b>This planner has moved to <a href="https://theos-bible-plan.pages.dev">theos-bible-plan.pages.dev</a>.</b> Your plans here are saved only in this browser. Go to Account → “Download all my plans”, then open the new address and use “Restore from a backup”.';document.body.prepend(n)}
   F=Object.assign(defaults(),LS.get('brp.form',{}));if(F.wpm===200&&!F.wv){F.wpm=150;F.wv=2}
   guest=!!LS.get('brp.guest',0);
