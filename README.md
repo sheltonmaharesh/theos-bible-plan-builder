@@ -18,7 +18,7 @@ Build a Bible reading plan that fits your life, then tick it off day by day.
 |---|---|
 | [Design document](docs/DESIGN.md) | Features, how plans are built and split, tracking, data model, saving, backups, privacy, tests, limits, next steps |
 | [Architecture](docs/ARCHITECTURE.md) | Diagrams: system overview, inside the page, building a plan, saving a tick, database, deployment |
-| [Setup and operations](docs/OPERATIONS.md) | Supabase and Netlify setup, making changes, backups, keeping it running, privacy duties |
+| [Setup and operations](docs/OPERATIONS.md) | Supabase and Cloudflare Pages setup, making changes, backups, keeping it running, privacy duties |
 | [Database setup](supabase/schema.sql) | The SQL to run once in Supabase |
 | [Privacy notice](privacy.html) | What is stored and why, for readers |
 
@@ -31,7 +31,7 @@ bible-data.json       Bible index: words, headings, paragraphs per verse (no Bib
 supabase.js           Supabase client library 2.120.0 (served locally, no CDN)
 qrcode.js             QR code library 1.5.2 for the bank-transfer code
 fonts/                Literata and Inter (served locally, no Google Fonts)
-netlify.toml          hosting settings
+_headers              hosting settings (Cloudflare Pages)
 supabase/schema.sql   tables (plans, feedback, progress, groups, partners), privacy rules, functions
 source/               template.html, engine.js, app.js, build.py, tools/build_bible_data.py
 docs/                 design, architecture, operations
@@ -42,7 +42,7 @@ docs/                 design, architecture, operations
 ```bash
 # edit source/template.html, source/engine.js or source/app.js, then:
 python3 source/build.py
-git commit -am "Describe the change" && git push    # Netlify publishes automatically
+git commit -am "Describe the change" && git push    # Cloudflare Pages publishes automatically
 ```
 
 ## Credits

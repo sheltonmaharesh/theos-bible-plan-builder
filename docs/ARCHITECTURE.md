@@ -4,7 +4,7 @@ How the pieces fit together. For what the planner does and why, see the [design 
 
 ## 1. The big picture
 
-The website is a set of plain files with no server code of its own. Everything (building plans, tracking, charts) runs in the reader’s browser. Two outside services are used: **Netlify** serves the files, and **Supabase** handles sign-in and stores each person’s plans.
+The website is a set of plain files with no server code of its own. Everything (building plans, tracking, charts) runs in the reader’s browser. Two outside services are used: **Cloudflare Pages** serves the files, and **Supabase** handles sign-in and stores each person’s plans.
 
 ```mermaid
 flowchart LR
@@ -17,7 +17,7 @@ flowchart LR
     cache[("Browser storage<br/>localStorage")]
   end
 
-  subgraph netlify["Netlify (static hosting)"]
+  subgraph hosting["Cloudflare Pages (static hosting)"]
     files["index.html · privacy.html<br/>bible-data.json · supabase.js · fonts"]
   end
 
@@ -33,10 +33,10 @@ flowchart LR
   ui <--> engine
   ui <--> sync
   sync <--> cache
-  netlify -- "page and data files" --> browser
+  hosting -- "page and data files" --> browser
   sync -- "sign in / sign up" --> auth
   sync -- "read and save plans" --> db
-  github -- "every push deploys" --> netlify
+  github -- "every push deploys" --> hosting
   ui -.->|"Read links"| bg
 ```
 
@@ -207,15 +207,15 @@ flowchart LR
   dev["Changes<br/>(source/ files)"] --> build["python3 source/build.py<br/>→ index.html"]
   build --> push["git push to main"]
   push --> gh[("GitHub")]
-  gh --> nl["Netlify<br/>publishes the repository root<br/>(no build step)"]
-  nl --> site(["theos-bible-plan.netlify.app"])
+  gh --> nl["Cloudflare Pages<br/>publishes the repository root<br/>(no build step)"]
+  nl --> site(["theos-bible-plan.pages.dev"])
 ```
 
-Settings are in [`netlify.toml`](../netlify.toml). Setup steps, URL settings and backups are in [Operations](OPERATIONS.md).
+Security headers and caching are in [`_headers`](../_headers). Setup steps, URL settings and backups are in [Operations](OPERATIONS.md).
 
 ## 7. Why this shape
 
-- **No server of our own:** nothing to run, patch or pay for. Supabase and Netlify free plans cover a church easily.
+- **No server of our own:** nothing to run, patch or pay for. Supabase and Cloudflare Pages free plans cover a church easily; Cloudflare has no visitor or bandwidth limit for static files.
 - **Engine in the browser:** plans build in a fraction of a second and the preview updates as you type. The same engine will work inside phone apps later.
 - **One JSON row per plan:** saving and loading a plan is one request, editing and re-planning are simple, and a backup file is the same JSON.
 - **Browser copy first:** ticks never wait for the network.

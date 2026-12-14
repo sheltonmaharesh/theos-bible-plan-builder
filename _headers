@@ -1,0 +1,9 @@
+# Cloudflare Pages: security headers for every page, and caching for the Bible data.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/bible-data.json
+  Cache-Control: public, max-age=86400

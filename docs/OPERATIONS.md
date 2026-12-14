@@ -9,23 +9,29 @@ How to set the site up, keep it running, update it and back it up.
 1. Create a project at supabase.com in the region **Central EU (Frankfurt)**. Turn on “Enable Data API” and “Enable RLS on new tables automatically”. Keep the database password in a password manager.
 2. **SQL Editor → New query**: paste [`supabase/schema.sql`](../supabase/schema.sql) and click **Run**. It should say “Success. No rows returned”. (If you set up an earlier version, run only the new parts: the *Contact & feedback* block and the *Groups and accountability partners* block.)
 3. **Authentication → URL Configuration**:
-   - **Site URL**: the website address, e.g. `https://theos-bible-plan.netlify.app`
+   - **Site URL**: the website address, e.g. `https://theos-bible-plan.pages.dev`
    - **Redirect URLs**: add the same address followed by `/**`
    Without this, the confirm-email and reset-password links go to `localhost:3000`.
 4. The website uses only the **Project URL** and the **publishable key**. Both are in `source/app.js` (`SB_URL`, `SB_KEY`) and are safe to be public. **Never** put the secret / service_role key or the database password in the website or the repository.
 
-### Netlify (website)
+### Cloudflare Pages (website)
 
-1. Sign up at netlify.com with GitHub.
-2. **Add new project → Import an existing project → GitHub →** `theos-bible-plan-builder`. Leave the build settings empty (no build command; publish the root). `netlify.toml` already says this.
-3. Rename the project (e.g. `theos-bible-plan`) to get `theos-bible-plan.netlify.app`.
-4. Optional: a custom domain under **Domain management**. Then update the Supabase URL settings to the new address.
+The site is plain files with no build step, so it is served free by Cloudflare Pages (unlimited visitors and bandwidth, up to 500 publishes a month).
+
+1. Sign up at cloudflare.com.
+2. **Workers & Pages → Create → Pages → Import an existing Git repository → GitHub →** `theos-bible-plan-builder`.
+3. Project name: e.g. `theos-bible-plan` (gives `theos-bible-plan.pages.dev`). Framework preset **None**, build command **empty**, build output directory **`/`**. Click **Save and Deploy**.
+4. Security headers and caching come from the [`_headers`](../_headers) file.
+5. Update the Supabase **URL Configuration** to the new address (section above).
+6. Optional: a custom domain under the Pages project → **Custom domains**. Then update the Supabase URL settings again.
+
+*History:* the site was first on Netlify. Its free plan charges 15 credits for every publish (300 a month) and pauses the site when credits run out, which is why it moved.
 
 ## 2. Making changes
 
 1. Edit the files in `source/`.
 2. Run `python3 source/build.py` to rebuild `index.html`.
-3. Commit and push to `main`. Netlify publishes the new version within a minute or two.
+3. Commit and push to `main`. Cloudflare publishes the new version within a minute or two. Save up changes and push them together: each push is one publish.
 
 The Bible index (`bible-data.json`) only changes if the splitting data is improved: see `source/tools/build_bible_data.py`.
 
