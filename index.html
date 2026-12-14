@@ -125,6 +125,7 @@ a{color:inherit}
 <style>
 .hero{background:var(--ox);color:#fff;padding-top:8px}
 .hero h1{font-size:clamp(32px,5vw,52px);max-width:16ch}
+.editnote{background:#ffffff1a;border-left:4px solid var(--gold);padding:10px 14px;border-radius:8px;max-width:62ch;margin:14px 0 0;color:#fff}
 .hero .lede{color:#f1dbe0;max-width:62ch;margin:12px 0 0}
 .sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:28px}
 .sum div{border-top:1px solid #ffffff40;padding-top:10px}
@@ -180,7 +181,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--ox);flex:none;mar
   <section class="hero band">
     <div class="wrap">
       <p class="greet" id="greetB" hidden></p>
-      <h1>Build your Bible reading plan</h1>
+      <h1 id="bTitle">Build your Bible reading plan</h1>
+      <p class="editnote" id="editNote" hidden></p>
       <p class="lede">Set your timeline, pick your books and choose an order. Readings are cut at chapter ends and section breaks, never mid-story when it can be helped.</p>
       <div class="sum" id="sum"></div>
     </div>
@@ -193,7 +195,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--ox);flex:none;mar
         <h2><i>1</i>Timeline</h2>
         <p class="hint">When you start, how fast you go, and which days you read.</p>
         <div class="fld">
-          <label for="start">Start date</label>
+          <label for="start" id="startL">Start date</label>
           <input class="inp" type="date" id="start">
           <div class="chips" style="margin-top:8px"><button class="chip" data-start="today">Today</button><button class="chip" data-start="monday">Next Monday</button><button class="chip" data-start="jan1">1 January</button></div>
         </div>
@@ -245,7 +247,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--ox);flex:none;mar
         <div class="loadbar" id="loadbar" aria-hidden="true"></div>
         <p class="small" id="loadLegend"></p>
         <p id="warn" class="err" hidden></p>
-        <div class="create"><button class="btn pri" id="createBtn">Create my plan</button><span class="small" id="createNote"></span></div>
+        <div class="create"><button class="btn pri" id="createBtn">Create my plan</button><button class="btn" id="editCancel" hidden>Cancel</button><span class="small" id="createNote"></span></div>
         <p class="small" style="margin-top:18px">Started a plan on another device? <button class="btn" id="restoreOpen2" style="min-height:40px;margin-left:6px">Restore from a backup</button></p>
       </div>
       <div>
@@ -293,6 +295,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--ox);flex:none;mar
         <p class="greet"><span id="greetT" hidden></span> <button class="linkbtn" id="nameAsk" data-nav="account" hidden style="color:#f1dbe0;padding:0">Add your name so we can greet you</button></p>
         <h1 class="name" id="tName" contenteditable="plaintext-only" spellcheck="false" aria-label="Plan name, tap to rename"></h1>
         <p class="meta" id="tMeta"></p>
+        <button class="btn ghost" id="editPlan" style="margin-top:12px;min-height:40px">Edit plan</button>
         <div class="big"><b id="tPct">0%</b><span id="tPctSub"></span></div>
         <div class="figs" id="tFigs"></div>
       </div>
@@ -399,7 +402,9 @@ details.mo>summary .mbar i{display:block;height:100%;background:var(--gold)}
 .phead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
 .phead h1{margin-right:auto}
 #plansList{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
-.pcard{display:flex;flex-direction:column;gap:8px;text-align:left;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--bg);cursor:pointer;color:inherit}
+.pcard{display:flex;flex-direction:column;gap:10px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
+.pcard .po{display:flex;flex-direction:column;gap:8px;text-align:left;border:0;background:none;padding:0;cursor:pointer;color:inherit}
+.pact{display:flex;gap:8px}.pact .btn{min-height:38px;font-size:14px}
 .pcard:hover{border-color:var(--ox)}
 .pcard.cur{box-shadow:inset 0 0 0 2px var(--ox)}
 .pcard .pn{font-family:var(--serif);font-weight:650;font-size:21px;line-height:1.2}
@@ -658,8 +663,24 @@ function buildPortions(tracks,days,wts){
   return portions;
 }
 
-function generate(s){
-  const tracks=tracksFor(s);
+// remove verses already read (keys "book:chapter:verse") from a passage list, keeping the rest in order
+function subtractRead(ps,read){
+  if(!read||!read.size)return ps;
+  const out=[];
+  for(const [b,c1,v1,c2,v2] of ps){
+    let run=null;
+    for(let c=c1;c<=c2;c++){const a=c===c1?v1:1,z=c===c2?v2:NV(b,c);
+      for(let v=a;v<=z;v++){
+        if(read.has(b+':'+c+':'+v)){if(run){out.push(run);run=null}}
+        else if(run){run[3]=c;run[4]=v}else run=[b,c,v,c,v];
+      }}
+    if(run)out.push(run);
+  }
+  return out;
+}
+function generate(s,read){
+  const tracks=tracksFor(s).map(t=>({n:t.n,p:subtractRead(t.p,read)})).filter(t=>t.p.length);
+  if(read&&read.size&&!tracks.length) return {error:'You have already read everything in these books.'};
   const total=tracks.reduce((a,t)=>a+passageWords(t.p),0);
   if(!total) return {error:'Pick at least one book.'};
   if(!s.dow.some(Boolean)) return {error:'Pick at least one reading day.'};
@@ -798,9 +819,9 @@ function syncForm(){
   $('dailyNote').textContent=on.length?`${on.join(' and ')} ${on.length>1?'are':'is'} read only in ${on.length>1?'their':'its'} own short daily reading, never again as a full reading in the ${mix?'Old Testament':'main reading'}.`:mix?'Psalms and Proverbs are read as part of the Old Testament.':'Tick these to add a short Psalm or Proverbs reading to every day.';
   $('ver').value=F.ver;$('pname').value=F.name;
 }
-function changed(){LS.set('brp.form',F);syncForm();clearTimeout(tmr);tmr=setTimeout(preview,120)}
+function changed(){if(!editing)LS.set('brp.form',F);syncForm();clearTimeout(tmr);tmr=setTimeout(preview,120)}
 function preview(){
-  last=generate(F);
+  last=generate(F,editing?editing.read:null);
   const sum=$('sum'),pv=$('pv'),warn=$('warn');
   if(last.error){sum.innerHTML=`<div><b>—</b><span>${esc(last.error)}</span></div>`;pv.innerHTML='';$('loadbar').innerHTML='';warn.hidden=false;warn.textContent=last.error;$('createBtn').disabled=true;return}
   $('createBtn').disabled=false;
@@ -831,9 +852,50 @@ function autoName(){
   const ex=F.style!=='mix'&&F.style!=='mcheyne'?[F.dPs&&'daily Psalm',F.dPr&&'daily Proverbs'].filter(Boolean):[];
   return `${pn} · ${SNAME[F.style]}${ex.length?' + '+ex.join(' & '):''} · ${sp}`;
 }
+// ---------- edit a plan: keep what was read, re-plan the rest ----------
+let editing=null;
+const COSMETIC=['name','ver'];
+function readSetOf(p){const s=new Set();let n=0;
+  for(const q of p.portions)q.r.forEach((r,i)=>{if(!q.x[i])return;n++;for(let k=2;k<r.length;k+=5){const [b,c1,v1,c2,v2]=r.slice(k,k+5);for(let c=c1;c<=c2;c++){const a=c===c1?v1:1,z=c===c2?v2:NV(b,c);for(let v=a;v<=z;v++)s.add(b+':'+c+':'+v)}}});
+  return {s,n}}
+function startEdit(id){
+  const p=plans[id];if(!p)return;const t=T0(),{s,n}=readSetOf(p),tot=p.portions.reduce((a,q)=>a+q.r.length,0);
+  F=Object.assign(defaults(),JSON.parse(JSON.stringify(p.s)));const wasAuto=autoName()===p.name;F.name=wasAuto?'':p.name;
+  const started=n>0||t>=p.s.start;
+  if(started){const from=Math.max(t,p.s.start);F.span=Math.max(1,(F.start+F.span)-from);F.start=from}
+  editing={id,read:s,n,tot,started};
+  show('new');window.scrollTo(0,0);
+}
+function setBuilderMode(){
+  const ed=!!editing;
+  $('bTitle').textContent=ed?'Edit your plan':'Build your Bible reading plan';
+  $('editNote').hidden=!ed;$('editCancel').hidden=!ed;
+  $('createBtn').textContent=ed?'Save changes':'Create my plan';
+  $('startL').textContent=ed&&editing.started?'Continue from':'Start date';
+  if(ed)$('editNote').textContent=editing.n?`You have read ${editing.n} of ${editing.tot} readings. They stay ticked. Only what you haven’t read yet is planned again with the settings below${editing.started?', starting from the date you choose':''}.`:'Nothing is ticked yet, so the whole plan is made again with the settings below.';
+}
+function applyEdit(){
+  const old=plans[editing.id];if(!old){editing=null;return}
+  const sameCore=Object.keys(F).every(k=>COSMETIC.includes(k)||JSON.stringify(F[k])===JSON.stringify(old.s[k]));
+  if(sameCore){old.name=F.name.trim()||old.name;old.s.ver=F.ver;persist(old);editing=null;cur=old.id;show('plan');toast('Plan updated');return}
+  const sel=new Set(F.books),tracks=last.tracks.slice(),hist=[];
+  for(const q of old.portions){const r=[],x=[];
+    q.r.forEach((rd,i)=>{if(!q.x[i])return;let inSel=false;for(let k=2;k<rd.length;k+=5)if(sel.has(rd[k]))inSel=true;if(!inSel)return;
+      const nm=old.tracks[rd[0]]||'Reading';let ti=tracks.indexOf(nm);if(ti<0){tracks.push(nm);ti=tracks.length-1}
+      const c=rd.slice();c[0]=ti;r.push(c);x.push(q.x[i])});
+    if(r.length)hist.push({d:q.d,r,x})}
+  const P=hist.concat(last.portions).sort((a,b)=>a.d-b.d);let c=0;const pc=[];
+  for(const p of P){c+=p.r.reduce((s,r)=>s+r[1],0);pc.push(p.d,c)}
+  const ns=JSON.parse(JSON.stringify(F)),st=Math.min(F.start,P[0].d);ns.span=Math.max(1,(F.start+F.span)-st);ns.start=st;
+  Object.assign(old,{name:F.name.trim()||autoName(),s:ns,tracks,portions:P,pc,end:last.portions[last.portions.length-1].d,total:c,skipped:(old.skipped||[]).filter(d=>d<F.start)});
+  const kept=hist.reduce((s,q)=>s+q.r.length,0);
+  persist(old);editing=null;cur=old.id;navSel='today';show('plan');window.scrollTo(0,0);
+  toast(kept?`Plan updated. Your ${kept} finished reading${kept>1?'s':''} stay ticked.`:'Plan updated');
+}
 function createPlan(){
   clearTimeout(tmr);preview();
   if(!last||last.error)return;
+  if(editing)return applyEdit();
   const P=last.portions;let c=0;const pc=[];
   for(const p of P){c+=p.r.reduce((a,r)=>a+r[1],0);pc.push(p.d,c)}
   const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -1141,7 +1203,7 @@ function renderPlans(){
     let dw=0,tw=0,late=0;for(const q of p.portions){q.r.forEach((r,i)=>{tw+=r[1];if(q.x[i])dw+=r[1]});if(q.d<t&&!q.x.every(Boolean))late++}
     const pct=tw?Math.round(dw/tw*100):0,end=p.portions.length?p.portions[p.portions.length-1].d:p.end;
     const st=t<p.s.start?`Starts ${fmtS(p.s.start)}`:dw>=tw?'Finished':late?`${late} day${late>1?'s':''} behind`:'On track';
-    return `<button class="pcard${p.id===cur?' cur':''}" data-open="${esc(p.id)}"><span class="pn">${esc(p.name)}</span><span class="pm">${esc(SNAME[p.s.style]||'')} · ${fmtS(p.s.start)} to ${fmtS(end)}</span><span class="pb"><i style="width:${pct}%"></i></span><span class="ps"><b>${pct}%</b> read · <span class="${late&&dw<tw&&t>=p.s.start?'lt':''}">${st}</span></span></button>`}).join('')
+    return `<div class="pcard${p.id===cur?' cur':''}"><button class="po" data-open="${esc(p.id)}"><span class="pn">${esc(p.name)}</span><span class="pm">${esc(SNAME[p.s.style]||'')} · ${fmtS(p.s.start)} to ${fmtS(end)}</span><span class="pb"><i style="width:${pct}%"></i></span><span class="ps"><b>${pct}%</b> read · <span class="${late&&dw<tw&&t>=p.s.start?'lt':''}">${st}</span></span></button><div class="pact"><button class="btn" data-edit="${esc(p.id)}">Edit</button><button class="btn" data-del="${esc(p.id)}">Delete</button></div></div>`}).join('')
     :'<p class="small">No plans yet. Create your first one.</p>';
 }
 function renderAccount(){
@@ -1170,7 +1232,7 @@ function show(v){
   if(!out&&view==='plan'&&!plan)view=Object.keys(plans).length?'plans':'new';
   $('builder').hidden=out||view!=='new';$('tracker').hidden=out||view!=='plan';$('plansView').hidden=out||view!=='plans';$('acctView').hidden=out||view!=='account';
   if(out)return;
-  if(view==='plan'){calM=null;renderTracker()}else if(view==='new'){syncForm();preview()}else if(view==='plans')renderPlans();else renderAccount();
+  if(view==='plan'){calM=null;renderTracker()}else if(view==='new'){setBuilderMode();syncForm();preview()}else if(view==='plans')renderPlans();else renderAccount();
   markNav();renderGreet();
 }
 function renderTracker(){renderHero();renderToday();renderList();renderSel();setSave(me?saveMode:'browser')}
@@ -1202,7 +1264,12 @@ function bind(){
   document.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
     if(ds.atab){authTab(ds.atab);return}
-    if(ds.nav){navGo(ds.nav);return}
+    if(ds.nav){if(editing&&ds.nav!=='plans')editing=null;navGo(ds.nav);return}
+    if(ds.edit){startEdit(ds.edit);return}
+    if(ds.del){
+      if(b.dataset.arm){const id=ds.del;delete plans[id];cloudDelete(id);if(cur===id)cur=newest();saveLocal();renderPlans();toast('Plan deleted')}
+      else{b.dataset.arm=1;b.textContent='Tap again to delete';b.style.color='var(--late)';setTimeout(()=>{if(!b.isConnected)return;b.dataset.arm='';b.textContent='Delete';b.style.color=''},4000)}
+      return}
     if(ds.open){cur=ds.open;saveLocal();navSel='today';show('plan');window.scrollTo(0,0);return}
     if(ds.span){F.span=+ds.span;F.pace='span';changed()}
     else if(ds.dow){const i=+ds.dow;F.dow[i]=F.dow[i]?0:1;changed()}
@@ -1217,8 +1284,8 @@ function bind(){
       case 'paceSpan':F.pace='span';changed();break;
       case 'paceMin':F.pace='minutes';changed();break;
       case 'createBtn':createPlan();break;
-      case 'newBtn':show('new');window.scrollTo(0,0);break;
-      case 'editBtn':F=JSON.parse(JSON.stringify(plan.s));F.name='';F.start=T0();show('new');window.scrollTo(0,0);toast('Settings copied. Adjust them and create a new plan.');break;
+      case 'newBtn':editing=null;F=Object.assign(defaults(),LS.get('brp.form',{}));F.name='';show('new');window.scrollTo(0,0);break;
+      case 'editBtn':editing=null;F=JSON.parse(JSON.stringify(plan.s));F.name='';F.start=T0();show('new');window.scrollTo(0,0);toast('Settings copied. Adjust them and create a new plan.');break;
       case 'restartBtn':restartToday();break;
       case 'spreadBtn':spreadOut();break;
       case 'showOpen':$('filter').value='open';$('view').value='list';renderList();$('list').scrollIntoView({behavior:'smooth'});break;
@@ -1241,6 +1308,8 @@ function bind(){
       case 'restoreGo':{const p=parseBackup($('restoreTxt').value);
         if(!p){$('restoreErr').textContent='That doesn’t look like a plan backup. Copy it again and paste the whole text.';$('restoreErr').hidden=false;break}
         plans[p.id]=p;cur=p.id;persist(p);$('restoreBox').hidden=true;show('plan');window.scrollTo(0,0);toast('Plan restored');break}
+      case 'editPlan':startEdit(plan.id);break;
+      case 'editCancel':{const id=editing&&editing.id;editing=null;if(id){cur=id;show('plan')}else show('plans');window.scrollTo(0,0);break}
       case 'delBtn':
         if(b.dataset.arm){const id=plan.id;delete plans[id];cloudDelete(id);cur=newest();saveLocal();show(cur?'plans':'new');toast('Plan deleted')}
         else{b.dataset.arm=1;b.textContent='Tap again to delete for good';setTimeout(()=>{b.dataset.arm='';b.textContent='Delete this plan'},4000)}
