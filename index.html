@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Theo’s Bible plan builder</title>
 <meta name="description" content="Theo’s Bible plan builder. Build your own Bible reading plan: choose your timeline, books and order, then tick off each day's reading and watch your progress.">
 <meta name="theme-color" content="#5c1a2b">
@@ -40,13 +40,25 @@ a{color:inherit}
 .brand svg{flex:none}
 .top select{min-height:44px;border-radius:999px;border:1px solid #ffffff55;background:#ffffff14;color:#fff;padding:0 14px;max-width:260px;font-size:16px}
 .top select option{color:#111;background:#fff}
+#tabs{display:flex;gap:4px}
+#tabs button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:0;border-radius:999px;background:none;color:#f6e8eb;cursor:pointer;font-weight:500;font-size:15px}
+#tabs button:hover{background:#ffffff14}
+#tabs button[aria-current=page]{background:#ffffff1f;color:var(--gold)}
+@media(max-width:860px){
+  #tabs{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--bg);border-top:1px solid var(--line);justify-content:space-around;gap:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px #0000000d}
+  #tabs button{flex:1;flex-direction:column;gap:2px;font-size:12px;padding:6px 0;border-radius:10px;color:var(--mute);min-height:54px}
+  #tabs button[aria-current=page]{background:none;color:var(--ox)}
+  :root[data-theme=dark] #tabs button[aria-current=page]{color:var(--gold)}
+  @media(prefers-color-scheme:dark){#tabs button[aria-current=page]{color:var(--gold)}}
+  body:has(#tabs:not([hidden])){padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+  #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+.greet{margin:0 0 6px;color:var(--gold);font-weight:600;font-size:17px}
 </style>
 <header class="top band">
   <div class="wrap">
     <div class="brand"><svg width="22" height="30" viewBox="0 0 22 30" aria-hidden="true"><path d="M2 0h18v30l-9-7-9 7z" fill="var(--gold)"/></svg>Theo’s Bible plan builder</div>
-    <select id="planSel" aria-label="Your plans" hidden></select>
-    <button class="btn ghost" id="newBtn" hidden>New plan</button>
-    <div id="acct"></div>
+    <nav id="tabs" hidden aria-label="Main"><button data-nav="today" aria-current="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18M9 15.5l2 2 4-4"/></svg><span>Today</span></button><button data-nav="readings" aria-current="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg><span>Readings</span></button><button data-nav="progress" aria-current="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg><span>Progress</span></button><button data-nav="plans" aria-current="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v17H7.5A2.5 2.5 0 0 0 5 21.5z"/><path d="M5 21.5A2.5 2.5 0 0 1 7.5 19H19M9 7h6"/></svg><span>My plans</span></button><button data-nav="account" aria-current="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.6-4 4.6-6 8-6s6.4 2 8 6"/></svg><span id=navAcctL>Account</span></button></nav>
   </div>
 </header>
 
@@ -89,6 +101,7 @@ a{color:inherit}
         <div class="seg" role="group" aria-label="Account" style="margin:0"><button data-atab="in" aria-pressed="true">Sign in</button><button data-atab="up" aria-pressed="false">Create account</button></div>
         <h2 id="aH">Welcome back</h2>
         <form id="authForm" novalidate>
+          <div class="row2" id="aNames" hidden><div><label for="aFn">First name</label><input class="inp" id="aFn" autocomplete="given-name" maxlength="40"></div><div><label for="aLn">Last name</label><input class="inp" id="aLn" autocomplete="family-name" maxlength="60"></div></div>
           <label for="aEmail">Email</label>
           <input class="inp" id="aEmail" type="email" autocomplete="email" required>
           <label for="aPw" id="aPwL">Password</label>
@@ -166,6 +179,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--ox);flex:none;mar
 <main id="builder" hidden>
   <section class="hero band">
     <div class="wrap">
+      <p class="greet" id="greetB" hidden></p>
       <h1>Build your Bible reading plan</h1>
       <p class="lede">Set your timeline, pick your books and choose an order. Readings are cut at chapter ends and section breaks, never mid-story when it can be helped.</p>
       <div class="sum" id="sum"></div>
@@ -276,6 +290,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--ox);flex:none;mar
   <section class="th band">
     <div class="wrap grid">
       <div>
+        <p class="greet"><span id="greetT" hidden></span> <button class="linkbtn" id="nameAsk" data-nav="account" hidden style="color:#f1dbe0;padding:0">Add your name so we can greet you</button></p>
         <h1 class="name" id="tName" contenteditable="plaintext-only" spellcheck="false" aria-label="Plan name, tap to rename"></h1>
         <p class="meta" id="tMeta"></p>
         <div class="big"><b id="tPct">0%</b><span id="tPctSub"></span></div>
@@ -347,7 +362,7 @@ details.mo>summary .mbar i{display:block;height:100%;background:var(--gold)}
 .foot{color:var(--mute);font-size:14px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-size:15px;z-index:9;max-width:calc(100vw - 32px)}
 </style>
-  <section class="band" style="padding-top:0">
+  <section class="band" style="padding-top:0" id="readings">
     <div class="wrap">
       <div class="bar">
         <h2>Your readings</h2>
@@ -377,20 +392,46 @@ details.mo>summary .mbar i{display:block;height:100%;background:var(--gold)}
 .dlg textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:10px;padding:10px;font:14px/1.4 ui-monospace,monospace;background:var(--panel);color:var(--ink)}
 .savebox{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:22px}
 </style>
+
+<!-- ================= MY PLANS ================= -->
+<style>
+.pv2 h1,.av h1{font-size:clamp(32px,5vw,48px)}
+.phead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.phead h1{margin-right:auto}
+#plansList{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.pcard{display:flex;flex-direction:column;gap:8px;text-align:left;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--bg);cursor:pointer;color:inherit}
+.pcard:hover{border-color:var(--ox)}
+.pcard.cur{box-shadow:inset 0 0 0 2px var(--ox)}
+.pcard .pn{font-family:var(--serif);font-weight:650;font-size:21px;line-height:1.2}
+.pcard .pm{font-size:14px;color:var(--mute)}
+.pcard .pb{height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.pcard .pb i{display:block;height:100%;background:var(--gold)}
+.pcard .ps{font-size:15px}.pcard .lt{color:var(--late);font-weight:600}
+.lede2{color:var(--mute);margin:8px 0 20px}
+.namef{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end;max-width:720px}
+.namef label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+@media(max-width:600px){.namef{grid-template-columns:minmax(0,1fr)}}
+.danger{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);max-width:720px}
+.danger h2{font-size:22px;margin-bottom:6px}
+</style>
+<main id="plansView" class="band pv2" hidden>
+  <div class="wrap">
+    <p class="greet" id="greetP2" hidden></p>
+    <div class="phead"><h1>My plans</h1><button class="btn pri" id="newBtn">New plan</button><button class="btn" id="restoreOpen3">Restore from a backup</button></div>
+    <div id="plansList"></div>
+  </div>
+</main>
+
+<!-- ================= ACCOUNT ================= -->
+<main id="acctView" class="band av" hidden>
+  <div class="wrap" id="acctBody"></div>
+</main>
 <div class="ov" id="restoreBox" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="rT">
   <h2 id="rT">Restore a plan</h2>
   <p class="small" style="margin:0 0 10px">On the device that has your plan, tap “Copy backup”, then paste it here. Your ticks, skips and dates come with it.</p>
   <textarea id="restoreTxt" aria-label="Backup text" placeholder="Paste the backup here"></textarea>
   <p class="err" id="restoreErr" hidden></p>
   <div class="acts" style="margin-top:12px"><button class="btn pri" id="restoreGo">Restore</button><button class="btn" id="restoreCancel">Cancel</button></div>
-</div></div>
-<div class="ov" id="acctBox" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="acT">
-  <h2 id="acT">Your account</h2>
-  <p class="small" style="margin:0 0 14px">Signed in as <b id="acctMail"></b></p>
-  <div class="acts"><button class="btn" id="signOut">Sign out</button><button class="btn" id="acctClose">Close</button></div>
-  <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
-  <p class="small" style="margin:0 0 10px">Deleting your account removes your email and every plan and tick for good. Copy a backup first if you want to keep a plan.</p>
-  <button class="btn" id="delAcct" style="color:var(--late)">Delete my account</button>
 </div></div>
 <div class="ov" id="pwBox" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="pwT">
   <h2 id="pwT">Choose a new password</h2>
@@ -797,7 +838,7 @@ function createPlan(){
   for(const p of P){c+=p.r.reduce((a,r)=>a+r[1],0);pc.push(p.d,c)}
   const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   plan={id,name:F.name.trim()||autoName(),s:JSON.parse(JSON.stringify(F)),tracks:last.tracks,portions:P,skipped:[],pc,end:P[P.length-1].d,total:last.total,created:T0(),u:Date.now()};
-  plans[id]=plan;cur=id;persist(plan);show();window.scrollTo(0,0);toast('Plan created');
+  plans[id]=plan;cur=id;persist(plan);navSel='today';show('plan');window.scrollTo(0,0);toast('Plan created');
 }
 
 // ---------- storage (online: Supabase) ----------
@@ -844,7 +885,7 @@ function authMsg(t,err){const m=$('aMsg');m.textContent=t;m.className=err?'err':
 function authTab(t){
   authTab.cur=t;
   document.querySelectorAll('[data-atab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.atab===t));
-  $('aConsent').hidden=t!=='up';$('aPw').hidden=t==='reset';$('aPwL').hidden=t==='reset';$('aForgot').hidden=t!=='in';
+  $('aConsent').hidden=t!=='up';$('aNames').hidden=t!=='up';$('aPw').hidden=t==='reset';$('aPwL').hidden=t==='reset';$('aForgot').hidden=t!=='in';
   $('aPw').autocomplete=t==='up'?'new-password':'current-password';
   $('aGo').textContent=t==='up'?'Create account':t==='reset'?'Send reset link':'Sign in';
   $('aH').textContent=t==='up'?'Create your free account':t==='reset'?'Reset your password':'Welcome back';
@@ -854,11 +895,13 @@ async function authSubmit(){
   const email=$('aEmail').value.trim(),pw=$('aPw').value,t=authTab.cur,back=location.origin+location.pathname;
   if(!/^\S+@\S+\.\S+$/.test(email))return authMsg('Please enter a valid email address.',1);
   if(t!=='reset'&&pw.length<8)return authMsg('The password needs at least 8 characters.',1);
+  const fn=$('aFn').value.trim().slice(0,40),ln=$('aLn').value.trim().slice(0,60);
+  if(t==='up'&&!fn)return authMsg('Please enter your first name.',1);
   if(t==='up'&&!$('aOk').checked)return authMsg('Please agree to the privacy notice to create an account.',1);
   $('aGo').disabled=true;
   try{
     if(t==='up'){
-      const {data,error}=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:back,data:{privacy_accepted:new Date().toISOString()}}});
+      const {data,error}=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:back,data:{first_name:fn,last_name:ln,privacy_accepted:new Date().toISOString()}}});
       if(error)throw error;
       if(!data.session)authMsg('Almost done: we sent you an email. Click the link in it to confirm your account, then sign in here.');
     }else if(t==='in'){
@@ -881,13 +924,7 @@ async function setNewPw(){
   if(error){$('nMsg').textContent='Could not change it: '+error.message;return}
   $('pwBox').hidden=true;toast('Password changed');
 }
-function renderAcct(){
-  const a=$('acct');
-  if(me)a.innerHTML=`<button class="btn ghost" id="acctBtn" aria-haspopup="true">Account</button>`;
-  else if(guest)a.innerHTML=`<button class="btn ghost" id="toAuth">Sign in or create account</button>`;
-  else a.innerHTML='';
-  $('acctMail').textContent=me?me.email:'';
-}
+function renderAcct(){const l=$('navAcctL');if(l)l.textContent=me?'Account':'Sign in'}
 function guestOffer(){
   const g=LS.get('brp.plans',{}),n=Object.keys(g).length,box=$('moveBox');
   if(!me||!n){box.hidden=true;return}
@@ -895,20 +932,20 @@ function guestOffer(){
 }
 function moveGuest(){
   const g=LS.get('brp.plans',{});for(const p of Object.values(g)){plans[p.id]=p;persist(p)}
-  LS.set('brp.plans',{});LS.set('brp.plans.cur',null);$('moveBox').hidden=true;if(!plan){cur=newest();show()}else renderSel();toast('Plans moved to your account');
+  LS.set('brp.plans',{});LS.set('brp.plans.cur',null);$('moveBox').hidden=true;if(!cur)cur=newest();show();toast('Plans moved to your account');
 }
 async function deleteAccount(){
   const {error}=await sb.rpc('delete_my_account');
   if(error){toast('Could not delete the account: '+error.message);return}
   const k=K();try{localStorage.removeItem(k);localStorage.removeItem(k+'.cur');localStorage.removeItem(k+'.sy')}catch(e){}
-  $('acctBox').hidden=true;await sb.auth.signOut();toast('Your account and all its plans are deleted.');
+  await sb.auth.signOut();toast('Your account and all its plans are deleted.');
 }
 async function onAuth(session){
   const was=me&&me.id;me=session?session.user:null;
-  if((me&&me.id)===was)return;
+  if((me&&me.id)===was){renderGreet();return}
   if(me){guest=false;LS.set('brp.guest',0);await loadCloud()}
   else{plans=guest?LS.get('brp.plans',{}):{};cur=guest?LS.get('brp.plans.cur',null):null}
-  plan=null;renderAcct();show();guestOffer();
+  plan=null;view='plan';navSel='today';renderAcct();show();guestOffer();
 }
 
 // ---------- tracker helpers ----------
@@ -1077,21 +1114,67 @@ function renderCal(){
   }
   $('calBox').innerHTML=h+'</div>';
 }
-function renderSel(){
-  const ps=Object.values(plans).sort((a,b)=>(a.created||0)-(b.created||0)||(a.u-b.u));
-  const s=$('planSel');s.hidden=!ps.length;$('newBtn').hidden=!ps.length;
-  s.innerHTML=ps.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')+(plan?'':'<option value="" selected>New plan…</option>');
-  if(plan)s.value=plan.id;
+function renderSel(){}
+// ---------- views & navigation ----------
+let view='plan',navSel='today';
+const NAV_OF={plan:null,new:'plans',plans:'plans',account:'account'};
+function markNav(){const k=view==='plan'?navSel:NAV_OF[view];document.querySelectorAll('[data-nav]').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===k?'page':'false'))}
+function firstName(){return me&&me.user_metadata&&String(me.user_metadata.first_name||'').trim()}
+function renderGreet(){
+  const h=new Date().getHours(),g=h<12?'Good morning':h<18?'Good afternoon':'Good evening',n=firstName();
+  const txt=me?(n?`${g}, ${n}`:g):'';
+  for(const id of ['greetT','greetB','greetP','greetP2']){const el=$(id);if(!el)continue;el.textContent=txt;el.hidden=!txt}
+  const ask=$('nameAsk');if(ask)ask.hidden=!(me&&!n);
+}
+function navGo(k){
+  navSel=k;
+  if(k==='plans')return show('plans');
+  if(k==='account')return show('account');
+  if(!plan&&!(cur&&plans[cur]))return show(Object.keys(plans).length?'plans':'new');
+  show('plan');
+  const tgt=k==='today'?$('todayBox'):k==='readings'?$('readings'):null;
+  requestAnimationFrame(()=>{if(tgt)tgt.scrollIntoView({behavior:'smooth',block:'start'});else window.scrollTo({top:0,behavior:'smooth'})});
+}
+function renderPlans(){
+  const ps=Object.values(plans).sort((a,b)=>(b.u||0)-(a.u||0)),t=T0();
+  $('plansList').innerHTML=ps.length?ps.map(p=>{
+    let dw=0,tw=0,late=0;for(const q of p.portions){q.r.forEach((r,i)=>{tw+=r[1];if(q.x[i])dw+=r[1]});if(q.d<t&&!q.x.every(Boolean))late++}
+    const pct=tw?Math.round(dw/tw*100):0,end=p.portions.length?p.portions[p.portions.length-1].d:p.end;
+    const st=t<p.s.start?`Starts ${fmtS(p.s.start)}`:dw>=tw?'Finished':late?`${late} day${late>1?'s':''} behind`:'On track';
+    return `<button class="pcard${p.id===cur?' cur':''}" data-open="${esc(p.id)}"><span class="pn">${esc(p.name)}</span><span class="pm">${esc(SNAME[p.s.style]||'')} · ${fmtS(p.s.start)} to ${fmtS(end)}</span><span class="pb"><i style="width:${pct}%"></i></span><span class="ps"><b>${pct}%</b> read · <span class="${late&&dw<tw&&t>=p.s.start?'lt':''}">${st}</span></span></button>`}).join('')
+    :'<p class="small">No plans yet. Create your first one.</p>';
+}
+function renderAccount(){
+  const box=$('acctBody');
+  if(!me){box.innerHTML=`<h1>You’re not signed in</h1><p class="lede2">Right now your plans are saved only in this browser. Create a free account to keep them safe and use them on every device.</p><button class="btn pri" id="toAuth">Sign in or create account</button>`;return}
+  const md=me.user_metadata||{};
+  box.innerHTML=`<h1 id="greetP"></h1><p class="lede2">Signed in as <b>${esc(me.email)}</b></p>
+  <form id="nameForm" class="namef"><div><label for="fn">First name</label><input class="inp" id="fn" autocomplete="given-name" maxlength="40" value="${esc(md.first_name||'')}"></div><div><label for="ln">Last name</label><input class="inp" id="ln" autocomplete="family-name" maxlength="60" value="${esc(md.last_name||'')}"></div><button class="btn pri" type="submit">Save name</button></form>
+  <div class="acts" style="margin-top:26px"><button class="btn" id="signOut">Sign out</button><a class="btn" href="privacy.html">Privacy notice</a></div>
+  <div class="danger"><h2>Delete account</h2><p class="small">This removes your name, email and every plan and tick for good. Copy a backup first if you want to keep a plan.</p><button class="btn" id="delAcct" style="color:var(--late)">Delete my account</button></div>`;
+  $('nameForm').addEventListener('submit',saveName);
+}
+async function saveName(e){
+  e.preventDefault();
+  const first_name=$('fn').value.trim().slice(0,40),last_name=$('ln').value.trim().slice(0,60);
+  if(!first_name){toast('Please enter your first name.');return}
+  const {data,error}=await sb.auth.updateUser({data:{first_name,last_name}});
+  if(error){toast('Could not save your name: '+error.message);return}
+  me=data.user;renderGreet();toast(`Thanks, ${first_name}!`);
+}
+function show(v){
+  if(v)view=v;
+  $('loading').hidden=true;
+  const out=!me&&!guest;$('auth').hidden=!out;$('tabs').hidden=out;
+  plan=cur&&plans[cur]?plans[cur]:null;
+  if(!out&&view==='plan'&&!plan)view=Object.keys(plans).length?'plans':'new';
+  $('builder').hidden=out||view!=='new';$('tracker').hidden=out||view!=='plan';$('plansView').hidden=out||view!=='plans';$('acctView').hidden=out||view!=='account';
+  if(out)return;
+  if(view==='plan'){calM=null;renderTracker()}else if(view==='new'){syncForm();preview()}else if(view==='plans')renderPlans();else renderAccount();
+  markNav();renderGreet();
 }
 function renderTracker(){renderHero();renderToday();renderList();renderSel();setSave(me?saveMode:'browser')}
-function show(){
-  $('loading').hidden=true;
-  const out=!me&&!guest;$('auth').hidden=!out;
-  if(out){$('builder').hidden=true;$('tracker').hidden=true;$('planSel').hidden=true;$('newBtn').hidden=true;return}
-  plan=cur&&plans[cur]?plans[cur]:null;
-  $('builder').hidden=!!plan;$('tracker').hidden=!plan;
-  if(plan){calM=null;renderTracker()}else{renderSel();syncForm();preview()}
-}
+
 function tick(pi,ri,on){
   const p=plan.portions[pi];if(!p)return;p.x[ri]=on?T0():0;persist(plan);
   renderHero();renderToday();
@@ -1119,6 +1202,8 @@ function bind(){
   document.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
     if(ds.atab){authTab(ds.atab);return}
+    if(ds.nav){navGo(ds.nav);return}
+    if(ds.open){cur=ds.open;saveLocal();navSel='today';show('plan');window.scrollTo(0,0);return}
     if(ds.span){F.span=+ds.span;F.pace='span';changed()}
     else if(ds.dow){const i=+ds.dow;F.dow[i]=F.dow[i]?0:1;changed()}
     else if(ds.preset){F.books=PRESETS[+ds.preset][1]();changed()}
@@ -1132,8 +1217,8 @@ function bind(){
       case 'paceSpan':F.pace='span';changed();break;
       case 'paceMin':F.pace='minutes';changed();break;
       case 'createBtn':createPlan();break;
-      case 'newBtn':plan=null;cur=null;saveLocal();show();window.scrollTo(0,0);break;
-      case 'editBtn':F=JSON.parse(JSON.stringify(plan.s));F.name='';F.start=T0();plan=null;cur=null;show();window.scrollTo(0,0);toast('Settings copied. Adjust them and create a new plan.');break;
+      case 'newBtn':show('new');window.scrollTo(0,0);break;
+      case 'editBtn':F=JSON.parse(JSON.stringify(plan.s));F.name='';F.start=T0();show('new');window.scrollTo(0,0);toast('Settings copied. Adjust them and create a new plan.');break;
       case 'restartBtn':restartToday();break;
       case 'spreadBtn':spreadOut();break;
       case 'showOpen':$('filter').value='open';$('view').value='list';renderList();$('list').scrollIntoView({behavior:'smooth'});break;
@@ -1143,23 +1228,21 @@ function bind(){
       case 'csvBtn':{const rows=[['Date','Day','Readings','Minutes','Done']].concat(plan.portions.map((p,i)=>[isoOf(p.d),i+1,p.r.map(r=>(plan.tracks.length>1?plan.tracks[r[0]]+': ':'')+readingLabel(r)).join(' | '),mins(p),done(p)?'yes':'']));
         const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
         const el=document.createElement('a');el.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));el.download=(plan.name.replace(/[^\w \-]+/g,'').trim().slice(0,60)||'bible-plan')+'.csv';document.body.appendChild(el);el.click();el.remove();break}
-      case 'aGuest':guest=true;LS.set('brp.guest',1);plans=LS.get('brp.plans',{});cur=LS.get('brp.plans.cur',null);renderAcct();show();window.scrollTo(0,0);break;
+      case 'aGuest':guest=true;LS.set('brp.guest',1);plans=LS.get('brp.plans',{});cur=LS.get('brp.plans.cur',null);renderAcct();show('plan');window.scrollTo(0,0);break;
       case 'toAuth':guest=false;LS.set('brp.guest',0);plan=null;renderAcct();show();window.scrollTo(0,0);break;
-      case 'acctBtn':$('acctBox').hidden=false;break;
-      case 'acctClose':$('acctBox').hidden=true;break;
-      case 'signOut':$('acctBox').hidden=true;sb.auth.signOut();break;
+      case 'signOut':sb.auth.signOut();break;
       case 'delAcct':if(b.dataset.arm){deleteAccount()}else{b.dataset.arm=1;b.textContent='Tap again: delete my account and all plans for good';setTimeout(()=>{b.dataset.arm='';b.textContent='Delete my account'},5000)}break;
       case 'nGo':setNewPw();break;
       case 'moveGo':moveGuest();break;
       case 'moveNo':$('moveBox').hidden=true;break;
       case 'backupBtn':try{navigator.clipboard.writeText(JSON.stringify({brp:1,plan})).then(()=>toast('Backup copied. Paste it into “Restore from a backup” on your other device.'),()=>toast('Copying was blocked here.'))}catch(_){toast('Copying was blocked here.')}break;
-      case 'restoreOpen':case 'restoreOpen2':$('restoreTxt').value='';$('restoreErr').hidden=true;$('restoreBox').hidden=false;$('restoreTxt').focus();break;
+      case 'restoreOpen':case 'restoreOpen2':case 'restoreOpen3':$('restoreTxt').value='';$('restoreErr').hidden=true;$('restoreBox').hidden=false;$('restoreTxt').focus();break;
       case 'restoreCancel':$('restoreBox').hidden=true;break;
       case 'restoreGo':{const p=parseBackup($('restoreTxt').value);
         if(!p){$('restoreErr').textContent='That doesn’t look like a plan backup. Copy it again and paste the whole text.';$('restoreErr').hidden=false;break}
-        plans[p.id]=p;cur=p.id;persist(p);$('restoreBox').hidden=true;show();window.scrollTo(0,0);toast('Plan restored');break}
+        plans[p.id]=p;cur=p.id;persist(p);$('restoreBox').hidden=true;show('plan');window.scrollTo(0,0);toast('Plan restored');break}
       case 'delBtn':
-        if(b.dataset.arm){const id=plan.id;delete plans[id];cloudDelete(id);cur=newest();saveLocal();show();toast('Plan deleted')}
+        if(b.dataset.arm){const id=plan.id;delete plans[id];cloudDelete(id);cur=newest();saveLocal();show(cur?'plans':'new');toast('Plan deleted')}
         else{b.dataset.arm=1;b.textContent='Tap again to delete for good';setTimeout(()=>{b.dataset.arm='';b.textContent='Delete this plan'},4000)}
         break;
     }
@@ -1184,7 +1267,7 @@ function bind(){
       case 'view':case 'filter':renderList();break;
     }
   });
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('restoreBox').hidden=true;$('acctBox').hidden=true}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')$('restoreBox').hidden=true});
   $('authForm').addEventListener('submit',e=>{e.preventDefault();authSubmit()});
   $('tName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
   $('tName').addEventListener('blur',e=>{const v=e.target.textContent.trim().slice(0,80);if(v&&plan&&v!==plan.name){plan.name=v;persist(plan);renderSel()}else if(plan)e.target.textContent=plan.name});
@@ -1214,7 +1297,7 @@ async function boot(){
     setTimeout(()=>onAuth(session),0);
   });
   const {data}=await sb.auth.getSession();
-  if(!data.session){plans=guest?LS.get('brp.plans',{}):{};cur=guest?LS.get('brp.plans.cur',null):null;renderAcct();show()}
+  if(!data.session){plans=guest?LS.get('brp.plans',{}):{};cur=guest?LS.get('brp.plans.cur',null):null;renderAcct();show('plan')}
   window.addEventListener('online',pushDirty);
 }
 boot();
