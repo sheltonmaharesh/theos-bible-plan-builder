@@ -268,7 +268,7 @@ async function deleteAccount(){
 async function onAuth(session){
   const was=me&&me.id;me=session?session.user:null;
   if((me&&me.id)===was){renderGreet();return}
-  if(me){guest=false;LS.set('brp.guest',0);await loadCloud()}
+  if(me){guest=false;LS.set('brp.guest',0);adoptAccountTheme();await loadCloud()}
   else{plans=guest?LS.get('brp.plans',{}):{};cur=guest?LS.get('brp.plans.cur',null):null}
   plan=null;view='plan';navSel='today';renderAcct();show();guestOffer();handlePending();
 }
@@ -565,13 +565,13 @@ function drawChart(S){
   const x0=plan.s.start,x1=Math.max(plan.end,S.curEnd,S.t)+1;
   const X=d=>L+(d-x0)/(x1-x0)*(W-L-R),Y=f=>Tp+(1-f)*(H-Tp-B),tw=S.tw||1;
   let g='';
-  for(const f of [0,.25,.5,.75,1])g+=`<line x1="${L}" x2="${W-R}" y1="${Y(f)}" y2="${Y(f)}" stroke="#ffffff22"/><text x="${L-8}" y="${Y(f)+4}" text-anchor="end" font-size="12" fill="#f1dbe0">${f*100}%</text>`;
+  for(const f of [0,.25,.5,.75,1])g+=`<line x1="${L}" x2="${W-R}" y1="${Y(f)}" y2="${Y(f)}" stroke="#ffffff22"/><text x="${L-8}" y="${Y(f)+4}" text-anchor="end" font-size="12" style="fill:var(--onox)">${f*100}%</text>`;
   // month ticks
   const span=x1-x0,stepM=span>800?6:span>400?3:span>120?1:0;
   const ticks=[];
   if(stepM){let [y,m]=ymd(x0);m++;if(m>11){m=0;y++}for(;;){const d=dnOf(y,m,1);if(d>=x1)break;if(m%stepM===0)ticks.push([d,m===0?String(y):MON[m]]);m++;if(m>11){m=0;y++}}}
   else{for(let d=x0;d<x1;d+=Math.max(7,Math.round(span/6)))ticks.push([d,`${MON[ymd(d)[1]]} ${ymd(d)[2]}`])}
-  let lastX=-99;for(const [d,l] of ticks){const x=X(d);if(x-lastX<44)continue;lastX=x;g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="#f1dbe0">${l}</text>`}
+  let lastX=-99;for(const [d,l] of ticks){const x=X(d);if(x-lastX<44)continue;lastX=x;g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" style="fill:var(--onox)">${l}</text>`}
   // planned
   let pd=`M${X(x0)},${Y(0)}`;for(let i=0;i<plan.pc.length;i+=2)pd+=`L${X(plan.pc[i]+1)},${Y(plan.pc[i+1]/tw)}`;
   g+=`<path d="${pd}" fill="none" stroke="#ffffff99" stroke-width="2" stroke-dasharray="6 5"/>`;
@@ -758,17 +758,55 @@ function maybeAskGive(){
   if(n<SITE.give.askAfterReadings)return;
   setTimeout(()=>{if($('giveBox').hidden&&$('restoreBox').hidden)openGive(true)},1500);
 }
+
+// ---------- Themes: colour palette + light / dark / automatic ----------
+const PALS=[["burgundy", "Burgundy & gold", "#5c1a2b", "#7a2338", "#e0ad2a", "#ffffff"], ["navy", "Midnight navy", "#1b2a4a", "#2a3d66", "#e0ad2a", "#ffffff"], ["forest", "Forest green", "#1f4a37", "#2d6249", "#e3b23c", "#fffdf8"], ["ocean", "Ocean teal", "#0f4c5c", "#16677b", "#f2a65e", "#ffffff"], ["royal", "Royal purple", "#3f2466", "#573487", "#e0ad2a", "#ffffff"], ["sand", "Parchment", "#5a3e2b", "#74523a", "#e6b54a", "#fbf6ec"], ["charcoal", "Charcoal", "#2b2d31", "#3c3f45", "#e0ad2a", "#ffffff"]];
+const MODES=[['auto','Automatic','auto'],['light','Light','sun'],['dark','Dark','moon']];
+function themeNow(){const t=LS.get('brp.theme',{})||{};return {pal:PALS.some(p=>p[0]===t.pal)?t.pal:'burgundy',mode:['light','dark'].includes(t.mode)?t.mode:'auto'}}
+function applyTheme(t){
+  const r=document.documentElement;
+  if(t.pal&&t.pal!=='burgundy')r.setAttribute('data-pal',t.pal);else r.removeAttribute('data-pal');
+  if(t.mode==='light'||t.mode==='dark')r.setAttribute('data-theme',t.mode);else r.removeAttribute('data-theme');
+  const p=PALS.find(x=>x[0]===t.pal)||PALS[0];
+  const dark=t.mode==='dark'||(t.mode!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?getComputedStyle(r).getPropertyValue('--bg').trim()||'#111':p[2];
+  if(view==='plan'&&plan)try{renderTracker()}catch(e){}
+}
+async function setTheme(part,save=true){
+  const t={...themeNow(),...part};LS.set('brp.theme',t);applyTheme(t);
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===t.mode));
+  document.querySelectorAll('[data-pal]').forEach(b=>{if(b.classList.contains('sw'))b.setAttribute('aria-pressed',b.dataset.pal===t.pal)});
+  if(save&&me&&sb){try{const {data}=await sb.auth.updateUser({data:{theme:t}});if(data&&data.user)me=data.user}catch(e){}}
+}
+function adoptAccountTheme(){const t=me&&me.user_metadata&&me.user_metadata.theme;if(t&&t.pal){const c=themeNow();if(c.pal!==t.pal||c.mode!==t.mode){LS.set('brp.theme',{pal:t.pal,mode:t.mode||'auto'});applyTheme(themeNow())}}}
+function appearanceHTML(){
+  const t=themeNow();
+  return `<section class="appear" aria-labelledby="apH"><h2 id="apH">${ic('palette')}Appearance</h2>
+  <p class="small" style="margin:4px 0 10px">Light or dark</p>
+  <div class="tseg" role="group" aria-label="Light or dark">${MODES.map(([k,l,i])=>`<button type="button" data-mode="${k}" aria-pressed="${t.mode===k}">${ic(i)}${l}</button>`).join('')}</div>
+  <p class="small" style="margin:8px 0 0">Automatic follows your phone or computer, so it turns dark at night if your device does.</p>
+  <p class="small" style="margin:18px 0 0">Colour theme</p>
+  <div class="swatches" role="group" aria-label="Colour theme">${PALS.map(([k,l,ox,ox2,gold,bg])=>`<button type="button" class="sw" data-pal="${k}" aria-pressed="${t.pal===k}"><div class="pv" style="background:linear-gradient(135deg,${ox},${ox2})"><i style="background:${gold}"></i><b style="background:${bg}"></b></div><span>${l}</span></button>`).join('')}</div>
+  ${me?'<p class="small" style="margin-top:10px">Saved to your account, so your other devices use it too.</p>':''}</section>`;
+}
+function wireAppearance(){
+  document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>setTheme({mode:b.dataset.mode})));
+  document.querySelectorAll('.sw[data-pal]').forEach(b=>b.addEventListener('click',()=>setTheme({pal:b.dataset.pal})));
+}
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(themeNow()))}catch(e){}
 function renderAccount(){
   const box=$('acctBody');
-  if(!me){box.innerHTML=`<h1>${ic('user')}You’re not signed in</h1><p class="lede2">Right now your plans are saved only in this browser. Create a free account to keep them safe and use them on every device.</p><div class="acts"><button class="btn pri" id="toAuth">Sign in or create account</button><button class="btn" id="exportAll">Download all my plans</button></div><label class="consent" style="display:flex;margin-top:22px;font-size:15px"><input type="checkbox" id="angelTog"${angelOn()?' checked':''}> Show the angel with encouraging verses</label>`;$('angelTog').addEventListener('change',e=>{LS.set('brp.angelOff',e.target.checked?0:1);angelVisible()});return}
+  if(!me){box.innerHTML=`<h1>${ic('user')}You’re not signed in</h1><p class="lede2">Right now your plans are saved only in this browser. Create a free account to keep them safe and use them on every device.</p><div class="acts"><button class="btn pri" id="toAuth">Sign in or create account</button><button class="btn" id="exportAll">Download all my plans</button></div><label class="consent" style="display:flex;margin-top:22px;font-size:15px"><input type="checkbox" id="angelTog"${angelOn()?' checked':''}> Show the angel with encouraging verses</label>${appearanceHTML()}`;$('angelTog').addEventListener('change',e=>{LS.set('brp.angelOff',e.target.checked?0:1);angelVisible()});wireAppearance();return}
   const md=me.user_metadata||{};
   box.innerHTML=`<h1 id="greetP"></h1><p class="lede2">Signed in as <b>${esc(me.email)}</b></p>
   <form id="nameForm" class="namef"><div><label for="fn">First name</label><input class="inp" id="fn" autocomplete="given-name" maxlength="40" value="${esc(md.first_name||'')}"></div><div><label for="ln">Last name</label><input class="inp" id="ln" autocomplete="family-name" maxlength="60" value="${esc(md.last_name||'')}"></div><button class="btn pri" type="submit">Save name</button></form>
   <label class="consent" style="display:flex;margin-top:22px;font-size:15px"><input type="checkbox" id="angelTog"${angelOn()?' checked':''}> Show the angel with encouraging verses</label>
-  <div class="acts" style="margin-top:18px"><button class="btn" id="signOut">${ic('logout')}Sign out</button><button class="btn" id="exportAll">${ic('download')}Download all my data</button><button class="btn" id="toContact">${ic('mail')}Contact & feedback</button>${giveOn()?`<button class="btn" id="openGive">${ic('gift')}Give</button>`:''}<a class="btn" href="privacy.html">${ic('shield')}Privacy notice</a></div>
+  ${appearanceHTML()}
+  <div class="acts" style="margin-top:22px"><button class="btn" id="signOut">${ic('logout')}Sign out</button><button class="btn" id="exportAll">${ic('download')}Download all my data</button><button class="btn" id="toContact">${ic('mail')}Contact & feedback</button>${giveOn()?`<button class="btn" id="openGive">${ic('gift')}Give</button>`:''}<a class="btn" href="privacy.html">${ic('shield')}Privacy notice</a></div>
   <p class="small" style="max-width:720px">Your plans are stored safely in your account. “Download all my data” saves a copy of your name, email and every plan to your device as one file, which you can also use with “Restore from a backup”.</p>
   <div class="danger"><h2>${ic('trash')}Delete account</h2><p class="small">This removes your name, email and every plan and tick for good. Copy a backup first if you want to keep a plan.</p><button class="btn" id="delAcct" style="color:var(--late)">Delete my account</button></div>`;
   $('nameForm').addEventListener('submit',saveName);
+  wireAppearance();
   $('angelTog').addEventListener('change',e=>{LS.set('brp.angelOff',e.target.checked?0:1);angelVisible();if(e.target.checked)angelSay({msg:'Hello again! I’m glad to be back.'})});
 }
 async function saveName(e){
@@ -980,7 +1018,7 @@ async function boot(){
     else txt=await res.text();
     const D=JSON.parse(txt);BOOKS=D.BOOKS;VW=D.VW;HD=D.HD;PR=D.PR;MS=D.MS||[];
   }catch(e){$('loadMsg').textContent='The Bible index could not be loaded. Please reload the page.';return}
-  initEngine();
+  initEngine();applyTheme(themeNow());
   F=Object.assign(defaults(),LS.get('brp.form',{}));
   guest=!!LS.get('brp.guest',0);
   readLinkParams();buildForm();bind();authTab('in');

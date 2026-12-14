@@ -6,13 +6,20 @@
 <title>Theo’s Bible plan builder</title>
 <meta name="description" content="Theo’s Bible plan builder. Build your own Bible reading plan: choose your timeline, books and order, then tick off each day's reading and watch your progress.">
 <meta name="theme-color" content="#5c1a2b">
+<script>try{var t=JSON.parse(localStorage.getItem('brp.theme')||'{}'),r=document.documentElement;if(t.pal&&t.pal!=='burgundy')r.setAttribute('data-pal',t.pal);if(t.mode==='light'||t.mode==='dark')r.setAttribute('data-theme',t.mode)}catch(e){}</script>
 <style>
 @font-face{font-family:Literata;font-weight:500;font-display:swap;src:url(fonts/literata-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:Literata;font-weight:600 700;font-display:swap;src:url(fonts/literata-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:Inter;font-weight:600 700;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#140d10);--ink:light-dark(#1f1517,#f3ece9);--mute:light-dark(#6c5f62,#b7aaad);--line:light-dark(#ebe3e1,#34262a);--panel:light-dark(#faf6f5,#1c1316);--ox:light-dark(#5c1a2b,#2b0c15);--ox2:light-dark(#7a2338,#3d1220);--gold:#e0ad2a;--gink:light-dark(#8a620c,#e8bd4c);--late:light-dark(#b4401f,#ff8a6a);--serif:"Literata",Georgia,serif}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#140d10);--ink:light-dark(#1f1517,#f3ece9);--mute:light-dark(#6c5f62,#b7aaad);--line:light-dark(#ebe3e1,#34262a);--panel:light-dark(#faf6f5,#1c1316);--ox:light-dark(#5c1a2b,#2b0c15);--ox2:light-dark(#7a2338,#3d1220);--gink:light-dark(#8a620c,#e8bd4c);--onox:#f1dbe0;--onox2:#f6e8eb;--gold:#e0ad2a;--navon:light-dark(#5c1a2b,#e0ad2a);--g1:#7a2338;--g2:#5c1a2b;--late:light-dark(#b4401f,#ff8a6a);--serif:"Literata",Georgia,serif}
+:root[data-pal=navy]{--bg:light-dark(#ffffff,#0c1018);--ink:light-dark(#141a26,#e9edf5);--mute:light-dark(#5a6375,#a3acbd);--line:light-dark(#e2e7f0,#253048);--panel:light-dark(#f5f7fb,#121826);--ox:light-dark(#1b2a4a,#0f182b);--ox2:light-dark(#2a3d66,#1a2742);--gink:light-dark(#86600c,#e8bd4c);--onox:#d9e2f3;--onox2:#eef2fa;--gold:#e0ad2a;--navon:light-dark(#1b2a4a,#e0ad2a);--g1:#2a3d66;--g2:#1b2a4a}
+:root[data-pal=forest]{--bg:light-dark(#fffdf8,#0d140f);--ink:light-dark(#16201a,#e9efe9);--mute:light-dark(#58635b,#a5b3a8);--line:light-dark(#e6e2d4,#26332a);--panel:light-dark(#f6f4ec,#131c16);--ox:light-dark(#1f4a37,#10261c);--ox2:light-dark(#2d6249,#1a3a2b);--gink:light-dark(#7a5a0e,#e3bd57);--onox:#d8ebdf;--onox2:#eef6f0;--gold:#e3b23c;--navon:light-dark(#1f4a37,#e3b23c);--g1:#2d6249;--g2:#1f4a37}
+:root[data-pal=ocean]{--bg:light-dark(#ffffff,#0a1316);--ink:light-dark(#122025,#e6f0f2);--mute:light-dark(#53676d,#9fb4ba);--line:light-dark(#dde9ec,#21363c);--panel:light-dark(#f3f8f9,#101c20);--ox:light-dark(#0f4c5c,#0a2a33);--ox2:light-dark(#16677b,#103d49);--gink:light-dark(#9a4a10,#f4b27a);--onox:#d3ebf0;--onox2:#ebf6f8;--gold:#f2a65e;--navon:light-dark(#0f4c5c,#f2a65e);--g1:#16677b;--g2:#0f4c5c}
+:root[data-pal=royal]{--bg:light-dark(#ffffff,#110d18);--ink:light-dark(#1c1526,#eee9f5);--mute:light-dark(#62596e,#ada3bb);--line:light-dark(#e8e1f0,#2f2640);--panel:light-dark(#f8f5fb,#181222);--ox:light-dark(#3f2466,#1f1235);--ox2:light-dark(#573487,#2e1c4b);--gink:light-dark(#86600c,#e8bd4c);--onox:#e4daf3;--onox2:#f2edf9;--gold:#e0ad2a;--navon:light-dark(#3f2466,#e0ad2a);--g1:#573487;--g2:#3f2466}
+:root[data-pal=sand]{--bg:light-dark(#fbf6ec,#15110c);--ink:light-dark(#2a2017,#efe6d8);--mute:light-dark(#685b4d,#b5a894);--line:light-dark(#e6dac3,#352b20);--panel:light-dark(#f4ecdc,#1d1812);--ox:light-dark(#5a3e2b,#2c1f15);--ox2:light-dark(#74523a,#3d2b1f);--gink:light-dark(#74550e,#e0b85a);--onox:#f1e4d2;--onox2:#f8efe2;--gold:#e6b54a;--navon:light-dark(#5a3e2b,#e6b54a);--g1:#74523a;--g2:#5a3e2b}
+:root[data-pal=charcoal]{--bg:light-dark(#ffffff,#0f1011);--ink:light-dark(#18191b,#ececee);--mute:light-dark(#5e6066,#a8aab0);--line:light-dark(#e6e6e8,#2a2c2f);--panel:light-dark(#f6f6f7,#17181a);--ox:light-dark(#2b2d31,#1a1b1e);--ox2:light-dark(#3c3f45,#26282c);--gink:light-dark(#86600c,#e8bd4c);--onox:#dfe0e4;--onox2:#f0f1f3;--gold:#e0ad2a;--navon:light-dark(#2b2d31,#e0ad2a);--g1:#3c3f45;--g2:#2b2d31}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
@@ -29,10 +36,23 @@ a{color:inherit}
 .btn:disabled{opacity:.5;cursor:default}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.appear{margin-top:26px;max-width:760px}
+.appear h2{display:flex;align-items:center;gap:8px}
+.tseg{display:flex;width:max-content;max-width:100%;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--panel);gap:2px;flex-wrap:wrap}
+.tseg button{flex:0 0 auto;width:auto;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;min-height:40px;padding:0 16px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.appear .tseg button[aria-pressed=true]{background:var(--ox);color:var(--onox2);font-weight:600}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
+.sw{border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;text-align:left;padding:0;cursor:pointer;overflow:hidden;display:flex;flex-direction:column}
+.sw[aria-pressed=true]{border-color:var(--gink);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 45%,transparent)}
+.sw .pv{height:46px;display:flex;align-items:flex-end;padding:8px;gap:6px}
+.sw .pv i{display:block;width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 2px #ffffff55}
+.sw .pv b{display:block;height:8px;flex:1;border-radius:4px;opacity:.55}
+.sw span{padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.sw[aria-pressed=true] span::after{content:"✓";color:var(--gink);font-weight:700}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/></symbol><symbol id="i-today" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18M9 15.5l2 2 4-4"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v17H7.5A2.5 2.5 0 0 0 5 21.5z"/><path d="M5 21.5A2.5 2.5 0 0 1 7.5 19H19M9 7h6"/></symbol><symbol id="i-route" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/></symbol><symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></symbol><symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></symbol><symbol id="i-bars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><rect x="5" y="11" width="3" height="8" rx="1"/><rect x="10.5" y="6" width="3" height="13" rx="1"/><rect x="16" y="13" width="3" height="6" rx="1"/></symbol><symbol id="i-week" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/><path d="M7.5 14h1M11.5 14h1M15.5 14h1M7.5 17.5h1M11.5 17.5h1"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5c1-3.6 3.5-5.6 6.5-5.6s5.5 2 6.5 5.6"/><path d="M15.5 4.6a3.5 3.5 0 0 1 0 6.8M17.8 15c1.9.8 3.1 2.7 3.7 5.5"/></symbol><symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></symbol><symbol id="i-partner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="8" r="3"/><path d="M2.5 19.5c.8-3 2.8-4.7 5.5-4.7 1.6 0 2.9.6 3.9 1.7M21.5 19.5c-.8-3-2.8-4.7-5.5-4.7-1.6 0-2.9.6-3.9 1.7"/><path d="M12 21l-1.6-1.4c-1.2-1-1.2-2.5 0-3 .7-.3 1.3 0 1.6.5.3-.5.9-.8 1.6-.5 1.2.5 1.2 2 0 3z"/></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.6-4 4.6-6 8-6s6.4 2 8 6"/></symbol><symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/></symbol><symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="4" rx="1"/><path d="M5 13v7.5h14V13M12 9v11.5"/><path d="M12 9C10.5 5 7 4.5 7 6.8 7 9 12 9 12 9zM12 9c1.5-4 5-4.5 5-2.2C17 9 12 9 12 9z"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l8 3v6c0 5-3.5 8.6-8 10-4.5-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.4 2.4 4.6-4.6"/></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 17v3h16v-3"/></symbol><symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol><symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol><symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></symbol><symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></symbol><symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol><symbol id="i-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-6.5-2.6-6.5-6.3 0-4.2 3.5-6 4.2-10.2 2.4 1.5 3.2 3.7 3.1 5.3 1-.6 1.7-1.7 1.9-3 2 1.6 3.8 4.4 3.8 7.9 0 3.7-2.5 6.3-6.5 6.3z"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></symbol><symbol id="i-join" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></symbol><symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3M16 7l3 3M14 9l2 2"/></symbol><symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></symbol><symbol id="i-sheet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></symbol><symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/></symbol><symbol id="i-today" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18M9 15.5l2 2 4-4"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v17H7.5A2.5 2.5 0 0 0 5 21.5z"/><path d="M5 21.5A2.5 2.5 0 0 1 7.5 19H19M9 7h6"/></symbol><symbol id="i-route" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/></symbol><symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></symbol><symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></symbol><symbol id="i-bars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><rect x="5" y="11" width="3" height="8" rx="1"/><rect x="10.5" y="6" width="3" height="13" rx="1"/><rect x="16" y="13" width="3" height="6" rx="1"/></symbol><symbol id="i-week" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/><path d="M7.5 14h1M11.5 14h1M15.5 14h1M7.5 17.5h1M11.5 17.5h1"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5c1-3.6 3.5-5.6 6.5-5.6s5.5 2 6.5 5.6"/><path d="M15.5 4.6a3.5 3.5 0 0 1 0 6.8M17.8 15c1.9.8 3.1 2.7 3.7 5.5"/></symbol><symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></symbol><symbol id="i-partner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="8" r="3"/><path d="M2.5 19.5c.8-3 2.8-4.7 5.5-4.7 1.6 0 2.9.6 3.9 1.7M21.5 19.5c-.8-3-2.8-4.7-5.5-4.7-1.6 0-2.9.6-3.9 1.7"/><path d="M12 21l-1.6-1.4c-1.2-1-1.2-2.5 0-3 .7-.3 1.3 0 1.6.5.3-.5.9-.8 1.6-.5 1.2.5 1.2 2 0 3z"/></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.6-4 4.6-6 8-6s6.4 2 8 6"/></symbol><symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/></symbol><symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="4" rx="1"/><path d="M5 13v7.5h14V13M12 9v11.5"/><path d="M12 9C10.5 5 7 4.5 7 6.8 7 9 12 9 12 9zM12 9c1.5-4 5-4.5 5-2.2C17 9 12 9 12 9z"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l8 3v6c0 5-3.5 8.6-8 10-4.5-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.4 2.4 4.6-4.6"/></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 17v3h16v-3"/></symbol><symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol><symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol><symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></symbol><symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></symbol><symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol><symbol id="i-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4 0-6.5-2.6-6.5-6.3 0-4.2 3.5-6 4.2-10.2 2.4 1.5 3.2 3.7 3.1 5.3 1-.6 1.7-1.7 1.9-3 2 1.6 3.8 4.4 3.8 7.9 0 3.7-2.5 6.3-6.5 6.3z"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></symbol><symbol id="i-join" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></symbol><symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3M16 7l3 3M14 9l2 2"/></symbol><symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></symbol><symbol id="i-sheet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></symbol><symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8"/></symbol><symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.3-1.1-1.6-1.1-2.8 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></symbol><symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol><symbol id="i-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17A8.5 8.5 0 0 0 12 3.5z" fill="currentColor"/></symbol></defs></svg>
 
 <style>
 .ic{width:1em;height:1em;flex:none;vertical-align:-.13em}
@@ -46,15 +66,13 @@ h1 .ic,h2 .ic,h3 .ic{width:.9em;height:.9em;margin-right:.32em;color:var(--hic,v
 .top select{min-height:44px;border-radius:999px;border:1px solid #ffffff55;background:#ffffff14;color:#fff;padding:0 14px;max-width:260px;font-size:16px}
 .top select option{color:#111;background:#fff}
 #tabs{display:flex;gap:4px}
-#tabs button{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 10px;border:0;border-radius:999px;background:none;color:#f6e8eb;cursor:pointer;font-weight:500;font-size:15px}
+#tabs button{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 10px;border:0;border-radius:999px;background:none;color:var(--onox2);cursor:pointer;font-weight:500;font-size:15px}
 #tabs button:hover{background:#ffffff14}
 #tabs button[aria-current=page]{background:#ffffff1f;color:var(--gold)}
 @media(max-width:860px){
   #tabs{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--bg);border-top:1px solid var(--line);justify-content:space-around;gap:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px #0000000d}
   #tabs button{flex:1;flex-direction:column;gap:2px;font-size:11px;padding:6px 0;border-radius:10px;color:var(--mute);min-height:54px}
-  #tabs button[aria-current=page]{background:none;color:var(--ox)}
-  :root[data-theme=dark] #tabs button[aria-current=page]{color:var(--gold)}
-  @media(prefers-color-scheme:dark){#tabs button[aria-current=page]{color:var(--gold)}}
+  #tabs button[aria-current=page]{background:none;color:var(--navon)}
   body:has(#tabs:not([hidden])){padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
   #toast{top:calc(12px + env(safe-area-inset-top,0px));bottom:auto}
 }
@@ -76,9 +94,9 @@ h1 .ic,h2 .ic,h3 .ic{width:.9em;height:.9em;margin-right:.32em;color:var(--hic,v
 .ah .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
 @media(max-width:860px){.ah .grid{grid-template-columns:minmax(0,1fr)}}
 .ah h1{font-size:clamp(36px,5.6vw,56px);max-width:13ch}
-.ah .lede{color:#f1dbe0;max-width:50ch;margin:14px 0 22px;font-size:17px}
+.ah .lede{color:var(--onox);max-width:50ch;margin:14px 0 22px;font-size:17px}
 .feat{display:grid;gap:12px;margin:0;padding:0;list-style:none}
-.feat li{display:flex;gap:12px;align-items:flex-start;color:#f6e8eb}
+.feat li{display:flex;gap:12px;align-items:flex-start;color:var(--onox2)}
 .feat li::before{content:"";flex:none;width:12px;height:16px;margin-top:5px;background:var(--gold);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
 .card{background:var(--bg);color:var(--ink);border-radius:18px;padding:clamp(18px,3vw,28px);box-shadow:0 24px 60px #0005}
 .card h2{font-size:28px;margin:14px 0 14px}
@@ -131,11 +149,11 @@ h1 .ic,h2 .ic,h3 .ic{width:.9em;height:.9em;margin-right:.32em;color:var(--hic,v
 .hero{background:var(--ox);color:#fff;padding-top:8px}
 .hero h1{font-size:clamp(32px,5vw,52px);max-width:16ch}
 .editnote{background:#ffffff1a;border-left:4px solid var(--gold);padding:10px 14px;border-radius:8px;max-width:62ch;margin:14px 0 0;color:#fff}
-.hero .lede{color:#f1dbe0;max-width:62ch;margin:12px 0 0}
+.hero .lede{color:var(--onox);max-width:62ch;margin:12px 0 0}
 .sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:28px}
 .sum div{border-top:1px solid #ffffff40;padding-top:10px}
 .sum b{display:block;font-family:var(--serif);font-size:clamp(24px,3.4vw,38px);font-weight:650;line-height:1.1;color:var(--gold)}
-.sum span{font-size:14px;color:#f1dbe0}
+.sum span{font-size:14px;color:var(--onox)}
 @media(max-width:720px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,32px);align-items:start}
 @media(max-width:1000px){.steps{grid-template-columns:minmax(0,1fr)}}
@@ -272,17 +290,17 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--ox);flex:none;mar
 .th .name:hover,.th .name:focus{border-bottom-color:#ffffff66;outline:none}
 .swp{min-height:40px;border-radius:999px;border:1px solid #ffffff55;background:#ffffff14;color:#fff;padding:0 12px;font-size:15px;max-width:min(100%,320px)}
 .swp option{color:#111;background:#fff}
-.th .meta{color:#f1dbe0;font-size:15px;margin:6px 0 0}
+.th .meta{color:var(--onox);font-size:15px;margin:6px 0 0}
 .big{display:flex;align-items:baseline;gap:14px;margin-top:22px}
 .big b{font-family:var(--serif);font-size:clamp(56px,9vw,96px);line-height:1;color:var(--gold);font-weight:650}
-.big span{color:#f1dbe0}
+.big span{color:var(--onox)}
 .figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
 .figs div{border-top:1px solid #ffffff40;padding-top:8px}
 .figs b{display:block;font-family:var(--serif);font-size:24px;line-height:1.15}
-.figs span{font-size:14px;color:#f1dbe0}
+.figs span{font-size:14px;color:var(--onox)}
 .figs .warn b{color:#ffb39e}
 #chart{width:100%;height:300px;display:block}
-.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:#f1dbe0;margin-top:6px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--onox);margin-top:6px}
 .legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
 .tl{margin-top:26px}
 .tlbar{position:relative;height:16px;border-radius:999px;background:#ffffff22;overflow:hidden}
@@ -292,14 +310,14 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--ox);flex:none;mar
 .tlbar .sk{width:2px;background:#ffb39e}
 .tlbar .ext{background:repeating-linear-gradient(45deg,#ffb39e66 0 6px,transparent 6px 12px)}
 .tlbar .nowm{width:3px;background:#fff}
-.tlax{display:flex;justify-content:space-between;font-size:13px;color:#f1dbe0;margin-top:6px;gap:8px}
+.tlax{display:flex;justify-content:space-between;font-size:13px;color:var(--onox);margin-top:6px;gap:8px}
 @media(max-width:600px){.tlax span:nth-child(2){display:none}}
 </style>
 <main id="tracker" hidden>
   <section class="th band">
     <div class="wrap grid">
       <div>
-        <p class="greet"><span id="greetT" hidden></span> <button class="linkbtn" id="nameAsk" data-nav="account" hidden style="color:#f1dbe0;padding:0">Add your name so we can greet you</button></p>
+        <p class="greet"><span id="greetT" hidden></span> <button class="linkbtn" id="nameAsk" data-nav="account" hidden style="color:var(--onox);padding:0">Add your name so we can greet you</button></p>
         <h1 class="name" id="tName" contenteditable="plaintext-only" spellcheck="false" aria-label="Plan name, tap to rename"></h1>
         <p class="meta" id="tMeta"></p>
         <div class="acts" style="margin-top:12px;align-items:center"><button class="btn ghost" id="editPlan" style="min-height:40px"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg>Edit plan</button><select id="switchPlan" class="swp" aria-label="Switch plan" hidden></select></div>
@@ -608,7 +626,7 @@ h2.sec{font-size:24px;margin:30px 0 6px}
   <defs>
     <radialGradient id="agGlow" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#fff6d6" stop-opacity=".95"/><stop offset="1" stop-color="#fff6d6" stop-opacity="0"/></radialGradient>
     <linearGradient id="agWing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9e2f2"/></linearGradient>
-    <linearGradient id="agGown" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a2a40"/><stop offset="1" stop-color="#5c1a2b"/></linearGradient>
+    <linearGradient id="agGown" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--g1)"/><stop offset="1" style="stop-color:var(--g2)"/></linearGradient>
   </defs>
   <ellipse class="ag-glow" cx="60" cy="72" rx="58" ry="62" fill="url(#agGlow)"/>
   <g class="ag-wings">
@@ -1245,7 +1263,7 @@ async function deleteAccount(){
 async function onAuth(session){
   const was=me&&me.id;me=session?session.user:null;
   if((me&&me.id)===was){renderGreet();return}
-  if(me){guest=false;LS.set('brp.guest',0);await loadCloud()}
+  if(me){guest=false;LS.set('brp.guest',0);adoptAccountTheme();await loadCloud()}
   else{plans=guest?LS.get('brp.plans',{}):{};cur=guest?LS.get('brp.plans.cur',null):null}
   plan=null;view='plan';navSel='today';renderAcct();show();guestOffer();handlePending();
 }
@@ -1542,13 +1560,13 @@ function drawChart(S){
   const x0=plan.s.start,x1=Math.max(plan.end,S.curEnd,S.t)+1;
   const X=d=>L+(d-x0)/(x1-x0)*(W-L-R),Y=f=>Tp+(1-f)*(H-Tp-B),tw=S.tw||1;
   let g='';
-  for(const f of [0,.25,.5,.75,1])g+=`<line x1="${L}" x2="${W-R}" y1="${Y(f)}" y2="${Y(f)}" stroke="#ffffff22"/><text x="${L-8}" y="${Y(f)+4}" text-anchor="end" font-size="12" fill="#f1dbe0">${f*100}%</text>`;
+  for(const f of [0,.25,.5,.75,1])g+=`<line x1="${L}" x2="${W-R}" y1="${Y(f)}" y2="${Y(f)}" stroke="#ffffff22"/><text x="${L-8}" y="${Y(f)+4}" text-anchor="end" font-size="12" style="fill:var(--onox)">${f*100}%</text>`;
   // month ticks
   const span=x1-x0,stepM=span>800?6:span>400?3:span>120?1:0;
   const ticks=[];
   if(stepM){let [y,m]=ymd(x0);m++;if(m>11){m=0;y++}for(;;){const d=dnOf(y,m,1);if(d>=x1)break;if(m%stepM===0)ticks.push([d,m===0?String(y):MON[m]]);m++;if(m>11){m=0;y++}}}
   else{for(let d=x0;d<x1;d+=Math.max(7,Math.round(span/6)))ticks.push([d,`${MON[ymd(d)[1]]} ${ymd(d)[2]}`])}
-  let lastX=-99;for(const [d,l] of ticks){const x=X(d);if(x-lastX<44)continue;lastX=x;g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" fill="#f1dbe0">${l}</text>`}
+  let lastX=-99;for(const [d,l] of ticks){const x=X(d);if(x-lastX<44)continue;lastX=x;g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" style="fill:var(--onox)">${l}</text>`}
   // planned
   let pd=`M${X(x0)},${Y(0)}`;for(let i=0;i<plan.pc.length;i+=2)pd+=`L${X(plan.pc[i]+1)},${Y(plan.pc[i+1]/tw)}`;
   g+=`<path d="${pd}" fill="none" stroke="#ffffff99" stroke-width="2" stroke-dasharray="6 5"/>`;
@@ -1735,17 +1753,55 @@ function maybeAskGive(){
   if(n<SITE.give.askAfterReadings)return;
   setTimeout(()=>{if($('giveBox').hidden&&$('restoreBox').hidden)openGive(true)},1500);
 }
+
+// ---------- Themes: colour palette + light / dark / automatic ----------
+const PALS=[["burgundy", "Burgundy & gold", "#5c1a2b", "#7a2338", "#e0ad2a", "#ffffff"], ["navy", "Midnight navy", "#1b2a4a", "#2a3d66", "#e0ad2a", "#ffffff"], ["forest", "Forest green", "#1f4a37", "#2d6249", "#e3b23c", "#fffdf8"], ["ocean", "Ocean teal", "#0f4c5c", "#16677b", "#f2a65e", "#ffffff"], ["royal", "Royal purple", "#3f2466", "#573487", "#e0ad2a", "#ffffff"], ["sand", "Parchment", "#5a3e2b", "#74523a", "#e6b54a", "#fbf6ec"], ["charcoal", "Charcoal", "#2b2d31", "#3c3f45", "#e0ad2a", "#ffffff"]];
+const MODES=[['auto','Automatic','auto'],['light','Light','sun'],['dark','Dark','moon']];
+function themeNow(){const t=LS.get('brp.theme',{})||{};return {pal:PALS.some(p=>p[0]===t.pal)?t.pal:'burgundy',mode:['light','dark'].includes(t.mode)?t.mode:'auto'}}
+function applyTheme(t){
+  const r=document.documentElement;
+  if(t.pal&&t.pal!=='burgundy')r.setAttribute('data-pal',t.pal);else r.removeAttribute('data-pal');
+  if(t.mode==='light'||t.mode==='dark')r.setAttribute('data-theme',t.mode);else r.removeAttribute('data-theme');
+  const p=PALS.find(x=>x[0]===t.pal)||PALS[0];
+  const dark=t.mode==='dark'||(t.mode!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?getComputedStyle(r).getPropertyValue('--bg').trim()||'#111':p[2];
+  if(view==='plan'&&plan)try{renderTracker()}catch(e){}
+}
+async function setTheme(part,save=true){
+  const t={...themeNow(),...part};LS.set('brp.theme',t);applyTheme(t);
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===t.mode));
+  document.querySelectorAll('[data-pal]').forEach(b=>{if(b.classList.contains('sw'))b.setAttribute('aria-pressed',b.dataset.pal===t.pal)});
+  if(save&&me&&sb){try{const {data}=await sb.auth.updateUser({data:{theme:t}});if(data&&data.user)me=data.user}catch(e){}}
+}
+function adoptAccountTheme(){const t=me&&me.user_metadata&&me.user_metadata.theme;if(t&&t.pal){const c=themeNow();if(c.pal!==t.pal||c.mode!==t.mode){LS.set('brp.theme',{pal:t.pal,mode:t.mode||'auto'});applyTheme(themeNow())}}}
+function appearanceHTML(){
+  const t=themeNow();
+  return `<section class="appear" aria-labelledby="apH"><h2 id="apH">${ic('palette')}Appearance</h2>
+  <p class="small" style="margin:4px 0 10px">Light or dark</p>
+  <div class="tseg" role="group" aria-label="Light or dark">${MODES.map(([k,l,i])=>`<button type="button" data-mode="${k}" aria-pressed="${t.mode===k}">${ic(i)}${l}</button>`).join('')}</div>
+  <p class="small" style="margin:8px 0 0">Automatic follows your phone or computer, so it turns dark at night if your device does.</p>
+  <p class="small" style="margin:18px 0 0">Colour theme</p>
+  <div class="swatches" role="group" aria-label="Colour theme">${PALS.map(([k,l,ox,ox2,gold,bg])=>`<button type="button" class="sw" data-pal="${k}" aria-pressed="${t.pal===k}"><div class="pv" style="background:linear-gradient(135deg,${ox},${ox2})"><i style="background:${gold}"></i><b style="background:${bg}"></b></div><span>${l}</span></button>`).join('')}</div>
+  ${me?'<p class="small" style="margin-top:10px">Saved to your account, so your other devices use it too.</p>':''}</section>`;
+}
+function wireAppearance(){
+  document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>setTheme({mode:b.dataset.mode})));
+  document.querySelectorAll('.sw[data-pal]').forEach(b=>b.addEventListener('click',()=>setTheme({pal:b.dataset.pal})));
+}
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(themeNow()))}catch(e){}
 function renderAccount(){
   const box=$('acctBody');
-  if(!me){box.innerHTML=`<h1>${ic('user')}You’re not signed in</h1><p class="lede2">Right now your plans are saved only in this browser. Create a free account to keep them safe and use them on every device.</p><div class="acts"><button class="btn pri" id="toAuth">Sign in or create account</button><button class="btn" id="exportAll">Download all my plans</button></div><label class="consent" style="display:flex;margin-top:22px;font-size:15px"><input type="checkbox" id="angelTog"${angelOn()?' checked':''}> Show the angel with encouraging verses</label>`;$('angelTog').addEventListener('change',e=>{LS.set('brp.angelOff',e.target.checked?0:1);angelVisible()});return}
+  if(!me){box.innerHTML=`<h1>${ic('user')}You’re not signed in</h1><p class="lede2">Right now your plans are saved only in this browser. Create a free account to keep them safe and use them on every device.</p><div class="acts"><button class="btn pri" id="toAuth">Sign in or create account</button><button class="btn" id="exportAll">Download all my plans</button></div><label class="consent" style="display:flex;margin-top:22px;font-size:15px"><input type="checkbox" id="angelTog"${angelOn()?' checked':''}> Show the angel with encouraging verses</label>${appearanceHTML()}`;$('angelTog').addEventListener('change',e=>{LS.set('brp.angelOff',e.target.checked?0:1);angelVisible()});wireAppearance();return}
   const md=me.user_metadata||{};
   box.innerHTML=`<h1 id="greetP"></h1><p class="lede2">Signed in as <b>${esc(me.email)}</b></p>
   <form id="nameForm" class="namef"><div><label for="fn">First name</label><input class="inp" id="fn" autocomplete="given-name" maxlength="40" value="${esc(md.first_name||'')}"></div><div><label for="ln">Last name</label><input class="inp" id="ln" autocomplete="family-name" maxlength="60" value="${esc(md.last_name||'')}"></div><button class="btn pri" type="submit">Save name</button></form>
   <label class="consent" style="display:flex;margin-top:22px;font-size:15px"><input type="checkbox" id="angelTog"${angelOn()?' checked':''}> Show the angel with encouraging verses</label>
-  <div class="acts" style="margin-top:18px"><button class="btn" id="signOut">${ic('logout')}Sign out</button><button class="btn" id="exportAll">${ic('download')}Download all my data</button><button class="btn" id="toContact">${ic('mail')}Contact & feedback</button>${giveOn()?`<button class="btn" id="openGive">${ic('gift')}Give</button>`:''}<a class="btn" href="privacy.html">${ic('shield')}Privacy notice</a></div>
+  ${appearanceHTML()}
+  <div class="acts" style="margin-top:22px"><button class="btn" id="signOut">${ic('logout')}Sign out</button><button class="btn" id="exportAll">${ic('download')}Download all my data</button><button class="btn" id="toContact">${ic('mail')}Contact & feedback</button>${giveOn()?`<button class="btn" id="openGive">${ic('gift')}Give</button>`:''}<a class="btn" href="privacy.html">${ic('shield')}Privacy notice</a></div>
   <p class="small" style="max-width:720px">Your plans are stored safely in your account. “Download all my data” saves a copy of your name, email and every plan to your device as one file, which you can also use with “Restore from a backup”.</p>
   <div class="danger"><h2>${ic('trash')}Delete account</h2><p class="small">This removes your name, email and every plan and tick for good. Copy a backup first if you want to keep a plan.</p><button class="btn" id="delAcct" style="color:var(--late)">Delete my account</button></div>`;
   $('nameForm').addEventListener('submit',saveName);
+  wireAppearance();
   $('angelTog').addEventListener('change',e=>{LS.set('brp.angelOff',e.target.checked?0:1);angelVisible();if(e.target.checked)angelSay({msg:'Hello again! I’m glad to be back.'})});
 }
 async function saveName(e){
@@ -1957,7 +2013,7 @@ async function boot(){
     else txt=await res.text();
     const D=JSON.parse(txt);BOOKS=D.BOOKS;VW=D.VW;HD=D.HD;PR=D.PR;MS=D.MS||[];
   }catch(e){$('loadMsg').textContent='The Bible index could not be loaded. Please reload the page.';return}
-  initEngine();
+  initEngine();applyTheme(themeNow());
   F=Object.assign(defaults(),LS.get('brp.form',{}));
   guest=!!LS.get('brp.guest',0);
   readLinkParams();buildForm();bind();authTab('in');

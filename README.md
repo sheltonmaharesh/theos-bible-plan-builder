@@ -10,6 +10,7 @@ Build a Bible reading plan that fits your life, then tick it off day by day.
 - **The angel:** a floating angel with 50 encouraging verses; it cheers when today’s reading is done and is sad but encouraging after a skip.
 - **Together:** groups joined by an invite link or code, with overall group progress; accountability partners who see each other’s daily, weekly and overall progress. Everyone keeps their own plan; progress is compared fairly as a share of each person’s plan.
 - **Contact & feedback and giving:** a message form on every page (no personal email shown) and an optional, gentle giving pop-up with bank-transfer QR code.
+- **Themes:** light, dark or automatic (follows your phone), in seven colour themes.
 - **Accounts:** sign up with name and email; plans and every tick are saved online and work on any device. Download your data or delete your account at any time.
 
 ## Documentation
@@ -32,7 +33,8 @@ supabase.js           Supabase client library 2.120.0 (served locally, no CDN)
 qrcode.js             QR code library 1.5.2 for the bank-transfer code
 fonts/                Literata and Inter (served locally, no Google Fonts)
 _headers              hosting settings (Cloudflare Pages)
-supabase/schema.sql   tables (plans, feedback, progress, groups, partners), privacy rules, functions
+supabase/schema.sql   tables (plans, feedback, progress, groups, partners, heartbeat), privacy rules, functions
+.github/workflows/    keep-alive.yml: daily call that stops the free database pausing
 source/               template.html, engine.js, app.js, build.py, tools/build_bible_data.py
 docs/                 design, architecture, operations
 ```

@@ -95,7 +95,12 @@ To restore a single person’s plans, they can use their own backup file with **
 
 ## 5. Keeping it running
 
-- **Free project pause:** Supabase pauses free projects after a week with no use. Normal daily use keeps it awake. If it pauses, open the project in Supabase and click **Restore**.
+- **Free project pause:** Supabase pauses free projects after about a week with too little activity. To stop that, a scheduled GitHub job ([`.github/workflows/keep-alive.yml`](../.github/workflows/keep-alive.yml)) calls the `keep_alive()` database function every day at 05:17 UTC ([`supabase/keep-alive.sql`](../supabase/keep-alive.sql)). It writes one row in the private `heartbeat` table, so the database sees real activity even in a quiet week.
+  - **Check it:** GitHub → the repository → **Actions → Keep database awake**. Each run shows a green tick. **Run workflow** starts a test run by hand.
+  - **If a run fails,** GitHub emails you. Open the project in Supabase; if it says paused, click **Resume project** (data and settings come back as they were). Supabase also emails a warning about a week before it pauses a project.
+  - **GitHub turns off scheduled jobs** in a repository with no changes for 60 days, and emails you first. Click **Enable workflow** on the Actions page, or make any small change to the repository.
+  - **The only guarantee** against pausing is the paid Pro plan (about $25 a month), which also adds daily backups. It’s worth it once many people depend on the planner.
+- **Free plan room:** 500 MB of database, 5 GB of downloads a month and 50,000 monthly active users. A one-year plan is about 18 KB, so the database holds well over 10,000 plans. See the size under **Project Settings → Usage**.
 - **Sign-up emails:** Supabase’s built-in email service sends only a few emails per hour. Before inviting many people at once, set up your own email sender under **Authentication → Emails → SMTP settings** (for example with a transactional email provider).
 - **Email wording:** the confirmation and reset emails can be edited under **Authentication → Emails → Templates**, e.g. to mention “Theo’s Bible plan builder”.
 - **Who signed up:** **Authentication → Users** lists accounts. You can see emails there, but never passwords.
