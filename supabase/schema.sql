@@ -14,9 +14,13 @@ create table if not exists public.plans (
 
 -- Row Level Security: each person can only see and change their own plans.
 alter table public.plans enable row level security;
+drop policy if exists "read own plans" on public.plans;
 create policy "read own plans"   on public.plans for select to authenticated using (auth.uid() = user_id);
+drop policy if exists "add own plans" on public.plans;
 create policy "add own plans"    on public.plans for insert to authenticated with check (auth.uid() = user_id);
+drop policy if exists "change own plans" on public.plans;
 create policy "change own plans" on public.plans for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+drop policy if exists "delete own plans" on public.plans;
 create policy "delete own plans" on public.plans for delete to authenticated using (auth.uid() = user_id);
 revoke all on public.plans from anon;
 grant select, insert, update, delete on public.plans to authenticated;
@@ -44,6 +48,7 @@ create table if not exists public.feedback (
   page       text check (char_length(page) <= 40)
 );
 alter table public.feedback enable row level security;
+drop policy if exists "anyone can send feedback" on public.feedback;
 create policy "anyone can send feedback" on public.feedback for insert to anon, authenticated
   with check (user_id is null or user_id = auth.uid());
 revoke all on public.feedback from anon, authenticated;
@@ -117,22 +122,35 @@ alter table public.group_members   enable row level security;
 alter table public.partners        enable row level security;
 alter table public.partner_invites enable row level security;
 
+drop policy if exists "see own, group and partner progress" on public.progress;
 create policy "see own, group and partner progress" on public.progress for select to authenticated using (public.can_see_progress(user_id));
+drop policy if exists "write own progress" on public.progress;
 create policy "write own progress"  on public.progress for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists "update own progress" on public.progress;
 create policy "update own progress" on public.progress for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+drop policy if exists "delete own progress" on public.progress;
 create policy "delete own progress" on public.progress for delete to authenticated using (user_id = auth.uid());
 
+drop policy if exists "members see their groups" on public.groups;
 create policy "members see their groups"   on public.groups for select to authenticated using (public.is_group_member(id));
+drop policy if exists "owner renames group" on public.groups;
 create policy "owner renames group"        on public.groups for update to authenticated using (owner = auth.uid()) with check (owner = auth.uid());
+drop policy if exists "owner deletes group" on public.groups;
 create policy "owner deletes group"        on public.groups for delete to authenticated using (owner = auth.uid());
 
+drop policy if exists "members see members" on public.group_members;
 create policy "members see members"        on public.group_members for select to authenticated using (public.is_group_member(group_id));
+drop policy if exists "leave or leader removes" on public.group_members;
 create policy "leave or leader removes"    on public.group_members for delete to authenticated using (user_id = auth.uid() or public.is_group_leader(group_id));
 
+drop policy if exists "see own partners" on public.partners;
 create policy "see own partners"           on public.partners for select to authenticated using (auth.uid() in (a, b));
+drop policy if exists "end a partnership" on public.partners;
 create policy "end a partnership"          on public.partners for delete to authenticated using (auth.uid() in (a, b));
 
+drop policy if exists "see own partner invites" on public.partner_invites;
 create policy "see own partner invites"    on public.partner_invites for select to authenticated using (owner = auth.uid());
+drop policy if exists "cancel own partner invites" on public.partner_invites;
 create policy "cancel own partner invites" on public.partner_invites for delete to authenticated using (owner = auth.uid());
 
 revoke all on public.progress, public.groups, public.group_members, public.partners, public.partner_invites from anon;
