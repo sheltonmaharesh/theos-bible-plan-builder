@@ -90,7 +90,7 @@ function syncForm(){
   const prTxt=!(pr&&sel2.has(PRO))?'':F.prMode==='chapter'?' Proverbs follows the date (Proverbs 14 on the 14th), so you read it once a month. On the last day of a shorter month you read the remaining chapters.':' Proverbs is read once, a few verses a day, finishing on your last day.';
   $('dailyNote').textContent=(on.length?`${on.join(' and ')} ${on.length>1?'are':'is'} read only in ${on.length>1?'their':'its'} own short daily reading, never again as a full reading in the ${mix?'Old Testament':'main reading'}. Everything finishes by your plan’s last day.`:mix?'Psalms and Proverbs are read as part of the Old Testament.':'Tick these to add a short Psalm or Proverbs reading to every day.')+prTxt;
   $('ver').value=F.ver;$('pname').value=F.name;
-  {const qi=quickMatch();document.querySelectorAll('#quick .qb').forEach(b=>b.setAttribute('aria-pressed',b.dataset.custom?qi<0:b.dataset.quick===String(qi)))}
+  {const qi=quickMatch();document.querySelectorAll('#quick .qb').forEach(b=>b.setAttribute('aria-pressed',b.dataset.custom?qi<0:b.dataset.quick===String(qi)));lanesFit();laneShow('#quick')}
 }
 function changed(){if(!editing)LS.set('brp.form',F);syncForm();clearTimeout(tmr);tmr=setTimeout(preview,120)}
 function preview(){
@@ -141,15 +141,21 @@ function qLen(s){if(STORY_SRC[s.style])return `${STORYN[s.style]} ${s.style==='k
 // the picture for any plan's settings
 function artFor(s){if(!s)return'custom';const st=s.style;if(['kids','kidjesus','preteen','preluke','preprov','chrono','mix','mcheyne'].includes(st))return st;
   const b=s.books||[],eq=a=>b.length===a.length&&a.every(x=>b.includes(x));if(eq(range(39,42)))return'gospels';if(eq([18,19]))return'psprov';if(eq(range(39,65)))return'nt';return b.length>=60?'year':'custom'}
-// a gallery of picture cards; where='b' in the builder, 'a' on the sign-in page
+// the plan gallery: "Build your own" first, then one sideways-scrolling row (swimlane) per group of ready-made plans
 function galleryHtml(where){
-  const card=(i,l,d,len,art)=>`<button type="button" class="qb pc" ${i==='custom'?'data-custom="1"':`data-quick="${i}"`} aria-pressed="false"><span class="pa">${ART[art]}</span><span class="pt"><b>${esc(T(qShort(l)))}</b><small>${esc(T(len))}</small><span>${esc(T(d))}</span></span></button>`;
-  const grp=([g,h])=>`<div class="gg gg-${g}"><h3 class="gh">${esc(T(h))}</h3><div class="gal">${QUICK.map(([l,d,s,a,gg],i)=>gg===g?card(i,l,d,qLen(quickFull(s)),a):'').join('')}${g==='all'?card('custom','Build your own','Your timeline, your books, your order.','Any length','custom'):''}</div></div>`;
-  return grp(QGROUPS[0])+`<div class="ggrow">${grp(QGROUPS[1])}${grp(QGROUPS[2])}</div>`;
+  const card=(i,l,d,len,art)=>`<button type="button" class="qb pc" data-quick="${i}" aria-pressed="false"><span class="pa">${ART[art]}</span><span class="pt"><b>${esc(T(qShort(l)))}</b><small>${esc(T(len))}</small><span>${esc(T(d))}</span></span></button>`;
+  const byo=`<button type="button" class="qb byo" data-custom="1" aria-pressed="false"><span class="pa">${ART.custom}</span><span class="pt"><b>${esc(T('Build your own'))}</b><span>${esc(T('Choose your timeline, your books and your order, at any length and pace.'))}</span><em>${esc(T('Start building'))}</em></span></button>`;
+  const lane=([g,h])=>{const its=QUICK.map((q,i)=>[q,i]).filter(([q])=>q[4]===g);
+    return `<section class="lane"><div class="lh"><h4>${esc(T(h))}</h4><span class="lc">${esc(T(its.length+' plans'))}</span><span class="la"><button type="button" class="lbtn" data-lane="-1" aria-label="${esc(T('Scroll back'))}">‹</button><button type="button" class="lbtn" data-lane="1" aria-label="${esc(T('Scroll on'))}">›</button></span></div><div class="lrow">${its.map(([[l,d,s,a],i])=>card(i,l,d,qLen(quickFull(s)),a)).join('')}</div></section>`};
+  return `<h3 class="gh">${esc(T('Your own'))}</h3>${byo}<h3 class="gh">${esc(T('Ready-made plans'))}</h3>${QGROUPS.map(lane).join('')}`;
 }
-function renderQuick(){const q=$('quick');if(q)q.innerHTML=galleryHtml('b');const a=$('aGal');if(a)a.innerHTML=galleryHtml('a');markPick()}
+// show arrows only where a row is wider than the screen, and keep the chosen card in view
+function lanesFit(){document.querySelectorAll('.lane').forEach(l=>{const r=l.querySelector('.lrow');l.classList.toggle('ovf',r.scrollWidth>r.clientWidth+4)})}
+function laneShow(scope){document.querySelectorAll(scope+' .lrow .pc[aria-pressed=true]').forEach(c=>{const r=c.parentElement;if(c.offsetLeft<r.scrollLeft||c.offsetLeft+c.offsetWidth>r.scrollLeft+r.clientWidth)r.scrollLeft=c.offsetLeft-16})}
+addEventListener('resize',()=>lanesFit());
+function renderQuick(){const q=$('quick');if(q)q.innerHTML=galleryHtml('b');const a=$('aGal');if(a)a.innerHTML=galleryHtml('a');markPick();requestAnimationFrame(lanesFit)}
 // sign-in page: remember the plan someone picked, and have it ready once they are in
-function markPick(){const pk=LS.get('brp.pick',null);document.querySelectorAll('#aGal .pc').forEach(b=>b.setAttribute('aria-pressed',pk!==null&&String(pk)===(b.dataset.custom?'custom':b.dataset.quick)));
+function markPick(){const pk=LS.get('brp.pick',null);document.querySelectorAll('#aGal .qb').forEach(b=>b.setAttribute('aria-pressed',pk!==null&&String(pk)===(b.dataset.custom?'custom':b.dataset.quick)));
   const n=$('aPick');if(!n)return;n.hidden=pk===null;if(pk!==null)n.textContent=pk==='custom'?'Sign in, create an account or try without one, then build your own plan.':`You picked “${T(qShort(QUICK[+pk][0]))}”. Sign in, create an account or try without one, and it will be ready to start.`}
 function pickPlan(k){LS.set('brp.pick',k);markPick();const c=$('authCard');if(c){c.scrollIntoView({behavior:'smooth',block:'center'})}}
 function usePick(){const pk=LS.get('brp.pick',null);if(pk===null)return;LS.set('brp.pick',null);editing=null;if(pk==='custom'){setTimeout(()=>{const s=$('stepsTop');if(s)s.scrollIntoView({behavior:'smooth'})},300);return}if(QUICK[+pk])applyQuick(+pk)}
@@ -1073,6 +1079,7 @@ function bind(){
     else if(ds.book){const k=+ds.book,s=new Set(F.books);s.has(k)?s.delete(k):s.add(k);F.books=[...s].sort((a,b)=>a-b);changed()}
     else if(ds.cat){const c=CATS[+ds.cat].b,s=new Set(F.books),all=c.every(x=>s.has(x));c.forEach(x=>all?s.delete(x):s.add(x));F.books=[...s].sort((a,b)=>a-b);changed()}
     else if(ds.sp){spPick=ds.sp;renderSpPick()}
+    else if(ds.lane){const r=b.closest('.lane').querySelector('.lrow');r.scrollBy({left:+ds.lane*r.clientWidth*.8,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
     else if(ds.quick!==undefined){if(b.closest('#auth'))pickPlan(+ds.quick);else applyQuick(+ds.quick)}
     else if(ds.custom){if(b.closest('#auth'))pickPlan('custom');else{const s=$('stepsTop');if(s)s.scrollIntoView({behavior:'smooth'});toast('Set your timeline, books and order below.')}}
     else if(ds.style){const was=isStory(F);F.style=ds.style;if(isStory(F)){F.pace='span';F.span=spanForDays(STORYN[F.style]);F.wpm=110}else if(was&&F.wpm===110)F.wpm=150;changed()}
