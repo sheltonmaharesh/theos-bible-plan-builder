@@ -48,3 +48,5 @@ Length => Dauer
 Every day => Jeden Tag
 This plan belongs to: => Dieser Plan gehört:
 Progress => Fortschritt
+Our family => Unsere Familie
+Shelly with his wife and son on a forest path in autumn => Shelly mit seiner Frau und seinem Sohn auf einem Waldweg im Herbst
