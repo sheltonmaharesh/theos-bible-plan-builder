@@ -409,7 +409,9 @@ function partnerCard(uid){
 }
 function groupStats(g){
   const ms=G.members.filter(m=>m.group_id===g.id),t=T0();
-  const sh=ms.map(m=>{const r=G.prog[m.user_id];return r&&pstats(r.data)?{uid:m.user_id,st:pstats(r.data),S:seriesMap(r.data)}:null}).filter(Boolean);
+  // your own numbers come straight from this device, so the group view never lags behind your last tick
+  const mineNow=()=>{const pid=sharedPlanId(),p=pid&&plans[pid];return p?{data:progressData(p)}:null};
+  const sh=ms.map(m=>{const r=me&&m.user_id===me.id&&G.prog[m.user_id]?mineNow()||G.prog[m.user_id]:G.prog[m.user_id];return r&&pstats(r.data)?{uid:m.user_id,st:pstats(r.data),S:seriesMap(r.data)}:null}).filter(Boolean);
   const avg=k=>sh.length?sh.reduce((a,x)=>a+x.st[k],0)/sh.length:0;
   const days=[];for(let d=t-27;d<=t;d++){let due=0,done=0,comp=0,had=0;for(const x of sh){const s=x.S.get(d);if(s&&s[1]){had++;due+=s[1];done+=Math.min(s[2],s[1]);if(s[2]>=s[1])comp++}}days.push({d,due,done,comp,had})}
   return {ms,sh,overall:avg('overall'),sched:avg('sched'),wdue:sh.reduce((a,x)=>a+x.st.wdue,0),wdone:sh.reduce((a,x)=>a+x.st.wdone,0),today:sh.filter(x=>x.st.today.due&&x.st.today.done>=x.st.today.due).length,todayDue:sh.filter(x=>x.st.today.due).length,days};
@@ -417,12 +419,12 @@ function groupStats(g){
 function codeBox(g){return `<div class="codebox"><div><span>Invite code</span><b>${esc(g.code)}</b></div><div class="acts"><button class="btn tiny" data-copy="${esc(g.code)}">${ic('copy')}Copy code</button><button class="btn tiny" data-copylink="${esc(g.code)}">${ic('copy')}Copy link</button>${navigator.share?`<button class="btn tiny" data-sharelink="${esc(g.code)}">${ic('share')}Share…</button>`:''}</div></div>`}
 function groupCard(g){
   const s=groupStats(g);
-  return `<div class="tcard"><button class="po" data-gopen="${esc(g.id)}"><div class="tc-h"><b>${esc(g.name)}</b><span class="small">${s.ms.length} member${s.ms.length>1?'s':''} ›</span></div>
+  return `<div class="tcard"><button class="po" data-gopen="${esc(g.id)}">${s.sh.length?`<span class="gthumb">${buildSvg('temple',s.overall/100,null)}</span>`:''}<div class="tc-h"><b>${esc(g.name)}</b><span class="small">${s.ms.length} member${s.ms.length>1?'s':''} ›</span></div>
     ${s.sh.length?`<div class="tstats"><div><span>Group progress</span><b>${pct(s.overall)}</b></div><div><span>On schedule</span><b>${pct(s.sched)}</b></div><div><span>Read today</span><b>${s.today} of ${s.todayDue||s.ms.length}</b></div></div><div class="pb"><i style="width:${Math.min(100,s.overall)}%"></i></div>`:'<p class="small" style="margin:0">No progress shared yet.</p>'}</button>
     ${codeBox(g)}</div>`;
 }
 function renderGroupPage(g){
-  const s=groupStats(g),mine=s.ms.find(m=>m.user_id===me.id),lead=mine&&mine.role==='leader',t=T0();
+  const s=groupStats(g);gFrac=s.overall/100;const mine=s.ms.find(m=>m.user_id===me.id),lead=mine&&mine.role==='leader',t=T0();
   const mx=Math.max(1,...s.days.map(d=>d.due));
   const bars=s.days.map(d=>`<div class="bc${d.d===t?' now':''}" title="${fmtD(d.d)}: ${d.done} of ${d.due} readings"><i class="due" style="height:${d.due/mx*100}%"><i class="done" style="height:${d.due?d.done/d.due*100:0}%"></i></i></div>`).join('');
   const ticks=s.days.map((d,i)=>`<span>${i%7===0||d.d===t?(d.d===t?'Today':DEL?ymd(d.d)[2]+'. '+MON[ymd(d.d)[1]]:MON[ymd(d.d)[1]]+' '+ymd(d.d)[2]):''}</span>`).join('');
@@ -439,6 +441,7 @@ function renderGroupPage(g){
     <div><span>Read today</span><b>${s.today} of ${s.todayDue}</b><em>members finished today’s reading</em></div>
     <div><span>This week</span><b>${s.wdone} of ${s.wdue}</b><em>readings done by the group</em></div>
   </div>
+  ${s.sh.length?`<div class="bcard" id="gBuild" style="margin-top:22px"></div>`:''}
   ${s.sh.length?`<h2 class="sec">${ic('bars')}Last 4 weeks</h2><p class="small" style="margin:0 0 10px">${done28} of ${due28} readings done by the group (${due28?Math.round(done28/due28*100):0}%). Each bar is a day: the outline is what was due, the gold part what was read.</p>
   <div class="chart28">${bars}</div><div class="ticks28">${ticks}</div>
   <h2 class="sec">${ic('week')}This week</h2><p class="small" style="margin:0 0 10px">How many members finished their reading each day.</p><div class="wchart">${wbars}</div>`:'<p class="small" style="margin-top:24px">The charts appear once members share their progress (Together → My sharing).</p>'}
@@ -450,7 +453,7 @@ function renderTogether(){
   const box=$('tgBody');
   if(!me){box.innerHTML=`<h1>${ic('users')}Together</h1><p class="lede2">Groups and accountability partners need a free account, so progress can be shared safely.</p><button class="btn pri" id="toAuth">Sign in or create account</button>`;return}
   const g=openGroup&&G.groups.find(x=>x.id===openGroup);
-  if(openGroup&&g){box.innerHTML=renderGroupPage(g);return}
+  if(openGroup&&g){box.innerHTML=renderGroupPage(g);renderGroupBuild();return}
   openGroup=null;
   const sp=sharedPlanId(),ps=Object.values(plans).sort((a,b)=>(b.u||0)-(a.u||0)),others=G.partners.map(p=>p.a===me.id?p.b:p.a);
   const tabs=`<div class="tgtabs" role="tablist">${[['groups','Groups','users'],['partners','Accountability','partner'],['sharing','My sharing','eye']].map(([k,l,i])=>`<button role="tab" data-tgtab="${k}" aria-selected="${tgTab===k}">${ic(i)} ${l}</button>`).join('')}</div>`;
@@ -1013,8 +1016,8 @@ const flyOK=()=>{const a=$('angel'),b=$('agBody');return a&&!a.hidden&&b&&!b.hid
 function whenSeen(el,fn){if(bObs){bObs.disconnect();bObs=null}const r=el.getBoundingClientRect(),vis=Math.min(r.bottom,innerHeight)-Math.max(r.top,0);
   if(vis>r.height*.35)return requestAnimationFrame(fn);
   bObs=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){bObs.disconnect();bObs=null;setTimeout(fn,250)}},{threshold:.35});bObs.observe(el)}
-function deliver(k,key,n){
-  const box=$('buildBox'),items=[...box.querySelectorAll('.bhold')],img=document.querySelector('#agBody .agfig img');
+function deliver(k,key,n,box=$('buildBox')){
+  const items=[...box.querySelectorAll('.bhold')],img=document.querySelector('#agBody .agfig img');
   if(!items.length||!img||!flyOK()){items.forEach(e=>e.classList.remove('bhold'));LS.set(key,n);return}
   const tg=items.find(e=>!e.classList.contains('bms'))||items[0],a=img.getBoundingClientRect(),W=70,H=86;
   const S={x:a.left+a.width/2-W/2,y:a.top+a.height/2-H/2};
@@ -1028,7 +1031,7 @@ function deliver(k,key,n){
   tween(1300,(e,p)=>put(bez(S,T_(),e),-8*Math.sin(p*Math.PI)),()=>{
     fl.querySelector('.blk').animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(22px)',opacity:0}],{duration:320,fill:'forwards'});
     setTimeout(()=>{items.forEach(e=>e.classList.remove('bhold'));LS.set(key,n);
-      setTimeout(()=>{const B0=T_();tween(1200,(e,p)=>put(bez(B0,S,e),8*Math.sin(p*Math.PI)),()=>{fl.remove();$('angel').classList.remove('away');bFly=false;if(bAgain){bAgain=false;renderBuild()}})},250)},220)});
+      setTimeout(()=>{const B0=T_();tween(1200,(e,p)=>put(bez(B0,S,e),8*Math.sin(p*Math.PI)),()=>{fl.remove();$('angel').classList.remove('away');bFly=false;if(bAgain){bAgain=false;renderBuild();if(openGroup)renderGroupBuild()}})},250)},220)});
 }
 function renderBuild(){const box=$('buildBox');if(!box||!plan)return;if(bFly){bAgain=true;return}
   const k=buildKind(),b=BUILDS[k],frac=buildFrac(),n=Math.floor(frac*b.N+1e-9),key='brp.built2.'+plan.id+'.'+k,seen=LS.get(key,null);
@@ -1040,6 +1043,19 @@ function renderBuild(){const box=$('buildBox');if(!box||!plan)return;if(bFly){bA
    `<ul class="bmsl">${b.ms.map(([f,name,r])=>{const on=frac+1e-9>=f;return `<li class="${on?'on':''}"><i>${on?'✓':Math.round(f*100)+'%'}</i><span><b>${esc(T(name))}</b><small>${esc(bref(r))}</small></span></li>`}).join('')}</ul>`+
    `<label class="bsel"><span>${esc(T('Picture'))}</span><select id="buildPick">${['auto',...BUILD_ORDER].map(x=>`<option value="${x}"${(BUILDS[plan.build]?plan.build:'auto')===x?' selected':''}>${esc(T(x==='auto'?'Match my plan':BUILDS[x].title))}</option>`).join('')}</select></label></div>`;
   if(fly)whenSeen(box,()=>deliver(k,key,frac));
+}
+// the group's temple: every reading by any member lays a stone (group totals only, never who laid which)
+let gFrac=0;
+function renderGroupBuild(){const box=$('gBuild');if(!box||!openGroup)return;if(bFly){bAgain=true;return}
+  const k='temple',b=BUILDS[k],frac=Math.max(0,Math.min(1,gFrac)),n=Math.floor(frac*b.N+1e-9),key='brp.gbuilt.'+openGroup,seen=LS.get(key,null);
+  const pending=seen!=null&&frac>seen+1e-9,fly=pending&&flyOK();if(!fly)LS.set(key,frac);
+  const nx=b.ms.find(m=>frac+1e-9<m[0]);
+  box.innerHTML=`<div class="bpic">${buildSvg(k,frac,pending?seen:null,fly)}</div><div class="binfo"><p class="bk">${esc(T('Your group’s progress picture'))}</p><h2>${esc(T(b.title))}</h2><p class="bref">${esc(bref(b.ref))}</p>`+
+   `<p class="bnum"><b>${Math.round(frac*100)}%</b><span>${esc(T(`${n} of ${b.N} ${b.unit}`))}</span></p>`+
+   `<p class="small" style="margin:4px 0 6px">${esc(T('Every reading by anyone in the group lays a stone. It shows the group’s total, not who laid which stone.'))}</p>`+
+   `<p class="bnext">${nx?esc(T(`Next: ${nx[1]} at ${Math.round(nx[0]*100)}%`)):esc(T('Finished! “Well done, good and faithful servant.” Matthew 25:21'))}</p>`+
+   `<ul class="bmsl">${b.ms.map(([f,name,r])=>{const on=frac+1e-9>=f;return `<li class="${on?'on':''}"><i>${on?'✓':Math.round(f*100)+'%'}</i><span><b>${esc(T(name))}</b><small>${esc(bref(r))}</small></span></li>`}).join('')}</ul></div>`;
+  if(fly)whenSeen(box,()=>deliver(k,key,frac,box));
 }
 function renderTracker(){renderHero();renderToday();renderBuild();renderList();renderSel();renderSwitch();setSave(me?saveMode:'browser')}
 

@@ -58,6 +58,21 @@ const BUILDS=(()=>{
          [.5,'Light in the windows',['Matthew 5:14','Matthäus 5,14'],`<rect x="138" y="132" width="26" height="26" fill="#f6d37a" stroke="#a88c6a" stroke-width="2"/><rect x="236" y="132" width="26" height="26" fill="#f6d37a" stroke="#a88c6a" stroke-width="2"/><path d="M151 132v26M138 145h26M249 132v26M236 145h26" stroke="#a88c6a" stroke-width="1.5"/>`],
          [.75,'Unless the Lord builds the house',['Psalm 127:1','Psalm 127,1'],`<rect x="244" y="54" width="16" height="30" fill="#9d8a78" stroke="#6b5b4d"/><path d="M252 50c-8-8 6-12-2-20M258 44c-6-6 4-10-2-16" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>`],
          [1,'It did not fall',['Matthew 7:25','Matthäus 7,25'],`<g fill="#8fa3b5"><circle cx="66" cy="44" r="16"/><circle cx="88" cy="38" r="20"/><circle cx="112" cy="46" r="14"/><rect x="58" y="44" width="62" height="16" rx="8"/></g><path d="M70 66l-6 14M86 66l-6 14M102 66l-6 14M118 66l-6 14" stroke="#7a95ad" stroke-width="2" stroke-linecap="round"/><circle cx="330" cy="46" r="20" fill="#f0b84c"/>`]]}}
+  // The temple of living stones (for groups)
+  {const pc=[],gh=[],sh=['#e9dcc0','#e0cfae','#efe4cc'];let n=0;
+   const st=(x0,x1,y,h,fill,stroke)=>{const r=`x="${x0+.5}" y="${y+.5}" width="${x1-x0-1}" height="${h-1}" rx="1.5"`;pc.push(`<rect ${r} fill="${fill}" stroke="${stroke}" stroke-width=".8"/>`);gh.push(`<rect ${r}/>`)};
+   for(let row=0;row<2;row++){const y=196-row*9,off=row%2?10:0;for(let x=66-off;x<334;x+=20){const x0=Math.max(66+row*6,x),x1=Math.min(334-row*6,x+20);if(x1-x0<6)continue;st(x0,x1,y,9,'#b8a588','#8a7860')}}
+   for(let row=0;row<6;row++){const y=178-(row+1)*11+0,off=row%2?10:0;for(let x=104-off;x<296;x+=20){const x0=Math.max(104,x),x1=Math.min(296,x+20);if(x1-x0<6)continue;const cx=(x0+x1)/2,cy=y+5.5;
+     if(cx>184&&cx<216&&cy>136)continue;st(x0,x1,y,11,sh[n++%3],'#b29d78')}}
+   for(let x=98;x<302;x+=17)st(x,Math.min(302,x+17),104,8,'#8a5a32','#5e3b22');
+   for(let x=92;x<308;x+=18)st(x,Math.min(308,x+18),96,8,'#e9dcc0','#b29d78');
+   B.temple={title:'The temple of living stones',ref:['1 Peter 2:5','1. Petrus 2,5'],unit:'stones laid',
+     bg:`<rect width="400" height="240" fill="#efe6d6"/><path d="M0 176Q100 140 200 156T400 150V240H0Z" fill="#d8c8a6"/><rect y="204" width="400" height="36" fill="#bfa77f"/><path d="M180 240l8-36h24l8 36z" fill="#cdb894"/>`,
+     pieces:pc,ghost:`<g fill="none" stroke="#8a7860" stroke-opacity=".3" stroke-dasharray="3 3">${gh.join('')}<path d="M184 178v-30a16 16 0 0 1 32 0v30"/><rect x="156" y="118" width="12" height="60"/><rect x="232" y="118" width="12" height="60"/></g>`,
+     ms:[[.25,'They sang as the foundation was laid',['Ezra 3:11','Esra 3,11'],`<g fill="#6b5640"><path d="M64 160v-18l10-3v18"/><circle cx="61" cy="160" r="3.5"/><circle cx="71" cy="157" r="3.5"/><path d="M330 150v-16"/><circle cx="327" cy="150" r="3.5"/><path d="M330 134l8 3" stroke="#6b5640" stroke-width="2"/></g><path d="M64 142l10-3" stroke="#6b5640" stroke-width="2"/>`],
+         [.5,'Jachin and Boaz',['1 Kings 7:21','1. Könige 7,21'],`${[156,232].map(x=>`<rect x="${x}" y="122" width="12" height="56" fill="#b08d57" stroke="#7a5f36"/><path d="M${x-4} 122h20l-3-8h-14z" fill="#c9a86a" stroke="#7a5f36"/><circle cx="${x+6}" cy="112" r="6" fill="#c9a86a" stroke="#7a5f36"/>`).join('')}`],
+         [.75,'Overlaid with gold',['1 Kings 6:22','1. Könige 6,22'],`<path d="M184 178v-30a16 16 0 0 1 32 0v30z" fill="#e2b84a" stroke="#a8862c"/><path d="M200 132v46" stroke="#a8862c" stroke-width="1.5"/><rect x="90" y="92" width="220" height="4" fill="#e2b84a"/><rect x="96" y="112" width="208" height="3" fill="#e2b84a"/>`],
+         [1,'The glory of the Lord filled the house',['1 Kings 8:11','1. Könige 8,11'],`<g opacity=".9"><circle cx="200" cy="60" r="44" fill="#fff4d6" opacity=".7"/>${[...Array(12)].map((_,i)=>{const a=i*Math.PI/6;return `<path d="M${200+Math.cos(a)*30} ${60+Math.sin(a)*30}L${200+Math.cos(a)*60} ${60+Math.sin(a)*60}" stroke="#f0c75a" stroke-width="2" stroke-linecap="round"/>`}).join('')}<g fill="#fffaf0"><circle cx="176" cy="66" r="14"/><circle cx="196" cy="58" r="18"/><circle cx="220" cy="66" r="14"/><rect x="170" y="66" width="56" height="12" rx="6"/></g></g>`]]}}
   for(const k in B)B[k].N=B[k].pieces.length;
   return B;
 })();
