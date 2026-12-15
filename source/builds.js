@@ -65,13 +65,16 @@ const BUILD_ORDER=['wall','ark','tree','house'];
 // which picture fits a plan, from its own picture
 function buildFor(s){const a=artFor(s);return ['kids','kidjesus'].includes(a)?'ark':['gospels','nt','preluke'].includes(a)?'house':['psprov','preprov','preteen'].includes(a)?'tree':'wall'}
 let buildUid=0;
-// the picture at a given share of the plan read; pieces from `from` on are new and slide in
-function buildSvg(k,frac,from){
-  const b=BUILDS[k],n=Math.max(0,Math.min(b.N,Math.floor(frac*b.N+1e-9))),uid='bc'+(++buildUid);
-  const anim=from!=null&&from<n&&!matchMedia('(prefers-reduced-motion: reduce)').matches,st=anim?Math.max(from,n-24):n;
-  let body=b.pieces.slice(0,n).map((p,i)=>i>=st?p.replace(/^<(\w+)/,`<$1 class="bnw" style="--d:${(i-st)*45}ms"`):p).join('');
+// the picture at a given share of the plan read. Pieces added since `fromFrac` slide in; `hold` keeps them hidden
+// until Theora sets them down. The piece being worked on shows faintly, a little more with every reading.
+function buildSvg(k,frac,fromFrac,hold){
+  const b=BUILDS[k],N=b.N,x=Math.max(0,Math.min(1,frac))*N,n=Math.floor(x+1e-9),part=x-n,uid='bc'+(++buildUid);
+  const anim=fromFrac!=null&&frac>fromFrac+1e-9&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fromN=fromFrac==null?n:Math.floor(fromFrac*N+1e-9),st=anim?Math.max(fromN,n-24):n,cl=hold?'bnw bhold':'bnw';
+  const tag=(p,d)=>p.replace(/^<(\w+)/,`<$1 class="${cl}" style="--d:${d}ms"`);
+  let body=b.pieces.slice(0,n).map((p,i)=>i>=st?tag(p,(i-st)*45):p).join('');
+  if(n<N&&part>.02)body+=`<g opacity="${(.22+.6*part).toFixed(2)}">${anim?tag(b.pieces[n],(n-st)*45):b.pieces[n]}</g>`;
   if(b.clip)body=`<clipPath id="${uid}"><path d="${b.clip}"/></clipPath><g clip-path="url(#${uid})">${body}</g>`;
-  const fromF=from!=null?from/b.N:frac;
-  const ms=b.ms.map(([f,,,svg])=>frac+1e-9>=f?(anim&&fromF+1e-9<f?`<g class="bnw bms" style="--d:${(n-st)*45+150}ms">${svg}</g>`:svg):'').join('');
+  const ms=b.ms.map(([f,,,svg])=>frac+1e-9>=f?(anim&&fromFrac+1e-9<f?`<g class="${cl} bms" style="--d:${(n-st)*45+150}ms">${svg}</g>`:svg):'').join('');
   return `<svg viewBox="0 0 400 240" role="img" aria-label="${esc(T(b.title))}" preserveAspectRatio="xMidYMid meet">${b.bg}${b.ghost}${body}${ms}</svg>`;
 }

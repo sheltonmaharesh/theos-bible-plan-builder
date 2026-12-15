@@ -1007,14 +1007,39 @@ function renderSwitch(){
 function buildKind(p=plan){return p&&BUILDS[p.build]?p.build:buildFor(p?p.s:null)}
 const bref=r=>DEL?r[1]:r[0];
 function buildFrac(){const S=stats();return S.tw?S.dw/S.tw:0}
-function renderBuild(){const box=$('buildBox');if(!box||!plan)return;
-  const k=buildKind(),b=BUILDS[k],frac=buildFrac(),n=Math.floor(frac*b.N+1e-9),key='brp.built.'+plan.id+'.'+k,seen=LS.get(key,null);LS.set(key,n);
+// Theora flies over with a stone, plank, leaf or brick and sets it in place
+let bFly=false,bAgain=false,bObs=null;
+const flyOK=()=>{const a=$('angel'),b=$('agBody');return a&&!a.hidden&&b&&!b.hidden&&angelOn()&&!matchMedia('(prefers-reduced-motion: reduce)').matches};
+function whenSeen(el,fn){if(bObs){bObs.disconnect();bObs=null}const r=el.getBoundingClientRect(),vis=Math.min(r.bottom,innerHeight)-Math.max(r.top,0);
+  if(vis>r.height*.35)return requestAnimationFrame(fn);
+  bObs=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){bObs.disconnect();bObs=null;setTimeout(fn,250)}},{threshold:.35});bObs.observe(el)}
+function deliver(k,key,n){
+  const box=$('buildBox'),items=[...box.querySelectorAll('.bhold')],img=document.querySelector('#agBody .agfig img');
+  if(!items.length||!img||!flyOK()){items.forEach(e=>e.classList.remove('bhold'));LS.set(key,n);return}
+  const tg=items.find(e=>!e.classList.contains('bms'))||items[0],a=img.getBoundingClientRect(),W=70,H=86;
+  const S={x:a.left+a.width/2-W/2,y:a.top+a.height/2-H/2};
+  // where the piece is right now (the page may still be scrolling)
+  const T_=()=>{const t=tg.getBoundingClientRect();return {x:t.left+t.width/2-W/2,y:t.top-H+8}};
+  const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+  const bez=(A,Bp,p)=>{const C={x:(A.x+Bp.x)/2,y:Math.max(8,Math.min(A.y,Bp.y)-90)},q=1-p;return {x:q*q*A.x+2*q*p*C.x+p*p*Bp.x,y:q*q*A.y+2*q*p*C.y+p*p*Bp.y}};
+  const tween=(dur,fn,done)=>{const t0=performance.now(),st=now=>{const p=Math.min(1,(now-t0)/dur);fn(ease(p),p);if(p<1)requestAnimationFrame(st);else done()};requestAnimationFrame(st)};
+  bFly=true;const fl=document.createElement('div');fl.className='flyer';fl.innerHTML=`<img src="/theora.webp" alt="" width="70" height="86"><i class="blk ${k}"></i>`;document.body.appendChild(fl);$('angel').classList.add('away');
+  const put=(P,r)=>{fl.style.transform=`translate(${P.x}px,${P.y}px) rotate(${r}deg)`};put(S,0);
+  tween(1300,(e,p)=>put(bez(S,T_(),e),-8*Math.sin(p*Math.PI)),()=>{
+    fl.querySelector('.blk').animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(22px)',opacity:0}],{duration:320,fill:'forwards'});
+    setTimeout(()=>{items.forEach(e=>e.classList.remove('bhold'));LS.set(key,n);
+      setTimeout(()=>{const B0=T_();tween(1200,(e,p)=>put(bez(B0,S,e),8*Math.sin(p*Math.PI)),()=>{fl.remove();$('angel').classList.remove('away');bFly=false;if(bAgain){bAgain=false;renderBuild()}})},250)},220)});
+}
+function renderBuild(){const box=$('buildBox');if(!box||!plan)return;if(bFly){bAgain=true;return}
+  const k=buildKind(),b=BUILDS[k],frac=buildFrac(),n=Math.floor(frac*b.N+1e-9),key='brp.built2.'+plan.id+'.'+k,seen=LS.get(key,null);
+  const pending=seen!=null&&frac>seen+1e-9,fly=pending&&flyOK();if(!fly)LS.set(key,frac);
   const nx=b.ms.find(m=>frac+1e-9<m[0]),pct=Math.round(frac*100);
-  box.innerHTML=`<div class="bpic">${buildSvg(k,frac,seen==null?0:seen)}</div><div class="binfo"><p class="bk">${esc(T('Your progress picture'))}</p><h2>${esc(T(b.title))}</h2><p class="bref">${esc(bref(b.ref))}</p>`+
+  box.innerHTML=`<div class="bpic">${buildSvg(k,frac,pending?seen:null,fly)}</div><div class="binfo"><p class="bk">${esc(T('Your progress picture'))}</p><h2>${esc(T(b.title))}</h2><p class="bref">${esc(bref(b.ref))}</p>`+
    `<p class="bnum"><b>${pct}%</b><span>${esc(T(`${n} of ${b.N} ${b.unit}`))}</span></p>`+
    `<p class="bnext">${nx?esc(T(`Next: ${nx[1]} at ${Math.round(nx[0]*100)}%`)):esc(T('Finished! “Well done, good and faithful servant.” Matthew 25:21'))}</p>`+
    `<ul class="bmsl">${b.ms.map(([f,name,r])=>{const on=frac+1e-9>=f;return `<li class="${on?'on':''}"><i>${on?'✓':Math.round(f*100)+'%'}</i><span><b>${esc(T(name))}</b><small>${esc(bref(r))}</small></span></li>`}).join('')}</ul>`+
    `<label class="bsel"><span>${esc(T('Picture'))}</span><select id="buildPick">${['auto',...BUILD_ORDER].map(x=>`<option value="${x}"${(BUILDS[plan.build]?plan.build:'auto')===x?' selected':''}>${esc(T(x==='auto'?'Match my plan':BUILDS[x].title))}</option>`).join('')}</select></label></div>`;
+  if(fly)whenSeen(box,()=>deliver(k,key,frac));
 }
 function renderTracker(){renderHero();renderToday();renderBuild();renderList();renderSel();renderSwitch();setSave(me?saveMode:'browser')}
 
