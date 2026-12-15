@@ -28,16 +28,20 @@ for k,(lab,grp,v,pat) in P.items():
     if k=='burgundy':
         css.append(':root{color-scheme:light dark;'+block(k,v,pat)+';--late:light-dark(#b4401f,#ff8a6a);--serif:"Literata",Georgia,serif;'+';'.join(f'--m-{n}:{u}' for n,u in MOTIF.items())+'}')
     css.append(sel+'{'+block(k,v,pat)+'}')
-css.append('html :is(.top,.ah,.hero,.th){background-color:var(--ox);background-image:var(--pat),var(--bandimg);background-size:var(--patsz),100% 100%;background-repeat:repeat,no-repeat}')
-css.append('html .top{background-image:var(--pat),var(--topimg)}')
-# a large faint picture in the corner of the big bands (never moves the layout)
-css.append(':root:not([data-pal=snow]) :is(.ah,.hero,.th){position:relative;isolation:isolate;overflow:hidden}')
-css.append(':root:not([data-pal=snow]) :is(.ah,.hero,.th)::after{content:"";position:absolute;right:-56px;top:-40px;width:min(320px,62vw);aspect-ratio:1;background:var(--motif) center/contain no-repeat;z-index:-1;pointer-events:none}')
-# falling snow on the big bands
-css.append(':root[data-pal=snow] :is(.ah,.hero,.th){position:relative;isolation:isolate;overflow:hidden;background-image:var(--bandimg);background-size:100% 100%}')
-css.append(':root[data-pal=snow] :is(.ah,.hero,.th)::before,:root[data-pal=snow] :is(.ah,.hero,.th)::after{content:"";position:absolute;left:0;right:0;top:-160px;bottom:0;background-image:var(--pat);background-size:160px 160px;z-index:-1;pointer-events:none;animation:snowfall 16s linear infinite}')
-css.append(':root[data-pal=snow] :is(.ah,.hero,.th)::after{top:-240px;background-size:240px 240px;background-position:70px 30px;opacity:.45;animation-duration:26s;animation-name:snowfall2}')
-css.append('@keyframes snowfall{to{transform:translateY(160px)}}@keyframes snowfall2{to{transform:translateY(240px)}}')
+# Calm on the working pages: the top bar, the builder band and the plan dashboard get the theme colour only,
+# with a soft gradient: no patterns, no corner pictures, no snow.
+css.append('html :is(.top,.hero,.th){background-color:var(--ox);background-image:linear-gradient(180deg,var(--ox),var(--band2));background-size:100% 100%;background-repeat:no-repeat}')
+css.append('html .top{background-image:none}')
+# The decoration lives only on the first page and the story page's "Will you stand with me?" box,
+# and even there a veil of the theme colour softens the pattern.
+css.append('html .ah,html .about .ask{background-color:var(--ox);background-image:linear-gradient(color-mix(in srgb,var(--ox) 45%,transparent),color-mix(in srgb,var(--ox) 45%,transparent)),var(--pat),var(--bandimg);background-size:100% 100%,var(--patsz),100% 100%;background-repeat:no-repeat,repeat,no-repeat}')
+css.append(':root:not([data-pal=snow]) .ah{position:relative;isolation:isolate;overflow:hidden}')
+css.append(':root:not([data-pal=snow]) .ah::after{content:"";position:absolute;right:-56px;top:-40px;width:min(320px,62vw);aspect-ratio:1;background:var(--motif) center/contain no-repeat;z-index:-1;pointer-events:none;opacity:.7}')
+# gentle snow on the first page only
+css.append(':root[data-pal=snow] .ah{position:relative;isolation:isolate;overflow:hidden;background-image:var(--bandimg);background-size:100% 100%}')
+css.append(':root[data-pal=snow] .ah::before{content:"";position:absolute;left:0;right:0;top:-160px;bottom:0;background-image:var(--pat);background-size:160px 160px;z-index:-1;pointer-events:none;opacity:.55;animation:snowfall 22s linear infinite}')
+css.append('@media(prefers-reduced-motion:reduce){:root[data-pal=snow] .ah::before{animation:none}}')
+css.append('@keyframes snowfall{to{transform:translateY(160px)}}')
 out='\n'.join(css)
 open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'theme.css'),'w').write(out)
 pals=[[k,lab,grp] for k,(lab,grp,v,pat) in P.items()]

@@ -771,7 +771,8 @@ function rowHtml(it){
 }
 function monthHead(k,its){
   const ps=its.filter(x=>!x.sk).map(x=>plan.portions[x.i]),dn=ps.filter(done).length;
-  return `<h3>${MONL[k%12]} ${Math.floor(k/12)}</h3><span>${dn} of ${ps.length} days read</span><span class="mbar"><i style="width:${ps.length?dn/ps.length*100:0}%"></i></span>`;
+  const pc=ps.length?Math.round(dn/ps.length*100):0;
+  return `<h3>${MONL[k%12]} ${Math.floor(k/12)}</h3><span class="mcount">${dn} of ${ps.length} days read</span><span class="mbar"><i style="width:${pc}%"></i></span><span class="mpct">${pc}%</span>`;
 }
 function renderList(){
   if($('view').value==='cal'){$('list').hidden=true;$('calBox').hidden=false;renderCal();return}
@@ -906,12 +907,18 @@ function maybeAskGive(){
 }
 
 // ---------- Themes: colour palette + light / dark / automatic ----------
-const PALS=[["burgundy", "Burgundy & gold", "Classic"], ["navy", "Midnight navy", "Classic"], ["royal", "Royal purple", "Classic"], ["sand", "Parchment", "Classic"], ["charcoal", "Charcoal", "Classic"], ["snow", "Snow", "Seasonal"], ["christmas", "Christmas", "Seasonal"], ["rose", "Rose", "Pink & pastel"], ["blush", "Blush", "Pink & pastel"], ["lavender", "Lavender", "Pink & pastel"], ["mint", "Mint", "Pink & pastel"], ["peach", "Peach", "Pink & pastel"], ["forest", "Forest green", "Nature"], ["ocean", "Ocean teal", "Nature"], ["meadow", "Meadow", "Nature"], ["autumn", "Autumn", "Nature"], ["rainbow", "Rainbow", "Kids"], ["sky", "Sky & sunshine", "Kids"]];
+const PALS=[["burgundy", "Burgundy & gold", "Classic"], ["navy", "Midnight navy", "Classic"], ["royal", "Royal purple", "Classic"], ["sand", "Parchment", "Classic"], ["charcoal", "Charcoal", "Classic"], ["snow", "Snow", "Seasonal"], ["christmas", "Christmas", "Seasonal"], ["rose", "Rose", "Pink & pastel"], ["blush", "Blush", "Pink & pastel"], ["lavender", "Lavender", "Pink & pastel"], ["mint", "Mint", "Pink & pastel"], ["peach", "Peach", "Pink & pastel"], ["forest", "Forest green", "Nature"], ["ocean", "Ocean teal", "Nature"], ["meadow", "Meadow", "Nature"], ["autumn", "Autumn", "Nature"], ["rainbow", "Rainbow", "Kids"], ["sky", "Sky & sunshine", "Kids"], ["pyear", "Sunrise path", "Plan pictures"], ["pchrono", "Timeline", "Plan pictures"], ["pmix", "Woven streams", "Plan pictures"], ["pmcheyne", "Candlelight", "Plan pictures"], ["pgospels", "Galilee", "Plan pictures"], ["pnt", "Journeys", "Plan pictures"], ["ppsprov", "Night harp", "Plan pictures"], ["pkids", "Rainbow ark", "Plan pictures"], ["pkidjesus", "Bethlehem star", "Plan pictures"], ["ppreteen", "Garden to city", "Plan pictures"], ["ppreluke", "Open road", "Plan pictures"], ["ppreprov", "Deep roots", "Plan pictures"], ["pcustom", "Blueprint", "Plan pictures"]];
+// "Match my plan": the colours follow the picture of the plan you are reading
+PALS.unshift(['auto','Match my plan','Automatic']);
+{const gr=g=>g==='Automatic'?0:g==='Plan pictures'?1:2;PALS.sort((a,b)=>gr(a[2])-gr(b[2]))}
+function autoPal(){const p=plan||(cur&&plans[cur]);return p&&p.s?'p'+artFor(p.s):'burgundy'}
+function syncAutoPal(){if(themeNow().pal!=='auto')return;const k=autoPal(),r=document.documentElement;LS.set('brp.theme.auto',k);if(k==='burgundy')r.removeAttribute('data-pal');else if(r.getAttribute('data-pal')!==k)r.setAttribute('data-pal',k)}
 const MODES=[['auto','Automatic','auto'],['light','Light','sun'],['dark','Dark','moon']];
-function themeNow(){const t=LS.get('brp.theme',{})||{};return {pal:PALS.some(p=>p[0]===t.pal)?t.pal:'burgundy',mode:['light','dark'].includes(t.mode)?t.mode:'auto'}}
+function themeNow(){const t=LS.get('brp.theme',{})||{};return {pal:t.pal==null?'auto':PALS.some(p=>p[0]===t.pal)?t.pal:'burgundy',mode:['light','dark'].includes(t.mode)?t.mode:'auto'}}
 function applyTheme(t){
   const r=document.documentElement;
-  if(t.pal&&t.pal!=='burgundy')r.setAttribute('data-pal',t.pal);else r.removeAttribute('data-pal');
+  const pal=t.pal==='auto'?autoPal():t.pal;if(t.pal==='auto')LS.set('brp.theme.auto',pal);
+  if(pal&&pal!=='burgundy')r.setAttribute('data-pal',pal);else r.removeAttribute('data-pal');
   if(t.mode==='light'||t.mode==='dark')r.setAttribute('data-theme',t.mode);else r.removeAttribute('data-theme');
     const dark=t.mode==='dark'||(t.mode!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
   const m=document.querySelector('meta[name=theme-color]');if(m){const c=document.createElement('i');c.style.cssText='position:absolute;color:var(--ox)';document.body.appendChild(c);m.content=getComputedStyle(c).color;c.remove()}
@@ -935,7 +942,7 @@ function appearanceHTML(){
   <div class="tseg" role="group" aria-label="Light or dark">${MODES.map(([k,l,i])=>`<button type="button" data-mode="${k}" aria-pressed="${t.mode===k}">${ic(i)}${l}</button>`).join('')}</div>
   <p class="small" style="margin:8px 0 0">Automatic follows your phone or computer, so it turns dark at night if your device does.</p>
   <p class="small" style="margin:18px 0 0">Colour theme</p>
-  ${[...new Set(PALS.map(p=>p[2]))].map(g=>`<p class="swgrp">${g}</p><div class="swatches" role="group" aria-label="${g} themes">${PALS.filter(p=>p[2]===g).map(([k,l])=>`<button type="button" class="sw" data-pal="${k}" aria-pressed="${t.pal===k}"><div class="pv" data-pv="${k}"><i></i><b></b></div><span>${l}</span></button>`).join('')}</div>`).join('')}
+  ${[...new Set(PALS.map(p=>p[2]))].map(g=>`<p class="swgrp">${g}</p><div class="swatches" role="group" aria-label="${g} themes">${PALS.filter(p=>p[2]===g).map(([k,l])=>`<button type="button" class="sw" data-pal="${k}" aria-pressed="${t.pal===k}"><div class="pv" data-pv="${k==="auto"?autoPal():k}"><i></i><b></b></div><span>${l}</span></button>`).join('')}</div>`).join('')}
   ${me?'<p class="small" style="margin-top:10px">Saved to your account, so your other devices use it too.</p>':''}</section>`;
 }
 function wireAppearance(){
@@ -983,7 +990,7 @@ function show(v){
   if(PAGEV.includes(view)){angelVisible();$('auth').hidden=true;$('tabs').hidden=signedOut;['builder','tracker','plansView','acctView','groupsView'].forEach(id=>$(id).hidden=true);if(view==='contact')renderContact();markNav();syncUrl();return}
   const out=signedOut;$('auth').hidden=!out;$('tabs').hidden=out;if(out){$('angel').hidden=true}
   for(const p of Object.values(plans))if(p&&p.s&&p.s.wpm===200&&p.s.pace==='span'&&!p.s.wv){p.s.wpm=150;p.s.wv=2}
-  plan=cur&&plans[cur]?plans[cur]:null;
+  plan=cur&&plans[cur]?plans[cur]:null;syncAutoPal();
   if(!out&&view==='plan'&&!plan)view=Object.keys(plans).length?'plans':'new';
   if(!out&&LS.get('brp.pick',null)!==null)view='new';
   $('builder').hidden=out||view!=='new';$('tracker').hidden=out||view!=='plan';$('plansView').hidden=out||view!=='plans';$('acctView').hidden=out||view!=='account';$('groupsView').hidden=out||view!=='together';

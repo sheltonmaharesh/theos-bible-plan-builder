@@ -35,6 +35,38 @@ def lum(h):
   c=[x/12.92 if x<=.03928 else ((x+.055)/1.055)**2.4 for x in c];return .2126*c[0]+.7152*c[1]+.0722*c[2]
 def cr(a,b):
   la,lb=sorted([lum(a),lum(b)],reverse=True);return (la+.05)/(lb+.05)
+# Plan pictures: colours taken from each plan's illustration (source/tools/art/art.py); calm, no patterns
+def _mix(a,b,t):
+  a=a.lstrip('#');b=b.lstrip('#');return '#'+''.join('%02x'%round(int(a[i:i+2],16)*(1-t)+int(b[i:i+2],16)*t) for i in (0,2,4))
+def _fit(c,against,need,toward):
+  # move colour c toward black or white until it reaches the contrast it needs
+  t=0
+  while cr(c,against)<need and t<1: t+=.04; c2=_mix(c,toward,t)
+  return c2 if t>0 else c
+def PT(ox,gold,gink,tint):
+  bg=_mix('#ffffff',tint,.14); panel=_mix('#ffffff',tint,.38); line=_mix(panel,ox,.14)
+  ink=_mix(ox,'#000000',.62); mute=_fit(_mix(ox,'#777777',.55),panel,4.6,'#000000'); gk=_fit(gink,panel,4.6,'#000000')
+  ox2=_mix(ox,'#ffffff',.1); onox=_fit(_mix('#ffffff',tint,.3),ox2,4.6,'#ffffff')
+  dbg=_mix(ox,'#000000',.86); dpanel=_mix(ox,'#000000',.8); dline=_mix(ox,'#000000',.6)
+  dink=_mix('#ffffff',tint,.12); dmute=_fit(_mix(tint,'#8a8a8a',.45),dpanel,4.6,'#ffffff'); dgk=_fit(gold,dpanel,4.6,'#ffffff')
+  dox=_mix(ox,'#000000',.45); dox2=_mix(ox,'#000000',.3)
+  return T(bg,panel,line,ink,mute,gk,ox,ox2,onox,gold, dbg,dpanel,dline,dink,dmute,dgk,dox,dox2)
+PLAN_PALS={
+ 'pyear':('Sunrise path','#3F5E5A','#F2B27E','#9A5426','#F3DDB8'),
+ 'pchrono':('Timeline','#2E3F5C','#E3A653','#8A5A12','#DCE7E3'),
+ 'pmix':('Woven streams','#33475B','#E8B04B','#2F6E6C','#F1E6D6'),
+ 'pmcheyne':('Candlelight','#23304A','#F2C14E','#86600C','#F4E9D8'),
+ 'pgospels':('Galilee','#2F5F80','#F6C08A','#A0522D','#F6D9AC'),
+ 'pnt':('Journeys','#2E4A5F','#EBC98F','#A2432E','#BFD8D2'),
+ 'ppsprov':('Night harp','#2B3A55','#F2D48A','#7A5A10','#E9E4D2'),
+ 'pkids':('Rainbow ark','#2F6A8F','#FFE08A','#B04A3A','#CDEAF5'),
+ 'pkidjesus':('Bethlehem star','#2F3B6B','#F7D774','#6B5A0A','#E6E6F2'),
+ 'ppreteen':('Garden to city','#4A653A','#F6D58A','#7A5A14','#F4E3C3'),
+ 'ppreluke':('Open road','#7E4E40','#F7D9A8','#8E4A36','#F7E1D0'),
+ 'ppreprov':('Deep roots','#3F663A','#F0D27A','#6E5222','#E3EFD9'),
+ 'pcustom':('Blueprint','#2F5D7C','#F2C14E','#7A5A0C','#DDE8F0'),
+}
+for _k,(_l,*_c) in PLAN_PALS.items(): P[_k]=(_l,'Plan pictures',PT(*_c),None)
 if __name__=='__main__':
   bad=0
   for k,(lab,grp,v,pat) in P.items():
