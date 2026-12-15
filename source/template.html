@@ -548,6 +548,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--ox);flex:none;mar
   <section class="band">
     <div class="wrap today" id="todayBox"></div>
   </section>
+  <section class="band" style="padding-top:0" id="buildSec"><div class="wrap"><div class="bcard" id="buildBox"></div></div></section>
 
 <style>
 .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:4px}
@@ -586,6 +587,29 @@ details.mo>summary .mbar i{display:block;height:100%;background:var(--gold)}
 .calnav h3{font-size:22px;flex:1;text-align:center}
 @media(max-width:600px){.cal .c{min-height:64px;padding:4px;font-size:12px}.cal .c .rf{display:none}}
 .foot{color:var(--mute);font-size:14px}
+/* progress picture */
+.bcard{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:clamp(16px,3vw,32px);align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(12px,2vw,20px)}
+@media(max-width:760px){.bcard{grid-template-columns:minmax(0,1fr)}}
+.bpic svg{display:block;width:100%;height:auto;border-radius:14px}
+.binfo h2{font-size:clamp(24px,2.6vw,30px);margin:0}
+.binfo .bk{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--gink);margin:0 0 4px}
+.binfo .bref{color:var(--mute);font-size:14px;margin:2px 0 10px}
+.bnum{display:flex;align-items:baseline;gap:10px;margin:0}.bnum b{font-family:var(--serif);font-size:34px;line-height:1}.bnum span{color:var(--mute);font-size:14px}
+.bnext{font-size:14.5px;margin:6px 0 12px}
+.bmsl{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
+.bmsl li{display:flex;gap:10px;align-items:center}
+.bmsl i{font-style:normal;flex:none;width:38px;height:24px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:600;border:1px solid var(--line);color:var(--mute);background:var(--bg)}
+.bmsl li.on i{background:var(--gold);border-color:var(--gold);color:#1d1406}
+.bmsl b{display:block;font-size:14.5px;font-weight:600}.bmsl small{color:var(--mute);font-size:12.5px}
+.bmsl li:not(.on) b{color:var(--mute);font-weight:500}
+.bsel{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.bsel select{min-height:38px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font:inherit;font-size:14px}
+.bnw{transform-box:fill-box;transform-origin:center;animation:bdrop .55s cubic-bezier(.2,.8,.3,1.2) both;animation-delay:var(--d)}
+.bms.bnw{animation:bpop .7s ease-out both;animation-delay:var(--d)}
+@keyframes bdrop{from{opacity:0;transform:translateY(-14px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes bpop{0%{opacity:0;transform:scale(.6)}60%{opacity:1;transform:scale(1.06)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.bnw,.bms.bnw{animation:none}}
+
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-size:15px;z-index:9;max-width:calc(100vw - 32px)}
 </style>
   <section class="band" style="padding-top:0" id="readings">

@@ -820,7 +820,7 @@ function navGo(k){
   if(k==='together'){openGroup=null;return show('together')}
   if(!plan&&!(cur&&plans[cur]))return show(Object.keys(plans).length?'plans':'new');
   show('plan');
-  const tgt=k==='today'?$('todayBox'):k==='readings'?$('readings'):null;
+  const tgt=k==='today'?$('todayBox'):k==='readings'?$('readings'):k==='progress'?$('buildSec'):null;
   requestAnimationFrame(()=>{if(tgt)tgt.scrollIntoView({behavior:'smooth',block:'start'});else window.scrollTo({top:0,behavior:'smooth'})});
 }
 function renderPlans(){
@@ -1003,11 +1003,25 @@ function renderSwitch(){
   s.hidden=ps.length<2;if(ps.length<2)return;
   s.innerHTML='<option value="" disabled>Switch plan…</option>'+ps.map(p=>`<option value="${esc(p.id)}"${p.id===plan.id?' selected':''}>${esc(p.name)}</option>`).join('');
 }
-function renderTracker(){renderHero();renderToday();renderList();renderSel();renderSwitch();setSave(me?saveMode:'browser')}
+// ---------- progress picture ----------
+function buildKind(p=plan){return p&&BUILDS[p.build]?p.build:buildFor(p?p.s:null)}
+const bref=r=>DEL?r[1]:r[0];
+function buildFrac(){const S=stats();return S.tw?S.dw/S.tw:0}
+function renderBuild(){const box=$('buildBox');if(!box||!plan)return;
+  const k=buildKind(),b=BUILDS[k],frac=buildFrac(),n=Math.floor(frac*b.N+1e-9),key='brp.built.'+plan.id+'.'+k,seen=LS.get(key,null);LS.set(key,n);
+  const nx=b.ms.find(m=>frac+1e-9<m[0]),pct=Math.round(frac*100);
+  box.innerHTML=`<div class="bpic">${buildSvg(k,frac,seen==null?0:seen)}</div><div class="binfo"><p class="bk">${esc(T('Your progress picture'))}</p><h2>${esc(T(b.title))}</h2><p class="bref">${esc(bref(b.ref))}</p>`+
+   `<p class="bnum"><b>${pct}%</b><span>${esc(T(`${n} of ${b.N} ${b.unit}`))}</span></p>`+
+   `<p class="bnext">${nx?esc(T(`Next: ${nx[1]} at ${Math.round(nx[0]*100)}%`)):esc(T('Finished! “Well done, good and faithful servant.” Matthew 25:21'))}</p>`+
+   `<ul class="bmsl">${b.ms.map(([f,name,r])=>{const on=frac+1e-9>=f;return `<li class="${on?'on':''}"><i>${on?'✓':Math.round(f*100)+'%'}</i><span><b>${esc(T(name))}</b><small>${esc(bref(r))}</small></span></li>`}).join('')}</ul>`+
+   `<label class="bsel"><span>${esc(T('Picture'))}</span><select id="buildPick">${['auto',...BUILD_ORDER].map(x=>`<option value="${x}"${(BUILDS[plan.build]?plan.build:'auto')===x?' selected':''}>${esc(T(x==='auto'?'Match my plan':BUILDS[x].title))}</option>`).join('')}</select></label></div>`;
+}
+function renderTracker(){renderHero();renderToday();renderBuild();renderList();renderSel();renderSwitch();setSave(me?saveMode:'browser')}
 
 function tick(pi,ri,on){
-  const p=plan.portions[pi];if(!p)return;p.x[ri]=on?T0():0;persist(plan);if(on){maybeAskGive();angelAfterTick(pi)}
-  renderHero();renderToday();
+  const p=plan.portions[pi];if(!p)return;const f0=buildFrac();p.x[ri]=on?T0():0;persist(plan);if(on){maybeAskGive();angelAfterTick(pi)}
+  renderHero();renderToday();renderBuild();
+  if(on){const b=BUILDS[buildKind()],f1=buildFrac(),m=b.ms.filter(x=>f0+1e-9<x[0]&&f1+1e-9>=x[0]).pop();if(m)setTimeout(()=>toast(`${T(m[1])} · ${bref(m[2])}`),700)}
   if($('view').value==='cal'){renderCal();return}
   const row=$('row'+pi);if(row){const it={d:p.d,i:pi};row.outerHTML=rowHtml(it)}
   const k=monthKey(p.d),det=document.querySelector(`details.mo[data-k="${k}"]`);
@@ -1186,6 +1200,7 @@ function bind(){
       case 'mixPr':F.style==='mix'?F.mixPr=el.checked:F.dPr=el.checked;changed();break;
       case 'ver':F.ver=el.value;changed();break;
       case 'pname':F.name=el.value;LS.set('brp.form',F);break;
+            case 'buildPick':if(plan){if(el.value==='auto')delete plan.build;else plan.build=el.value;persist(plan);renderBuild()}break;
             case 'switchPlan':if(el.value&&plans[el.value]){cur=el.value;saveLocal();navSel='today';show('plan');window.scrollTo(0,0);toast('Switched to '+plans[cur].name)}break;
             case 'planSel':if(el.value){cur=el.value;saveLocal();show()}break;
       case 'view':case 'filter':renderList();break;

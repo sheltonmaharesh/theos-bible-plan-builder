@@ -661,6 +661,29 @@
 "Open road": "Offener Weg",
 "Deep roots": "Tiefe Wurzeln",
 "Blueprint": "Bauplan",
+"Your progress picture": "Dein Fortschrittsbild",
+"Picture": "Bild",
+"Nehemiah’s wall": "Nehemias Mauer",
+"Noah’s ark": "Noahs Arche",
+"The tree by the water": "Der Baum am Wasser",
+"The house on the rock": "Das Haus auf dem Felsen",
+"The Sheep Gate": "Das Schaftor",
+"The Tower of the Hundred": "Der Turm Mea",
+"The Tower of Hananel": "Der Turm Hananel",
+"The wall is finished": "Die Mauer ist fertig",
+"A door in its side": "Eine Tür an der Seite",
+"Three decks and a roof": "Drei Stockwerke und ein Dach",
+"Two by two": "Je zwei und zwei",
+"The rainbow": "Der Regenbogen",
+"Planted by the rivers of water": "Gepflanzt an den Wasserbächen",
+"Birds rest in its branches": "Vögel wohnen in seinen Zweigen",
+"Its leaf shall not wither": "Seine Blätter verwelken nicht",
+"Fruit in its season": "Frucht zu seiner Zeit",
+"A door to come in": "Eine Tür, um hineinzugehen",
+"Light in the windows": "Licht in den Fenstern",
+"Unless the Lord builds the house": "Wenn der Herr nicht das Haus baut",
+"It did not fall": "Es fiel nicht",
+"Finished! “Well done, good and faithful servant.” Matthew 25:21": "Geschafft! „Recht so, du guter und treuer Knecht.“ Matthäus 25,21",
 "Genesis": "1. Mose",
 "Exodus": "2. Mose",
 "Leviticus": "3. Mose",
@@ -1190,6 +1213,30 @@
 [
 "^You picked “(.+)”\\. Sign in, create an account or try without one, and it will be ready to start\\.$",
 "(m,a)=>'Du hast „'+T(a)+'“ gewählt. Melde dich an, erstelle ein Konto oder probiere es ohne aus, dann ist er startklar.'"
+],
+[
+"^(\\d+) of (\\d+) stones laid$",
+"$1 von $2 Steinen gesetzt"
+],
+[
+"^(\\d+) of (\\d+) planks fitted$",
+"$1 von $2 Planken angebracht"
+],
+[
+"^(\\d+) of (\\d+) steps of growth$",
+"$1 von $2 Wachstumsschritten"
+],
+[
+"^(\\d+) of (\\d+) bricks laid$",
+"$1 von $2 Ziegeln gesetzt"
+],
+[
+"^Next: (.+) at (\\d+)%$",
+"(m,a,b)=>'Als Nächstes: '+T(a)+' bei '+b+' %'"
+],
+[
+"^(.+) · (Nehemia|1\\. Mose|Psalm|Matthäus|Johannes) (.+)$",
+"(m,a,b,c)=>T(a)+' · '+b+' '+c"
 ],
 [
 "^Gospels in (\\d+) days$",
