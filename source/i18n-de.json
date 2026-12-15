@@ -68,7 +68,7 @@
 "Daily mix": "Täglicher Mix",
 "Dark": "Dunkel",
 "Days end where a chapter or section ends, never in the middle of a sentence, and long passages like Psalm 119 are shared out sensibly.": "Jeder Tag endet am Ende eines Kapitels oder Abschnitts, nie mitten im Satz, und lange Abschnitte wie Psalm 119 werden sinnvoll aufgeteilt.",
-"Dedicated to my wife, Benni, and to all my brothers and sisters in Christ.": "Meiner Frau Benni und allen meinen Brüdern und Schwestern in Christus gewidmet.",
+"Dedicated to my wife, Benni, our son, Theo, and my whole family, and to all my brothers and sisters in Christ.": "Gewidmet meiner Frau Benni, unserem Sohn Theo und meiner ganzen Familie sowie allen meinen Brüdern und Schwestern in Christus.",
 "Delete": "Löschen",
 "Delete account": "Konto löschen",
 "Delete group": "Gruppe löschen",
@@ -691,6 +691,20 @@
 "Overlaid with gold": "Mit Gold überzogen",
 "The glory of the Lord filled the house": "Die Herrlichkeit des Herrn erfüllte das Haus",
 "Every reading by anyone in the group lays a stone. It shows the group’s total, not who laid which stone.": "Jede Lesung von jemandem aus der Gruppe setzt einen Stein. Das Bild zeigt die Summe der Gruppe, nicht, wer welchen Stein gesetzt hat.",
+"Progress pictures": "Fortschrittsbilder",
+"Show, with Theora carrying the pieces": "Anzeigen, Theora bringt die Teile",
+"Show, without animation": "Anzeigen, ohne Animation",
+"Hide": "Ausblenden",
+"Your lamp": "Deine Lampe",
+"Light your lamp today": "Zünde heute deine Lampe an",
+"Light your lamp again today": "Zünde deine Lampe heute wieder an",
+"“His compassions fail not. They are new every morning.” Lamentations 3:22–23": "„Seine Barmherzigkeit hat noch kein Ende, sondern sie ist alle Morgen neu.“ Klagelieder 3,22–23",
+"“Your word is a lamp to my feet.” Psalm 119:105": "„Dein Wort ist meines Fußes Leuchte.“ Psalm 119,105",
+"Days off and skipped days don’t count, and one missed day a week is a grace day.": "Freie und übersprungene Tage zählen nicht, und ein verpasster Tag pro Woche ist ein Gnadentag.",
+"A week in the Word! Your lamp is burning bright.": "Eine Woche im Wort! Deine Lampe leuchtet hell.",
+"30 days! “Your word is a lamp to my feet.”": "30 Tage! „Dein Wort ist meines Fußes Leuchte.“",
+"100 days of reading. What a faithful light!": "100 Tage gelesen. Was für ein treues Licht!",
+"A whole year of days in the Word!": "Ein ganzes Jahr voller Tage im Wort!",
 "Genesis": "1. Mose",
 "Exodus": "2. Mose",
 "Leviticus": "3. Mose",
@@ -1244,6 +1258,18 @@
 [
 "^(.+) · (Nehemia|1\\. Mose|Psalm|Matthäus|Johannes) (.+)$",
 "(m,a,b,c)=>T(a)+' · '+b+' '+c"
+],
+[
+"^1-day reading streak$",
+"1 Tag in Folge gelesen"
+],
+[
+"^(\\d+)-day reading streak$",
+"$1 Tage in Folge gelesen"
+],
+[
+"^Best: (\\d+) days$",
+"Bestwert: $1 Tage"
 ],
 [
 "^Gospels in (\\d+) days$",

@@ -419,7 +419,7 @@ function groupStats(g){
 function codeBox(g){return `<div class="codebox"><div><span>Invite code</span><b>${esc(g.code)}</b></div><div class="acts"><button class="btn tiny" data-copy="${esc(g.code)}">${ic('copy')}Copy code</button><button class="btn tiny" data-copylink="${esc(g.code)}">${ic('copy')}Copy link</button>${navigator.share?`<button class="btn tiny" data-sharelink="${esc(g.code)}">${ic('share')}Share…</button>`:''}</div></div>`}
 function groupCard(g){
   const s=groupStats(g);
-  return `<div class="tcard"><button class="po" data-gopen="${esc(g.id)}">${s.sh.length?`<span class="gthumb">${buildSvg('temple',s.overall/100,null)}</span>`:''}<div class="tc-h"><b>${esc(g.name)}</b><span class="small">${s.ms.length} member${s.ms.length>1?'s':''} ›</span></div>
+  return `<div class="tcard"><button class="po" data-gopen="${esc(g.id)}">${s.sh.length&&progMode()!=='off'?`<span class="gthumb">${buildSvg('temple',s.overall/100,null)}</span>`:''}<div class="tc-h"><b>${esc(g.name)}</b><span class="small">${s.ms.length} member${s.ms.length>1?'s':''} ›</span></div>
     ${s.sh.length?`<div class="tstats"><div><span>Group progress</span><b>${pct(s.overall)}</b></div><div><span>On schedule</span><b>${pct(s.sched)}</b></div><div><span>Read today</span><b>${s.today} of ${s.todayDue||s.ms.length}</b></div></div><div class="pb"><i style="width:${Math.min(100,s.overall)}%"></i></div>`:'<p class="small" style="margin:0">No progress shared yet.</p>'}</button>
     ${codeBox(g)}</div>`;
 }
@@ -532,6 +532,11 @@ const ANGEL_SKIP=['Oh, a skipped day. That’s okay. His mercies are new every m
 const ANGEL_CATCH=['That’s the way! Catching up step by step.','Well done! Every reading counts.','You’re back on the path. Keep going!','Lovely, one more reading done.'];
 const ANGEL_DONE=['Well done! Today’s reading is finished.','Wonderful! Another day in God’s Word.','You did it! Keep going, you’re doing great.','Today’s reading is complete. Praise God!','Faithful again today. That makes me smile!'];
 const angelOn=()=>!LS.get('brp.angelOff',0);
+// progress pictures: 'anim' (Theora carries the pieces), 'still' (no movement) or 'off' (hidden)
+const progMode=()=>{const m=LS.get('brp.prog','anim');return ['anim','still','off'].includes(m)?m:'anim'};
+const progSetHTML=()=>`<label class="psel" style="display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15px;flex-wrap:wrap"><span>Progress pictures</span><select id="progSel" class="inp" style="width:auto;min-height:40px">${[['anim','Show, with Theora carrying the pieces'],['still','Show, without animation'],['off','Hide']].map(([k,l])=>`<option value="${k}"${progMode()===k?' selected':''}>${l}</option>`).join('')}</select></label>`;
+function setProg(m){LS.set('brp.prog',m);if(me&&sb)sb.auth.updateUser({data:{prog:m}}).catch(()=>{});applyProg()}
+function applyProg(){const off=progMode()==='off',b=$('buildSec');if(b)b.hidden=off;const g=$('gBuild');if(g)g.hidden=off;document.querySelectorAll('.gthumb').forEach(x=>x.hidden=off)}
 let angelT=null;
 function angelVisible(){const a=$('angel');if(!a)return;a.hidden=!((me||guest)&&!PAGEV.includes(view));const on=angelOn();$('agBody').hidden=!on;$('agMini').hidden=on;if(!on)$('agBub').hidden=true}
 function pickVerse(kind){
@@ -745,6 +750,32 @@ function drawTimeline(S){
   $('tlbar').innerHTML=h;
   $('tlax').innerHTML=`<span>Start ${fmtS(x0)}</span><span>${S.dw?`Reading as far as ${fmtS(at)} in the plan`:''}</span><span>${S.curEnd>plan.end?`Planned ${fmtS(plan.end)} · now ${fmtS(S.curEnd)}`:`Finish ${fmtS(plan.end)}`}</span>`;
 }
+// ---------- the lamp: a gentle reading streak ----------
+// Days you read keep the lamp burning. Days off in your plan and days you skipped on purpose don't count against you,
+// and one missed day a week is a grace day. If it does go out, you simply light it again.
+function lampCalc(p=plan){
+  const t=T0(),R=new Set(),sk=new Set(p.skipped||[]);for(const q of p.portions)for(const x of q.x)if(x)R.add(x);
+  const st=p.s.start,rest=d=>sk.has(d)||!dayWeight(p.s,d);let cur=0,best=0,lastGrace=-99,kind={};
+  for(let d=st;d<t;d++){if(R.has(d)){cur++;kind[d]='read'}else if(rest(d))kind[d]='rest';else if(cur>0&&d-lastGrace>=7){lastGrace=d;kind[d]='grace'}else{cur=0;kind[d]='miss'}best=Math.max(best,cur)}
+  if(R.has(t)){cur++;kind[t]='read'}else kind[t]=rest(t)?'rest':'open';best=Math.max(best,cur);
+  return {cur,best,kind,t,graceLeft:t-lastGrace>=7}
+}
+const LAMP_MS=[[7,'A week in the Word! Your lamp is burning bright.'],[30,'30 days! “Your word is a lamp to my feet.”'],[100,'100 days of reading. What a faithful light!'],[365,'A whole year of days in the Word!']];
+function lampSvg(n){const lv=n<=0?0:n<3?1:n<7?2:n<14?3:n<30?4:5,f=[0,.55,.75,.9,1.05,1.2][lv];
+  return `<svg viewBox="0 0 120 90" aria-hidden="true">${lv>=3?`<circle cx="84" cy="30" r="${16+lv*5}" fill="#f2c14e" opacity="${.08+lv*.03}"/>`:''}
+  <path d="M18 62c0-12 18-18 42-18s44 6 50 12l-10 6c-6 6-24 10-40 10S18 70 18 62z" fill="#b5703f"/><path d="M28 58c8-4 20-6 32-6" stroke="#8a5230" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <ellipse cx="54" cy="48" rx="12" ry="4" fill="#8a5230"/><path d="M100 56l-4-4" stroke="#8a5230" stroke-width="4" stroke-linecap="round"/>
+  ${lv?`<g transform="translate(100 50) scale(${f})"><path d="M0 0c-9-8-9-20 0-34c9 14 9 26 0 34z" fill="#f2a93b"/><path d="M0-2c-5-5-5-12 0-20c5 8 5 15 0 20z" fill="#ffe7a0"/></g>`:`<circle cx="100" cy="47" r="2.5" fill="#c2552d"/><path d="M100 40q-4-6 0-12" stroke="#bbb" stroke-width="1.5" fill="none" opacity=".7"/>`}
+  <rect x="34" y="70" width="52" height="6" rx="3" fill="#8a5230"/></svg>`}
+function lampHtml(){
+  const L=lampCalc(),t=L.t,w0=t-6;let wk='';
+  for(let d=w0;d<w0+7;d++){const k=d>t?'fut':(L.kind[d]||'fut');wk+=`<span class="ld ${k}"><i></i><b>${WDN[dow(d)].slice(0,2)}</b></span>`}
+  const out=L.cur===0&&L.best>0;
+  return `<div class="lamp"><div class="lpic">${lampSvg(L.cur)}</div><div class="ltx"><p class="lk">${esc(T('Your lamp'))}</p>`+
+   `<h3>${L.cur?esc(T(`${L.cur}-day reading streak`)):esc(T(out?'Light your lamp again today':'Light your lamp today'))}</h3>`+
+   `<p class="small">${out?esc(T('“His compassions fail not. They are new every morning.” Lamentations 3:22–23')):esc(T('“Your word is a lamp to my feet.” Psalm 119:105'))}</p>`+
+   `<div class="lweek">${wk}</div><p class="small lnote">${L.best?esc(T(`Best: ${L.best} days`))+' · ':''}${esc(T('Days off and skipped days don’t count, and one missed day a week is a grace day.'))}</p></div></div>`;
+}
 function renderToday(){
   const S=stats(),t=S.t,P=plan.portions,box=$('todayBox');
   const idx=P.map((p,i)=>i).filter(i=>P[i].d===t);
@@ -757,7 +788,7 @@ function renderToday(){
   h+='</div><div class="acts">';
   const skippable=idx.filter(i=>!done(P[i]));
   if(skippable.length)h+=`<button class="btn" data-skip="${skippable[0]}">${ic('flag')}Skip today</button>`;
-  h+='</div>';box.innerHTML=h;
+  h+='</div>'+lampHtml();box.innerHTML=h;
 }
 function monthKey(dn){const [y,m]=ymd(dn);return y*12+m}
 function listItems(){
@@ -823,7 +854,7 @@ function navGo(k){
   if(k==='together'){openGroup=null;return show('together')}
   if(!plan&&!(cur&&plans[cur]))return show(Object.keys(plans).length?'plans':'new');
   show('plan');
-  const tgt=k==='today'?$('todayBox'):k==='readings'?$('readings'):k==='progress'?$('buildSec'):null;
+  const tgt=k==='today'?$('todayBox'):k==='readings'?$('readings'):k==='progress'&&progMode()!=='off'?$('buildSec'):null;
   requestAnimationFrame(()=>{if(tgt)tgt.scrollIntoView({behavior:'smooth',block:'start'});else window.scrollTo({top:0,behavior:'smooth'})});
 }
 function renderPlans(){
@@ -935,7 +966,7 @@ async function setTheme(part,save=true){
 }
 function setLang(l){LS.set('brp.lang',l);if(me&&sb){sb.auth.updateUser({data:{lang:l}}).finally(()=>location.reload())}else location.reload()}
 function adoptAccountLang(){const l=me&&me.user_metadata&&me.user_metadata.lang;if((l==='de'||l==='en')&&l!==LANG&&!LS.get('brp.lang',null)){LS.set('brp.lang',l);location.reload()}}
-function adoptAccountTheme(){adoptAccountLang();const w=me&&me.user_metadata&&me.user_metadata.wpm;if(w>=60&&w<=450&&!LS.get('brp.mywpm',0))LS.set('brp.mywpm',w);const t=me&&me.user_metadata&&me.user_metadata.theme;if(t&&t.pal){const c=themeNow();if(c.pal!==t.pal||c.mode!==t.mode){LS.set('brp.theme',{pal:t.pal,mode:t.mode||'auto'});applyTheme(themeNow())}}}
+function adoptAccountTheme(){adoptAccountLang();{const pm=me&&me.user_metadata&&me.user_metadata.prog;if(['anim','still','off'].includes(pm))LS.set('brp.prog',pm)}const w=me&&me.user_metadata&&me.user_metadata.wpm;if(w>=60&&w<=450&&!LS.get('brp.mywpm',0))LS.set('brp.mywpm',w);const t=me&&me.user_metadata&&me.user_metadata.theme;if(t&&t.pal){const c=themeNow();if(c.pal!==t.pal||c.mode!==t.mode){LS.set('brp.theme',{pal:t.pal,mode:t.mode||'auto'});applyTheme(themeNow())}}}
 function appearanceHTML(){
   const t=themeNow();
   return `<section class="appear" aria-labelledby="apH"><h2 id="apH">${ic('palette')}Appearance</h2>
@@ -955,11 +986,12 @@ function wireAppearance(){
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(themeNow()))}catch(e){}
 function renderAccount(){
   const box=$('acctBody');
-  if(!me){box.innerHTML=`<h1>${ic('user')}You’re not signed in</h1><p class="lede2">Right now your plans are saved only in this browser. Create a free account to keep them safe and use them on every device.</p><div class="acts"><button class="btn pri" id="toAuth">Sign in or create account</button><button class="btn" id="exportAll">Download all my plans</button></div><label class="consent" style="display:flex;margin-top:22px;font-size:15px"><input type="checkbox" id="angelTog"${angelOn()?' checked':''}> Show Theora the angel with encouraging verses</label>${appearanceHTML()}`;$('angelTog').addEventListener('change',e=>{LS.set('brp.angelOff',e.target.checked?0:1);angelVisible()});wireAppearance();return}
+  if(!me){box.innerHTML=`<h1>${ic('user')}You’re not signed in</h1><p class="lede2">Right now your plans are saved only in this browser. Create a free account to keep them safe and use them on every device.</p><div class="acts"><button class="btn pri" id="toAuth">Sign in or create account</button><button class="btn" id="exportAll">Download all my plans</button></div><label class="consent" style="display:flex;margin-top:22px;font-size:15px"><input type="checkbox" id="angelTog"${angelOn()?' checked':''}> Show Theora the angel with encouraging verses</label>${progSetHTML()}${appearanceHTML()}`;$('angelTog').addEventListener('change',e=>{LS.set('brp.angelOff',e.target.checked?0:1);angelVisible()});$('progSel').addEventListener('change',e=>setProg(e.target.value));wireAppearance();return}
   const md=me.user_metadata||{};
   box.innerHTML=`<h1 id="greetP"></h1><p class="lede2">Signed in as <b>${esc(me.email)}</b></p>
   <form id="nameForm" class="namef"><div><label for="fn">First name</label><input class="inp" id="fn" autocomplete="given-name" maxlength="40" value="${esc(md.first_name||'')}"></div><div><label for="ln">Last name</label><input class="inp" id="ln" autocomplete="family-name" maxlength="60" value="${esc(md.last_name||'')}"></div><button class="btn pri" type="submit">Save name</button></form>
   <label class="consent" style="display:flex;margin-top:22px;font-size:15px"><input type="checkbox" id="angelTog"${angelOn()?' checked':''}> Show Theora the angel with encouraging verses</label>
+  ${progSetHTML()}
   ${appearanceHTML()}
   <div class="acts" style="margin-top:22px"><button class="btn" id="signOut">${ic('logout')}Sign out</button><button class="btn" id="exportAll">${ic('download')}Download all my data</button><button class="btn" id="toContact">${ic('mail')}Contact & feedback</button><button class="btn" id="acctApp">${ic('book')}About the app</button><button class="btn" id="acctAbout">${ic('heart')}Why I built this</button>${giveOn()?`<button class="btn" id="openGive">${ic('gift')}Give</button>`:''}<a class="btn" href="/privacy.html">${ic('shield')}Privacy notice</a></div>
   <p class="small" style="max-width:720px">Your plans are stored safely in your account. “Download all my data” saves a copy of your name, email and every plan to your device as one file, which you can also use with “Restore from a backup”.</p>
@@ -967,6 +999,7 @@ function renderAccount(){
   $('nameForm').addEventListener('submit',saveName);
   wireAppearance();
   $('angelTog').addEventListener('change',e=>{LS.set('brp.angelOff',e.target.checked?0:1);angelVisible();if(e.target.checked)angelSay({msg:'Hello again! I’m glad to be back.'})});
+  $('progSel').addEventListener('change',e=>setProg(e.target.value));
 }
 async function saveName(e){
   e.preventDefault();
@@ -1012,7 +1045,7 @@ const bref=r=>DEL?r[1]:r[0];
 function buildFrac(){const S=stats();return S.tw?S.dw/S.tw:0}
 // Theora flies over with a stone, plank, leaf or brick and sets it in place
 let bFly=false,bAgain=false,bObs=null;
-const flyOK=()=>{const a=$('angel'),b=$('agBody');return a&&!a.hidden&&b&&!b.hidden&&angelOn()&&!matchMedia('(prefers-reduced-motion: reduce)').matches};
+const flyOK=()=>{const a=$('angel'),b=$('agBody');return progMode()==='anim'&&a&&!a.hidden&&b&&!b.hidden&&angelOn()&&!matchMedia('(prefers-reduced-motion: reduce)').matches};
 function whenSeen(el,fn){if(bObs){bObs.disconnect();bObs=null}const r=el.getBoundingClientRect(),vis=Math.min(r.bottom,innerHeight)-Math.max(r.top,0);
   if(vis>r.height*.35)return requestAnimationFrame(fn);
   bObs=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){bObs.disconnect();bObs=null;setTimeout(fn,250)}},{threshold:.35});bObs.observe(el)}
@@ -1033,7 +1066,7 @@ function deliver(k,key,n,box=$('buildBox')){
     setTimeout(()=>{items.forEach(e=>e.classList.remove('bhold'));LS.set(key,n);
       setTimeout(()=>{const B0=T_();tween(1200,(e,p)=>put(bez(B0,S,e),8*Math.sin(p*Math.PI)),()=>{fl.remove();$('angel').classList.remove('away');bFly=false;if(bAgain){bAgain=false;renderBuild();if(openGroup)renderGroupBuild()}})},250)},220)});
 }
-function renderBuild(){const box=$('buildBox');if(!box||!plan)return;if(bFly){bAgain=true;return}
+function renderBuild(){const box=$('buildBox');if(!box||!plan)return;applyProg();if(progMode()==='off')return;if(bFly){bAgain=true;return}
   const k=buildKind(),b=BUILDS[k],frac=buildFrac(),n=Math.floor(frac*b.N+1e-9),key='brp.built2.'+plan.id+'.'+k,seen=LS.get(key,null);
   const pending=seen!=null&&frac>seen+1e-9,fly=pending&&flyOK();if(!fly)LS.set(key,frac);
   const nx=b.ms.find(m=>frac+1e-9<m[0]),pct=Math.round(frac*100);
@@ -1046,7 +1079,7 @@ function renderBuild(){const box=$('buildBox');if(!box||!plan)return;if(bFly){bA
 }
 // the group's temple: every reading by any member lays a stone (group totals only, never who laid which)
 let gFrac=0;
-function renderGroupBuild(){const box=$('gBuild');if(!box||!openGroup)return;if(bFly){bAgain=true;return}
+function renderGroupBuild(){const box=$('gBuild');if(!box||!openGroup)return;applyProg();if(progMode()==='off')return;if(bFly){bAgain=true;return}
   const k='temple',b=BUILDS[k],frac=Math.max(0,Math.min(1,gFrac)),n=Math.floor(frac*b.N+1e-9),key='brp.gbuilt.'+openGroup,seen=LS.get(key,null);
   const pending=seen!=null&&frac>seen+1e-9,fly=pending&&flyOK();if(!fly)LS.set(key,frac);
   const nx=b.ms.find(m=>frac+1e-9<m[0]);
@@ -1060,9 +1093,10 @@ function renderGroupBuild(){const box=$('gBuild');if(!box||!openGroup)return;if(
 function renderTracker(){renderHero();renderToday();renderBuild();renderList();renderSel();renderSwitch();setSave(me?saveMode:'browser')}
 
 function tick(pi,ri,on){
-  const p=plan.portions[pi];if(!p)return;const f0=buildFrac();p.x[ri]=on?T0():0;persist(plan);if(on){maybeAskGive();angelAfterTick(pi)}
+  const p=plan.portions[pi];if(!p)return;const f0=buildFrac(),l0=lampCalc().cur;p.x[ri]=on?T0():0;persist(plan);if(on){maybeAskGive();angelAfterTick(pi)}
   renderHero();renderToday();renderBuild();
-  if(on){const b=BUILDS[buildKind()],f1=buildFrac(),m=b.ms.filter(x=>f0+1e-9<x[0]&&f1+1e-9>=x[0]).pop();if(m)setTimeout(()=>toast(`${T(m[1])} · ${bref(m[2])}`),700)}
+  if(on){const l1=lampCalc().cur,m=LAMP_MS.find(([n])=>l0<n&&l1>=n);if(m)setTimeout(()=>toast(T(m[1])),1400)}
+  if(on&&progMode()!=='off'){const b=BUILDS[buildKind()],f1=buildFrac(),m=b.ms.filter(x=>f0+1e-9<x[0]&&f1+1e-9>=x[0]).pop();if(m)setTimeout(()=>toast(`${T(m[1])} · ${bref(m[2])}`),700)}
   if($('view').value==='cal'){renderCal();return}
   const row=$('row'+pi);if(row){const it={d:p.d,i:pi};row.outerHTML=rowHtml(it)}
   const k=monthKey(p.d),det=document.querySelector(`details.mo[data-k="${k}"]`);
@@ -1271,7 +1305,7 @@ async function boot(){
     const D=JSON.parse(txt);BOOKS=D.BOOKS;VW=D.VW;HD=D.HD;PR=D.PR;MS=D.MS||[];
   }catch(e){$('loadMsg').textContent='The Bible index could not be loaded. Please reload the page.';return}
   setEngineLang(LANG);initEngine();applyTheme(themeNow());
-  $('langBtn').hidden=!I18N_READY;$('langBtn').textContent=DEL?'EN':'DE';$('langBtn').setAttribute('aria-label',DEL?'Switch to English':'Auf Deutsch umschalten');$('langBtn').title=DEL?'Switch to English':'Auf Deutsch umschalten';startI18n();
+  $('langBtn').hidden=!I18N_READY;$('langBtn').innerHTML=`<span class="${DEL?'':'on'}">EN</span><span class="${DEL?'on':''}">DE</span>`;$('langBtn').setAttribute('role','switch');$('langBtn').setAttribute('aria-checked',String(DEL));$('langBtn').setAttribute('aria-label',DEL?'Sprache: Deutsch. Zu Englisch wechseln':'Language: English. Switch to German');$('langBtn').title=DEL?'Switch to English':'Auf Deutsch umschalten';startI18n();
   if(window.__moved){const n=document.createElement('div');n.className='moved';n.innerHTML='<b>This planner has moved to <a href="https://theos-bible-plan.pages.dev">theos-bible-plan.pages.dev</a>.</b> Your plans here are saved only in this browser. Go to Account → “Download all my plans”, then open the new address and use “Restore from a backup”.';document.body.prepend(n)}
   F=Object.assign(defaults(),LS.get('brp.form',{}));if(F.wpm===200&&!F.wv){F.wpm=150;F.wv=2}
   guest=!!LS.get('brp.guest',0);

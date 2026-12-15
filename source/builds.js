@@ -84,7 +84,7 @@ let buildUid=0;
 // until Theora sets them down. The piece being worked on shows faintly, a little more with every reading.
 function buildSvg(k,frac,fromFrac,hold){
   const b=BUILDS[k],N=b.N,x=Math.max(0,Math.min(1,frac))*N,n=Math.floor(x+1e-9),part=x-n,uid='bc'+(++buildUid);
-  const anim=fromFrac!=null&&frac>fromFrac+1e-9&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const anim=fromFrac!=null&&frac>fromFrac+1e-9&&progMode()==='anim'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fromN=fromFrac==null?n:Math.floor(fromFrac*N+1e-9),st=anim?Math.max(fromN,n-24):n,cl=hold?'bnw bhold':'bnw';
   const tag=(p,d)=>p.replace(/^<(\w+)/,`<$1 class="${cl}" style="--d:${d}ms"`);
   let body=b.pieces.slice(0,n).map((p,i)=>i>=st?tag(p,(i-st)*45):p).join('');

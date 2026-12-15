@@ -148,8 +148,9 @@ a{color:inherit}
 .sptext{font-family:var(--serif);font-size:19px;line-height:1.7;max-height:55vh;overflow:auto;padding:4px 2px}
 .sptext p{margin:0 0 12px}.sptext sup{font-family:Inter,sans-serif;font-size:11px;color:var(--mute);margin-right:3px}
 .spres{font-family:var(--serif);font-size:22px;margin:4px 0 8px}
-.langbtn{order:2;border:1px solid #ffffff55;background:#ffffff14;color:#fff;border-radius:999px;min-height:36px;padding:0 12px;font:600 13px/1 Inter,sans-serif;letter-spacing:.06em;cursor:pointer}
-.langbtn:hover{background:#ffffff26}
+.langbtn{order:2;display:inline-flex;align-items:center;gap:2px;border:1px solid #ffffff55;background:#ffffff14;color:#fff;border-radius:999px;min-height:36px;padding:3px;font:600 12.5px/1 Inter,sans-serif;letter-spacing:.06em;cursor:pointer}
+.langbtn span{padding:7px 9px;border-radius:999px;color:#ffffffcc;transition:background .2s,color .2s}.langbtn span.on{background:#fff;color:var(--ox)}
+.langbtn:hover{background:#ffffff26}.langbtn:hover span.on{background:#fff}
 </style>
 </head>
 <body>
@@ -534,6 +535,25 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--ox);flex:none;mar
 .today{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 24px;align-items:start}
 @media(max-width:700px){.today{grid-template-columns:minmax(0,1fr)}}
 .today h2{font-size:30px;margin-bottom:12px}
+.lamp{grid-column:1/-1;display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 18px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 18px;margin-top:6px}
+@media(max-width:520px){.lamp{grid-template-columns:64px minmax(0,1fr);gap:6px 12px;padding:10px 12px}.lweek{gap:3px}.ld{width:26px}.ld i{width:20px;height:20px}.lamp h3{font-size:19px}}
+.lamp .lpic svg{display:block;width:100%;height:auto}
+.lamp .lk{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--gink);margin:0}
+.lamp h3{font-family:var(--serif);font-size:22px;margin:2px 0 2px}
+.lamp .small{margin:0}
+.lweek{display:flex;gap:6px;margin:10px 0 6px;flex-wrap:wrap}
+.ld{display:grid;justify-items:center;gap:3px;font-size:11px;color:var(--mute);width:30px}
+.ld i{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);display:grid;place-items:center}
+.ld.read i{background:var(--gold);border-color:var(--gold)}
+.ld.read i::after{content:"";width:6px;height:10px;background:#fff7d6;border-radius:50% 50% 50% 50%/60% 60% 40% 40%}
+.ld.grace i{border-color:var(--gold);border-style:dashed}
+.ld.grace i::after{content:"♥";font-size:11px;color:var(--gink);font-style:normal}
+.ld.rest i{background:transparent;border-style:dotted}
+.ld.miss i{background:color-mix(in srgb,var(--late) 10%,var(--bg))}
+.ld.open i{border-color:var(--gink)}
+.ld.fut{opacity:.45}
+.ld b{font-weight:500}
+.lnote{font-size:12.5px!important;color:var(--mute)}
 .rd{display:flex;gap:12px;align-items:flex-start;padding:8px 0;cursor:pointer}
 .rd input{margin-top:3px;width:22px;height:22px}
 .rd .ref{font-weight:600}
@@ -779,7 +799,7 @@ h2.sec{font-size:24px;margin:30px 0 6px}
     <button class="linkbtn" id="abBack">← Back</button>
     <h1>Why I built this</h1>
     <p class="by">A note from Shelly</p>
-    <p class="dedic">Dedicated to my wife, Benni, and to all my brothers and sisters in Christ.</p>
+    <p class="dedic">Dedicated to my wife, Benni, our son, Theo, and my whole family, and to all my brothers and sisters in Christ.</p>
     <figure class="fam"><picture><source type="image/webp" srcset="/family-800.webp 800w, /family-1400.webp 1400w" sizes="(max-width:760px) 100vw, 720px"><img src="/family.jpg" width="1400" height="1054" alt="Shelly with his wife and son on a forest path in autumn" loading="lazy" decoding="async"></picture><figcaption>Our family</figcaption></figure>
     <div class="story">
       <p>For years I wondered why I couldn’t stay with my Bible reading. At work, in a leadership role in tech, I set goals, plan the work and see it through. Yet with God’s Word, my good intentions kept fading after a few weeks.</p>
