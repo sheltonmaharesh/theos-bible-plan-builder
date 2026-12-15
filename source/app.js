@@ -63,7 +63,7 @@ function buildForm(){
   $('presets').innerHTML=PRESETS.map((p,i)=>`<button class="chip" data-preset="${i}">${p[0]}</button>`).join('');
   $('books').innerHTML=CATS.map((c,ci)=>`<div class="bgrp"><header><span>${esc(c.n)}</span><button data-cat="${ci}">All / none</button></header><div class="chips">${c.b.map(b=>`<button class="chip bk" data-book="${b}">${esc(BOOKS[b][1])}</button>`).join('')}</div></div>`).join('');
   renderQuick();
-  $('styles').innerHTML=STYLES.map(([k,n,d])=>(k==='kids'?`<p class="swgrp" style="grid-column:1/-1;margin:6px 0 0">For kids (ages 6–9)</p>`:k==='preteen'?`<p class="swgrp" style="grid-column:1/-1;margin:6px 0 0">For preteens (ages 10–13)</p>`:'')+`<button class="sty${STORY_SRC[k]?' kid':''}" data-style="${k}"><b>${n}</b><span>${d}</span></button>`).join('');
+  $('styles').innerHTML=STYLES.filter(([k])=>!STORY_SRC[k]).map(([k,n,d])=>`<button class="sty" data-style="${k}"><b>${n}</b><span>${d}</span></button>`).join('');
   {const g=(lab,L)=>`<optgroup label="${lab}">`+L.map(([c,n])=>`<option value="${c}">${esc(n)} (${c})</option>`).join('')+'</optgroup>';const en=g('English · BibleGateway',VERS),de=g('Deutsch · bibleserver.com',VERS_DE);$('ver').innerHTML=DEL?de+en:en+de;if(![...VERS,...VERS_DE].some(x=>x[0]===F.ver))$('ver').insertAdjacentHTML('afterbegin',`<option value="${esc(F.ver)}">${esc(F.ver)}</option>`)}
 }
 function syncForm(){
@@ -83,14 +83,14 @@ function syncForm(){
   $('bookCount').textContent=`${F.books.length} of 66 books · ${num(ch)} chapters${pn?'':' · custom selection'}`;
   document.querySelectorAll('[data-style]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.style===F.style));
   const mix=F.style==='mix',ps=mix?F.mixPs:F.dPs,pr=mix?F.mixPr:F.dPr;
-  const story=isStory(F);['presets','books','bookCount'].forEach(id=>{const el=$(id);(el.closest('.fld')||el).hidden=story});$('storyNote').hidden=!story;if(story)$('storyNote').textContent=`This plan follows its own list of ${STORYN[F.style]} readings from across the Bible, so the book choices don’t apply.`;
+  const story=isStory(F);['presets','books','bookCount'].forEach(id=>{const el=$(id);(el.closest('.fld')||el).hidden=story});$('storyNote').hidden=!story;$('styles').hidden=story;$('orderNote').hidden=!story;if(story)$('storyNote').textContent=`This plan follows its own list of ${STORYN[F.style]} readings from across the Bible, so the book choices don’t apply.`;
   $('dailyBox').hidden=F.style==='mcheyne'||story;$('mixPs').checked=!!ps;$('mixPr').checked=!!pr;
   const sel2=new Set(F.books),on=[ps&&sel2.has(PSA)&&'Psalms',pr&&sel2.has(PRO)&&'Proverbs'].filter(Boolean);
   $('prMode').hidden=!(pr&&sel2.has(PRO));$('prMode').value=F.prMode==='chapter'?'chapter':'verses';
   const prTxt=!(pr&&sel2.has(PRO))?'':F.prMode==='chapter'?' Proverbs follows the date (Proverbs 14 on the 14th), so you read it once a month. On the last day of a shorter month you read the remaining chapters.':' Proverbs is read once, a few verses a day, finishing on your last day.';
   $('dailyNote').textContent=(on.length?`${on.join(' and ')} ${on.length>1?'are':'is'} read only in ${on.length>1?'their':'its'} own short daily reading, never again as a full reading in the ${mix?'Old Testament':'main reading'}. Everything finishes by your plan’s last day.`:mix?'Psalms and Proverbs are read as part of the Old Testament.':'Tick these to add a short Psalm or Proverbs reading to every day.')+prTxt;
   $('ver').value=F.ver;$('pname').value=F.name;
-  {const qi=quickMatch();document.querySelectorAll('.qb').forEach(b=>b.setAttribute('aria-pressed',b.dataset.quick===String(qi)))}
+  {const qi=quickMatch();document.querySelectorAll('#quick .qb').forEach(b=>b.setAttribute('aria-pressed',b.dataset.custom?qi<0:b.dataset.quick===String(qi)))}
 }
 function changed(){if(!editing)LS.set('brp.form',F);syncForm();clearTimeout(tmr);tmr=setTimeout(preview,120)}
 function preview(){
@@ -120,22 +120,43 @@ function preview(){
   $('createNote').textContent=`${num(P.length)} days of readings, ticked off one by one.`;
 }
 
-// ready-made plans: [label, note, settings]
+// ready-made plans: [label (also the plan's name), short description, settings, picture, group]
 const QUICK=[
- ['Bible in a year','Whole Bible, Bible order',{style:'bible',books:range(0,65),pace:'span',span:365}],
- ['Gospels in 30 days','Matthew, Mark, Luke and John',{style:'bible',books:range(39,42),pace:'span',span:30,dPs:false,dPr:false}],
- ['New Testament in 90 days','Matthew to Revelation',{style:'bible',books:range(39,65),pace:'span',span:90,dPs:false,dPr:false}],
- ['Chronological year','In the order events happened',{style:'chrono',books:range(0,65),pace:'span',span:365}],
- ['Psalms & Proverbs in 30 days','Prayer and wisdom',{style:'bible',books:[18,19],pace:'span',span:30,dPs:false,dPr:false}],
- ['Kids: Bible stories','Ages 6–9 · 95 stories',{style:'kids'}],
- ['Kids: Jesus stories','Ages 6–9 · 40 stories',{style:'kidjesus'}],
- ['Preteens: The big story','Ages 10–13 · 164 readings',{style:'preteen'}],
+ ['Bible in a year','The whole Bible, Genesis to Revelation, in Bible order.',{style:'bible',books:range(0,65),pace:'span',span:365},'year','all'],
+ ['Chronological year','The whole Bible in the order the events happened.',{style:'chrono',books:range(0,65),pace:'span',span:365},'chrono','all'],
+ ['Daily mix in a year','Old and New Testament, a Psalm and a few Proverbs every day.',{style:'mix',books:range(0,65),pace:'span',span:365},'mix','all'],
+ ['M’Cheyne in a year','Four short readings a day, in four streams through the Bible.',{style:'mcheyne',books:range(0,65),pace:'span',span:365},'mcheyne','all'],
+ ['Gospels in 30 days','Matthew, Mark, Luke and John: the life of Jesus.',{style:'bible',books:range(39,42),pace:'span',span:30,dPs:false,dPr:false},'gospels','all'],
+ ['New Testament in 90 days','Matthew to Revelation in three months.',{style:'bible',books:range(39,65),pace:'span',span:90,dPs:false,dPr:false},'nt','all'],
+ ['Psalms & Proverbs in 30 days','A month of prayer and wisdom.',{style:'bible',books:[18,19],pace:'span',span:30,dPs:false,dPr:false},'psprov','all'],
+ ['Kids: Bible stories','95 favourite stories, one a day, from Creation to the new heaven and earth.',{style:'kids'},'kids','kids'],
+ ['Kids: Jesus stories','40 stories from the life of Jesus. Short and perfect for bedtime.',{style:'kidjesus'},'kidjesus','kids'],
+ ['Preteens: The big story','164 readings that walk through the whole Bible story.',{style:'preteen'},'preteen','pre'],
+ ['Preteens: Luke & Acts','Jesus, then the early church: about a chapter a day.',{style:'preluke'},'preluke','pre'],
+ ['Preteens: Proverbs for growing up','Wisdom for friends, words, work and choices, for a month.',{style:'preprov'},'preprov','pre'],
 ];
-function renderQuick(){const q=$('quick');if(!q)return;q.innerHTML=QUICK.map(([l,n,s],i)=>`<button type="button" class="qb${STORY_SRC[s.style]?' kid':''}" data-quick="${i}"><b>${esc(l)}</b><span>${esc(n)}</span></button>`).join('')}
+const QGROUPS=[['all','Read through the Bible'],['kids','For kids (ages 6–9)'],['pre','For preteens (ages 10–13)']];
+const qShort=l=>l.replace(/^(Kids|Preteens): /,'');
+function qLen(s){if(STORY_SRC[s.style])return `${STORYN[s.style]} ${s.style==='kids'||s.style==='kidjesus'?'stories':'readings'}`;return (SPANS.find(x=>x[0]===s.span)||[0,`${s.span} days`])[1]}
+// the picture for any plan's settings
+function artFor(s){if(!s)return'custom';const st=s.style;if(['kids','kidjesus','preteen','preluke','preprov','chrono','mix','mcheyne'].includes(st))return st;
+  const b=s.books||[],eq=a=>b.length===a.length&&a.every(x=>b.includes(x));if(eq(range(39,42)))return'gospels';if(eq([18,19]))return'psprov';if(eq(range(39,65)))return'nt';return b.length>=60?'year':'custom'}
+// a gallery of picture cards; where='b' in the builder, 'a' on the sign-in page
+function galleryHtml(where){
+  const card=(i,l,d,len,art)=>`<button type="button" class="qb pc" ${i==='custom'?'data-custom="1"':`data-quick="${i}"`} aria-pressed="false"><span class="pa">${ART[art]}</span><span class="pt"><b>${esc(T(qShort(l)))}</b><small>${esc(T(len))}</small><span>${esc(T(d))}</span></span></button>`;
+  const grp=([g,h])=>`<div class="gg gg-${g}"><h3 class="gh">${esc(T(h))}</h3><div class="gal">${QUICK.map(([l,d,s,a,gg],i)=>gg===g?card(i,l,d,qLen(quickFull(s)),a):'').join('')}${g==='all'?card('custom','Build your own','Your timeline, your books, your order.','Any length','custom'):''}</div></div>`;
+  return grp(QGROUPS[0])+`<div class="ggrow">${grp(QGROUPS[1])}${grp(QGROUPS[2])}</div>`;
+}
+function renderQuick(){const q=$('quick');if(q)q.innerHTML=galleryHtml('b');const a=$('aGal');if(a)a.innerHTML=galleryHtml('a');markPick()}
+// sign-in page: remember the plan someone picked, and have it ready once they are in
+function markPick(){const pk=LS.get('brp.pick',null);document.querySelectorAll('#aGal .pc').forEach(b=>b.setAttribute('aria-pressed',pk!==null&&String(pk)===(b.dataset.custom?'custom':b.dataset.quick)));
+  const n=$('aPick');if(!n)return;n.hidden=pk===null;if(pk!==null)n.textContent=pk==='custom'?'Sign in, create an account or try without one, then build your own plan.':`You picked “${T(qShort(QUICK[+pk][0]))}”. Sign in, create an account or try without one, and it will be ready to start.`}
+function pickPlan(k){LS.set('brp.pick',k);markPick();const c=$('authCard');if(c){c.scrollIntoView({behavior:'smooth',block:'center'})}}
+function usePick(){const pk=LS.get('brp.pick',null);if(pk===null)return;LS.set('brp.pick',null);editing=null;if(pk==='custom'){setTimeout(()=>{const s=$('stepsTop');if(s)s.scrollIntoView({behavior:'smooth'})},300);return}if(QUICK[+pk])applyQuick(+pk)}
 // the plan-shaping settings a Quick start sets; the rest (start date, reading days, pace, version) stay yours
 const QKEYS=['style','books','pace','span','dPs','dPr','mixPs','mixPr','prMode'];
 function quickFull(s){const d=defaults(),o={};QKEYS.forEach(k=>o[k]=k in s?s[k]:d[k]);if(STORY_SRC[o.style]){o.pace='span';o.span=spanForDays(STORYN[o.style])}return o}
-// which Quick start (if any) the current settings still match
+// which ready-made plan (if any) the current settings still match
 function quickMatch(f=F){return QUICK.findIndex(([,,s])=>{const q=quickFull(s);
   if(f.style!==q.style||f.pace!==q.pace||f.span!==q.span)return false;if(STORY_SRC[q.style])return true;
   if(f.books.length!==q.books.length||!q.books.every(b=>f.books.includes(b)))return false;
@@ -801,7 +822,7 @@ function renderPlans(){
     let dw=0,tw=0,late=0;for(const q of p.portions){q.r.forEach((r,i)=>{tw+=r[1];if(q.x[i])dw+=r[1]});if(q.d<t&&!q.x.every(Boolean))late++}
     const pct=tw?Math.round(dw/tw*100):0,end=p.portions.length?p.portions[p.portions.length-1].d:p.end;
     const st=t<p.s.start?`Starts ${fmtS(p.s.start)}`:dw>=tw?'Finished':late?`${late} day${late>1?'s':''} behind`:'On track';
-    return `<div class="pcard${p.id===cur?' cur':''}"><button class="po" data-open="${esc(p.id)}"><span class="pn">${esc(p.name)}</span><span class="pm">${esc(SNAME[p.s.style]||'')} · ${fmtS(p.s.start)} to ${fmtS(end)}</span><span class="pb"><i style="width:${pct}%"></i></span><span class="ps"><b>${pct}%</b> read · <span class="${late&&dw<tw&&t>=p.s.start?'lt':''}">${st}</span></span></button><div class="pact"><button class="btn" data-edit="${esc(p.id)}">Edit</button><button class="btn" data-del="${esc(p.id)}">Delete</button></div></div>`}).join('')
+    return `<div class="pcard${p.id===cur?' cur':''}"><span class="pthumb">${ART[artFor(p.s)]}</span><button class="po" data-open="${esc(p.id)}"><span class="pn">${esc(p.name)}</span><span class="pm">${esc(SNAME[p.s.style]||'')} · ${fmtS(p.s.start)} to ${fmtS(end)}</span><span class="pb"><i style="width:${pct}%"></i></span><span class="ps"><b>${pct}%</b> read · <span class="${late&&dw<tw&&t>=p.s.start?'lt':''}">${st}</span></span></button><div class="pact"><button class="btn" data-edit="${esc(p.id)}">Edit</button><button class="btn" data-del="${esc(p.id)}">Delete</button></div></div>`}).join('')
     :'<p class="small">No plans yet. Create your first one.</p>';
 }
 async function shareApp(){
@@ -958,9 +979,10 @@ function show(v){
   for(const p of Object.values(plans))if(p&&p.s&&p.s.wpm===200&&p.s.pace==='span'&&!p.s.wv){p.s.wpm=150;p.s.wv=2}
   plan=cur&&plans[cur]?plans[cur]:null;
   if(!out&&view==='plan'&&!plan)view=Object.keys(plans).length?'plans':'new';
+  if(!out&&LS.get('brp.pick',null)!==null)view='new';
   $('builder').hidden=out||view!=='new';$('tracker').hidden=out||view!=='plan';$('plansView').hidden=out||view!=='plans';$('acctView').hidden=out||view!=='account';$('groupsView').hidden=out||view!=='together';
   if(out){syncUrl();return}
-  if(view==='plan'){calM=null;renderTracker()}else if(view==='new'){setBuilderMode();syncForm();preview()}else if(view==='plans')renderPlans();else if(view==='together'){renderTogether();loadTogether()}else renderAccount();
+  if(view==='plan'){calM=null;renderTracker()}else if(view==='new'){setBuilderMode();syncForm();preview();usePick()}else if(view==='plans')renderPlans();else if(view==='together'){renderTogether();loadTogether()}else renderAccount();
   markNav();renderGreet();angelVisible();if(view==='plan')angelDaily();syncUrl();
 }
 function renderSwitch(){
@@ -1051,7 +1073,8 @@ function bind(){
     else if(ds.book){const k=+ds.book,s=new Set(F.books);s.has(k)?s.delete(k):s.add(k);F.books=[...s].sort((a,b)=>a-b);changed()}
     else if(ds.cat){const c=CATS[+ds.cat].b,s=new Set(F.books),all=c.every(x=>s.has(x));c.forEach(x=>all?s.delete(x):s.add(x));F.books=[...s].sort((a,b)=>a-b);changed()}
     else if(ds.sp){spPick=ds.sp;renderSpPick()}
-    else if(ds.quick!==undefined){applyQuick(+ds.quick)}
+    else if(ds.quick!==undefined){if(b.closest('#auth'))pickPlan(+ds.quick);else applyQuick(+ds.quick)}
+    else if(ds.custom){if(b.closest('#auth'))pickPlan('custom');else{const s=$('stepsTop');if(s)s.scrollIntoView({behavior:'smooth'});toast('Set your timeline, books and order below.')}}
     else if(ds.style){const was=isStory(F);F.style=ds.style;if(isStory(F)){F.pace='span';F.span=spanForDays(STORYN[F.style]);F.wpm=110}else if(was&&F.wpm===110)F.wpm=150;changed()}
     else if(ds.start){const t=T0(),[y]=ymd(t);F.start=ds.start==='today'?t:ds.start==='monday'?t+((8-dow(t))%7||7):dnOf(ymd(t)[1]===0&&ymd(t)[2]===1?y:y+1,0,1);changed()}
     else if(ds.skip!=null){skipDay(+ds.skip)}
@@ -1071,6 +1094,7 @@ function bind(){
       case 'csvBtn':{const rows=[['Date','Day','Readings','Minutes','Done']].concat(plan.portions.map((p,i)=>[isoOf(p.d),i+1,p.r.map(r=>(plan.tracks.length>1?plan.tracks[r[0]]+': ':'')+readingLabel(r)).join(' | '),mins(p),done(p)?'yes':'']));
         const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
         const el=document.createElement('a');el.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));el.download=(plan.name.replace(/[^\w \-]+/g,'').trim().slice(0,60)||'bible-plan')+'.csv';document.body.appendChild(el);el.click();el.remove();break}
+      case 'seePlans':$('plansIntro').scrollIntoView({behavior:'smooth'});break;
       case 'aGuest':guest=true;LS.set('brp.guest',1);plans=LS.get('brp.plans',{});cur=LS.get('brp.plans.cur',null);renderAcct();show('plan');window.scrollTo(0,0);break;
       case 'toAuth':guest=false;LS.set('brp.guest',0);plan=null;renderAcct();show();window.scrollTo(0,0);break;
       case 'signOut':sb.auth.signOut();break;

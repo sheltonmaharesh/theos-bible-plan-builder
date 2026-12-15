@@ -44,6 +44,7 @@ RX=[
  [r"^Ages (\d+)–(\d+) · (\d+) stories$","$1–$2 Jahre · $3 Geschichten"],
  [r"^(.+) \((\d+) words/min\)$","(m,a,b)=>T(a)+' ('+b+' Wörter/Min.)'"],
  [r"^(.+) is set up\. Check the summary, then create it\.$","(m,a)=>'„'+T(a)+'“ ist eingerichtet. Prüfe die Übersicht und erstelle den Plan dann.'"],
+ [r"^You picked “(.+)”\. Sign in, create an account or try without one, and it will be ready to start\.$","(m,a)=>'Du hast „'+T(a)+'“ gewählt. Melde dich an, erstelle ein Konto oder probiere es ohne aus, dann ist er startklar.'"],
  [r"^Gospels in (\d+) days$","Die Evangelien in $1 Tagen"],
  [r"^New Testament in (\d+) days$","Das Neue Testament in $1 Tagen"],
  [r"^Psalms & Proverbs in (\d+) days$","Psalmen & Sprüche in $1 Tagen"],
