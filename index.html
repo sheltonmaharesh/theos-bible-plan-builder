@@ -2101,7 +2101,7 @@ function renderQuick(){const q=$('quick');if(q)q.innerHTML=galleryHtml('b');cons
 function markPick(){const pk=LS.get('brp.pick',null);document.querySelectorAll('#aGal .qb').forEach(b=>b.setAttribute('aria-pressed',pk!==null&&String(pk)===(b.dataset.custom?'custom':b.dataset.quick)));
   const n=$('aPick');if(!n)return;n.hidden=pk===null;if(pk!==null)n.textContent=pk==='custom'?'Sign in, create an account or try without one, then build your own plan.':`You picked “${T(qShort(QUICK[+pk][0]))}”. Sign in, create an account or try without one, and it will be ready to start.`}
 function pickPlan(k){LS.set('brp.pick',k);markPick();const c=$('authCard');if(c){c.scrollIntoView({behavior:'smooth',block:'center'})}}
-function usePick(){const pk=LS.get('brp.pick',null);if(pk===null)return;LS.set('brp.pick',null);editing=null;if(pk==='custom'){setTimeout(()=>{const s=$('stepsTop');if(s)s.scrollIntoView({behavior:'smooth'})},300);return}if(QUICK[+pk])applyQuick(+pk)}
+function usePick(){const pk=LS.get('brp.pick',null);if(pk===null)return;LS.set('brp.pick',null);editing=null;if(pk==='custom'){leaveStory();setTimeout(()=>{const s=$('stepsTop');if(s)s.scrollIntoView({behavior:'smooth'})},300);return}if(QUICK[+pk])applyQuick(+pk)}
 // the plan-shaping settings a Quick start sets; the rest (start date, reading days, pace, version) stay yours
 const QKEYS=['style','books','pace','span','dPs','dPr','mixPs','mixPr','prMode'];
 function quickFull(s){const d=defaults(),o={};QKEYS.forEach(k=>o[k]=k in s?s[k]:d[k]);if(STORY_SRC[o.style]){o.pace='span';o.span=spanForDays(STORYN[o.style])}return o}
@@ -2118,6 +2118,8 @@ function applyQuick(i){
   F.name='';changed();
   toast(l+' is set up. Check the summary, then create it.');
 }
+// "Build your own" after a story plan: go back to a normal plan so books and order can be chosen again
+function leaveStory(){if(!isStory(F))return;const d=defaults();F.style=d.style;F.books=d.books;F.pace='span';F.span=d.span;if(F.wpm===110)F.wpm=LS.get('brp.mywpm',150)||150;F.name='';changed()}
 function spanForDays(n){let k=0,d=F.start;for(;d<F.start+3653;d++){if(dayWeight(F,d)>0&&++k>=n)break}return d-F.start+1}
 const headsFor=(r,s,n=3)=>{if(isStory(s)){const t=storyTitles(r,s.style).filter(Boolean);if(t.length)return t}return DEL?[]:readingHeads(r,n)};
 function autoName(plain){
@@ -3120,7 +3122,7 @@ function bind(){
     else if(ds.sp){spPick=ds.sp;renderSpPick()}
     else if(ds.lane){const r=b.closest('.lane').querySelector('.lrow');r.scrollBy({left:+ds.lane*r.clientWidth*.8,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
     else if(ds.quick!==undefined){if(b.closest('#auth'))pickPlan(+ds.quick);else applyQuick(+ds.quick)}
-    else if(ds.custom){if(b.closest('#auth'))pickPlan('custom');else{const s=$('stepsTop');if(s)s.scrollIntoView({behavior:'smooth'});toast('Set your timeline, books and order below.')}}
+    else if(ds.custom){if(b.closest('#auth'))pickPlan('custom');else{leaveStory();const s=$('stepsTop');if(s)s.scrollIntoView({behavior:'smooth'});toast('Set your timeline, books and order below.')}}
     else if(ds.style){const was=isStory(F);F.style=ds.style;if(isStory(F)){F.pace='span';F.span=spanForDays(STORYN[F.style]);F.wpm=110}else if(was&&F.wpm===110)F.wpm=150;changed()}
     else if(ds.start){const t=T0(),[y]=ymd(t);F.start=ds.start==='today'?t:ds.start==='monday'?t+((8-dow(t))%7||7):dnOf(ymd(t)[1]===0&&ymd(t)[2]===1?y:y+1,0,1);changed()}
     else if(ds.skip!=null){skipDay(+ds.skip)}
