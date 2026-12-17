@@ -303,6 +303,8 @@ All browser tests run on a fixed date (Monday 2 March 2026), never touch the rea
 | A-04 | A visitor who is not signed in sees the sign-in page at /admin, not the dashboard | Computer + phone |
 | A-05 | Usage counts are sent once per feature per day, survive a quick page change, and carry only feature names | Computer + phone |
 | A-06 | The planner works as normal when counts can’t be sent | Computer + phone |
+| A-07 | Opening the About me page, the Give box and hiding Theora are each counted | Computer + phone |
+| A-08 | Every feature the planner counts is in the database allowlist (`log_use()`) and has a label on the dashboard | Computer + phone |
 
 ## Accounts and saving
 `tests/accounts.spec.mjs` · uses the stand-in database (`tests/fake-supabase.mjs`)

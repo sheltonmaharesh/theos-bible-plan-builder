@@ -53,7 +53,10 @@ declare
     'plan_create','plan_quick','plan_story','plan_edit','tick','skip_day','catch_up','calendar',
     'print','export_plan','backup_download','backup_restore',
     'group_create','group_join','partner_invite','partner_accept',
-    'feedback_send','theme_change','speed_test','angel_tap','book_info','share_app'];
+    'feedback_send','theme_change','speed_test','angel_tap','book_info','share_app',
+    'signup','story_full','story_join',
+    'give_open','give_prompt','give_link','give_iban','give_never',
+    'angel_verse','angel_hide','angel_back','progress_pics','invite_send'];
 begin
   if p_features is null or cardinality(p_features) > 40 then return; end if;
   if auth.uid() is not null and exists (select 1 from public.app_admins a where a.user_id = auth.uid()) then return; end if;
