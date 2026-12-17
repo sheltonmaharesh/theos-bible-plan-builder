@@ -2,6 +2,7 @@
 // The real protection is in the database (admin_stats() answers only accounts in app_admins);
 // these tests check what the page does with each answer, and that usage counts carry no personal data.
 import { test, expect, open, startAsGuest } from './fixtures.mjs';
+import { readFileSync } from 'node:fs';
 
 const USER = { id: '00000000-0000-4000-8000-000000000001', aud: 'authenticated', role: 'authenticated', email: 'owner@example.com',
   user_metadata: { first_name: 'Test', last_name: 'Owner' }, app_metadata: { provider: 'email' }, created_at: '2026-01-01T00:00:00Z' };
@@ -120,6 +121,32 @@ test.describe('Usage counts', () => {
       expect(Object.keys(r.body)).toEqual(['p_features']);
       for (const f of r.body.p_features) expect(f).toMatch(/^[a-z_]{2,30}$/);
     }
+  });
+
+  test('A-07 the About me page, Give and Theora are counted', async ({ page }) => {
+    const rpc = await signIn(page, { admin: false });
+    await open(page, '/story');
+    await expect(page.locator('#aboutView')).toBeVisible();
+    await page.locator('#abGive').click();
+    await expect(page.locator('#giveBox')).toBeVisible();
+    await page.locator('#gClose').click();
+    await page.goto('/account');
+    await page.locator('#angelTog').uncheck();
+    const sent = () => rpc.filter((r) => r.name === 'log_use').flatMap((r) => r.body.p_features);
+    for (const f of ['page_about', 'give_open', 'angel_hide']) await expect.poll(sent).toContain(f);
+  });
+
+  test('A-08 every counted feature is allowed by the database and named on the dashboard', async () => {
+    const src = (f) => readFileSync(new URL('../source/' + f, import.meta.url), 'utf8');
+    const app = src('app.js'), admin = src('admin.js');
+    const sql = readFileSync(new URL('../supabase/admin-dashboard.sql', import.meta.url), 'utf8');
+    const allowed = new Set(sql.match(/allowed constant text\[\] := array\[([^\]]*)\]/)[1].match(/'([a-z_]+)'/g).map((x) => x.slice(1, -1)));
+    const named = new Set([...admin.match(/const ADM_FEAT=\{([\s\S]*?)\n\};/)[1].matchAll(/([a-z_]+):'/g)].map((m) => m[1]));
+    const used = new Set([...app.matchAll(/track\((?:[^)]*?\?)?'([a-z_]+)'(?::'([a-z_]+)')?\)/g)].flatMap((m) => m.slice(1).filter(Boolean)));
+    for (const v of Object.keys(JSON.parse('{' + app.match(/const PATHS=\{([^}]*)\}/)[1].replace(/(\w+):/g, '"$1":').replace(/'/g, '"') + '}'))) if (v !== 'admin') used.add('page_' + v);
+    used.add('visit_guest');
+    expect(used.size).toBeGreaterThan(40);
+    for (const f of used) { expect(allowed, `${f} is not in the log_use() allowlist`).toContain(f); expect(named, `${f} has no dashboard label`).toContain(f); }
   });
 
   test('A-06 the planner works as normal when counting is not possible', async ({ page }) => {

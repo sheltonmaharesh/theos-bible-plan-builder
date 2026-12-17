@@ -2473,7 +2473,11 @@ const ADM_FEAT={
   print:'Printed a plan',export_plan:'Copied or saved as CSV',backup_download:'Downloaded a backup',backup_restore:'Restored a backup',
   group_create:'Created a group',group_join:'Joined a group',partner_invite:'Invited a partner',partner_accept:'Accepted a partner',
   feedback_send:'Sent feedback',theme_change:'Changed the colour theme',speed_test:'Reading speed test',angel_tap:'Tapped the angel',
-  book_info:'Opened book info',share_app:'Shared the app'
+  book_info:'Opened book info',share_app:'Shared the app',
+  signup:'Created an account',story_full:'Read the full story (signed in)',story_join:'Joined from the About me page',
+  give_open:'Opened Give',give_prompt:'Planner asked about giving',give_link:'Clicked Give online',give_iban:'Copied the IBAN',give_never:'Said “don’t ask again” to giving',
+  angel_verse:'Asked Theora for another verse',angel_hide:'Hid Theora',angel_back:'Brought Theora back',progress_pics:'Changed progress pictures',
+  invite_send:'Copied or shared an invite link'
 };
 let admRange='30',admData=null;
 const nf=n=>Number(n||0).toLocaleString('en-GB');
@@ -2942,6 +2946,7 @@ async function authSubmit(){
     if(t==='up'){
       const {data,error}=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:back,data:{first_name:fn,last_name:ln,privacy_accepted:new Date().toISOString()}}});
       if(error)throw error;
+      track('signup');flushTrack();
       if(!data.session)authMsg('Almost done: we sent you an email. Click the link in it to confirm your account, then sign in here.');
     }else if(t==='in'){
       const {error}=await sb.auth.signInWithPassword({email,password:pw});
@@ -3206,7 +3211,7 @@ const angelOn=()=>!LS.get('brp.angelOff',0);
 // progress pictures: 'anim' (Theora carries the pieces), 'still' (no movement) or 'off' (hidden)
 const progMode=()=>{const m=LS.get('brp.prog','anim');return ['anim','still','off'].includes(m)?m:'anim'};
 const progSetHTML=()=>`<label class="psel" style="display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15px;flex-wrap:wrap"><span>Progress pictures</span><select id="progSel" class="inp" style="width:auto;min-height:40px">${[['anim','Show, with Theora carrying the pieces'],['still','Show, without animation'],['off','Hide']].map(([k,l])=>`<option value="${k}"${progMode()===k?' selected':''}>${l}</option>`).join('')}</select></label>`;
-function setProg(m){LS.set('brp.prog',m);if(me&&sb)sb.auth.updateUser({data:{prog:m}}).catch(()=>{});applyProg()}
+function setProg(m){track('progress_pics');LS.set('brp.prog',m);if(me&&sb)sb.auth.updateUser({data:{prog:m}}).catch(()=>{});applyProg()}
 function applyProg(){const off=progMode()==='off',b=$('buildSec');if(b)b.hidden=off;const g=$('gBuild');if(g)g.hidden=off;document.querySelectorAll('.gthumb').forEach(x=>x.hidden=off)}
 let angelT=null;
 function angelVisible(){const a=$('angel');if(!a)return;a.hidden=!((me||guest)&&!PAGEV.includes(view)&&view!=='admin');const on=angelOn();$('agBody').hidden=!on;$('agMini').hidden=on;if(!on)$('agBub').hidden=true}
@@ -3598,7 +3603,7 @@ function openGive(auto){
   $('gLink').hidden=!g.link;if(g.link){$('gLink').href=g.link;$('gLink').textContent=g.linkLabel}
   $('gBank').hidden=!g.iban;
   if(g.iban){$('gHolder').textContent=g.holder;$('gIban').textContent=g.iban.replace(/\s/g,'').replace(/(.{4})/g,'$1 ').trim();$('gBic').textContent=g.bic;$('gBicRow').hidden=!g.bic;$('gBic').hidden=!g.bic;$('gRef').textContent=g.reference;drawQR()}
-  $('gNever').hidden=!auto;$('giveBox').hidden=false;
+  $('gNever').hidden=!auto;$('giveBox').hidden=false;track(auto?'give_prompt':'give_open');
   if(auto)LS.set('brp.giveLast',Date.now());
 }
 function drawQR(){
@@ -3663,7 +3668,7 @@ function wireAppearance(){
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(themeNow()))}catch(e){}
 function renderAccount(){
   const box=$('acctBody');
-  if(!me){box.innerHTML=`<h1>${ic('user')}You’re not signed in</h1><p class="lede2">Right now your plans are saved only in this browser. Create a free account to keep them safe and use them on every device.</p><div class="acts"><button class="btn pri" id="toAuth">Sign in or create account</button><button class="btn" id="exportAll">Download all my plans</button></div><label class="consent" style="display:flex;margin-top:22px;font-size:15px"><input type="checkbox" id="angelTog"${angelOn()?' checked':''}> Show Theora the angel with encouraging verses</label>${progSetHTML()}${appearanceHTML()}`;$('angelTog').addEventListener('change',e=>{LS.set('brp.angelOff',e.target.checked?0:1);angelVisible()});$('progSel').addEventListener('change',e=>setProg(e.target.value));wireAppearance();return}
+  if(!me){box.innerHTML=`<h1>${ic('user')}You’re not signed in</h1><p class="lede2">Right now your plans are saved only in this browser. Create a free account to keep them safe and use them on every device.</p><div class="acts"><button class="btn pri" id="toAuth">Sign in or create account</button><button class="btn" id="exportAll">Download all my plans</button></div><label class="consent" style="display:flex;margin-top:22px;font-size:15px"><input type="checkbox" id="angelTog"${angelOn()?' checked':''}> Show Theora the angel with encouraging verses</label>${progSetHTML()}${appearanceHTML()}`;$('angelTog').addEventListener('change',e=>{track(e.target.checked?'angel_back':'angel_hide');LS.set('brp.angelOff',e.target.checked?0:1);angelVisible()});$('progSel').addEventListener('change',e=>setProg(e.target.value));wireAppearance();return}
   const md=me.user_metadata||{};
   box.innerHTML=`<h1 id="greetP"></h1><p class="lede2">Signed in as <b>${esc(me.email)}</b></p>
   <form id="nameForm" class="namef"><div><label for="fn">First name</label><input class="inp" id="fn" autocomplete="given-name" maxlength="40" value="${esc(md.first_name||'')}"></div><div><label for="ln">Last name</label><input class="inp" id="ln" autocomplete="family-name" maxlength="60" value="${esc(md.last_name||'')}"></div><button class="btn pri" type="submit">Save name</button></form>
@@ -3676,7 +3681,7 @@ function renderAccount(){
   <div class="danger"><h2>${ic('trash')}Delete account</h2><p class="small">This removes your name, email and every plan and tick for good. Copy a backup first if you want to keep a plan.</p><button class="btn" id="delAcct" style="color:var(--late)">Delete my account</button></div>`;
   $('nameForm').addEventListener('submit',saveName);
   wireAppearance();
-  $('angelTog').addEventListener('change',e=>{LS.set('brp.angelOff',e.target.checked?0:1);angelVisible();if(e.target.checked)angelSay({msg:'Hello again! I’m glad to be back.'})});
+  $('angelTog').addEventListener('change',e=>{track(e.target.checked?'angel_back':'angel_hide');LS.set('brp.angelOff',e.target.checked?0:1);angelVisible();if(e.target.checked)angelSay({msg:'Hello again! I’m glad to be back.'})});
   $('progSel').addEventListener('change',e=>setProg(e.target.value));
 }
 async function saveName(e){
@@ -3723,7 +3728,7 @@ async function renderStory(){
   mem.innerHTML=memberStory.html;
   const img=mem.querySelector('img[data-photo]');
   if(img){if(/^data:image\/(webp|jpeg|png);base64,/.test(memberStory.photo))img.src=memberStory.photo;else img.closest('figure').remove()}
-  pub.hidden=true;mem.hidden=false;
+  pub.hidden=true;mem.hidden=false;track('story_full');
 }
 const PAGEV=['contact','about','aboutapp','read'];
 // each page has its own address, so a refresh or a shared link opens the same page
@@ -3854,6 +3859,7 @@ function planText(){return plan.portions.map((p,i)=>`${isoOf(p.d)}\tDay ${i+1}\t
 // ---------- events ----------
 function bind(){
   bindBookTips();
+  $('gLink').addEventListener('click',()=>{track('give_link');flushTrack()});
   document.addEventListener('click',e=>{
     if(amIsOpen()&&!e.target.closest('#navAcct'))amHide();
     const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
@@ -3862,10 +3868,10 @@ function bind(){
     if(ds.atab){authTab(ds.atab);return}
     if(ds.amt!=null){giveAmt=+ds.amt;drawQR();return}
     if(b.id==='agBody'){track('angel_tap');if($('agBub').hidden)angelSay({});else angelSay({kind:Math.random()<.5?'word':'strength'});return}
-    if(b.id==='agMore'){angelSay({});return}
+    if(b.id==='agMore'){track('angel_verse');angelSay({});return}
     if(b.id==='agX'){$('agBub').hidden=true;$('angel').className='angel m-happy';return}
-    if(b.id==='agHide'){LS.set('brp.angelOff',1);angelVisible();toast('The angel is resting. Tap the little halo in the corner to bring it back.');return}
-    if(b.id==='agMini'){LS.set('brp.angelOff',0);angelVisible();angelSay({msg:'Hello again! I’m glad to be back.'});return}
+    if(b.id==='agHide'){track('angel_hide');LS.set('brp.angelOff',1);angelVisible();toast('The angel is resting. Tap the little halo in the corner to bring it back.');return}
+    if(b.id==='agMini'){track('angel_back');LS.set('brp.angelOff',0);angelVisible();angelSay({msg:'Hello again! I’m glad to be back.'});return}
     if(ds.rmfile!=null){cFiles.splice(+ds.rmfile,1);renderFiles();return}
     if(ds.tgtab){tgTab=ds.tgtab;openGroup=null;renderTogether();return}
     if(ds.gopen){openGroup=ds.gopen;renderTogether();window.scrollTo(0,0);return}
@@ -3928,8 +3934,8 @@ function bind(){
       case 'addPartner':addPartner();break;
       case 'newGroup':newGroup();break;
       case 'joinCode':ask({title:'Join a group',text:'Type the 8-letter code you were sent.',input:true,placeholder:'e.g. WK5C3PBW',max:12,yes:'Continue'}).then(c=>{c=String(c||'').toUpperCase().replace(/[^A-Z2-9]/g,'');if(c.length===8)joinByCode(c);else if(c)toast('A group code has 8 letters and numbers.')});break;
-      case 'lnkCopy':try{navigator.clipboard.writeText($('lnkUrl').value).then(()=>toast('Link copied'))}catch(_){$('lnkUrl').select()}break;
-      case 'lnkShare':navigator.share&&navigator.share({title:'Theo’s Bible plan builder',text:$('lnkT').textContent,url:$('lnkUrl').value}).catch(()=>{});break;
+      case 'lnkCopy':track('invite_send');try{navigator.clipboard.writeText($('lnkUrl').value).then(()=>toast('Link copied'))}catch(_){$('lnkUrl').select()}break;
+      case 'lnkShare':track('invite_send');navigator.share&&navigator.share({title:'Theo’s Bible plan builder',text:$('lnkT').textContent,url:$('lnkUrl').value}).catch(()=>{});break;
       case 'lnkClose':$('linkBox').hidden=true;break;
       case 'toContact':case 'amContact':case 'footContact':show('contact');window.scrollTo(0,0);break;
       case 'footAbout':case 'authAbout':case 'acctAbout':show('about');window.scrollTo(0,0);break;
@@ -3945,7 +3951,7 @@ function bind(){
       case 'rdApp':show('aboutapp');window.scrollTo(0,0);break;
       case 'apContact':show('contact');window.scrollTo(0,0);break;
       case 'apStart':show(!me&&!guest?'plan':'new');window.scrollTo(0,0);break;
-      case 'abJoin':guest=false;LS.set('brp.guest',0);plan=null;renderAcct();show('plan');window.scrollTo(0,0);break;
+      case 'abJoin':track('story_join');guest=false;LS.set('brp.guest',0);plan=null;renderAcct();show('plan');window.scrollTo(0,0);break;
       case 'abBack':show(!me&&!guest?'plan':prevView);window.scrollTo(0,0);break;
       case 'abContact':show('contact');window.scrollTo(0,0);break;
       case 'abGive':openGive(false);break;
@@ -3967,8 +3973,8 @@ function bind(){
       case 'cBack':show(!me&&!guest?'plan':prevView);window.scrollTo(0,0);break;
       case 'openGive':case 'footGive':openGive(false);break;
       case 'gClose':$('giveBox').hidden=true;if(angelOn()&&plan)angelSay({msg:'Enjoy your reading! The planner stays free for you.',kind:'word'});else toast('Enjoy your reading! The planner stays free.');break;
-      case 'gNever':LS.set('brp.giveNever',1);$('giveBox').hidden=true;toast('Okay, we won’t ask again. You can always find “Give” at the bottom of the page.');break;
-      case 'gCopy':try{navigator.clipboard.writeText(SITE.give.iban.replace(/\s/g,'')).then(()=>toast('IBAN copied'))}catch(_){}break;
+      case 'gNever':track('give_never');LS.set('brp.giveNever',1);$('giveBox').hidden=true;toast('Okay, we won’t ask again. You can always find “Give” at the bottom of the page.');break;
+      case 'gCopy':track('give_iban');try{navigator.clipboard.writeText(SITE.give.iban.replace(/\s/g,'')).then(()=>toast('IBAN copied'))}catch(_){}break;
       case 'delAcct':if(b.dataset.arm){deleteAccount()}else{b.dataset.arm=1;b.textContent='Tap again: delete my account and all plans for good';setTimeout(()=>{b.dataset.arm='';b.textContent='Delete my account'},5000)}break;
       case 'nGo':setNewPw();break;
       case 'moveGo':moveGuest();break;
