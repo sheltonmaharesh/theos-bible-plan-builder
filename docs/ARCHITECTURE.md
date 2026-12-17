@@ -208,7 +208,7 @@ flowchart LR
   build --> push["git push to main"]
   push --> gh[("GitHub")]
   gh --> nl["Cloudflare Pages<br/>publishes the repository root<br/>(no build step)"]
-  nl --> site(["theos-bible-plan.pages.dev"])
+  nl --> site(["theorabible.com"])
 ```
 
 Security headers and caching are in [`_headers`](../_headers). Setup steps, URL settings and backups are in [Operations](OPERATIONS.md).
