@@ -995,7 +995,7 @@ function renderAccount(){
   <label class="consent" style="display:flex;margin-top:22px;font-size:15px"><input type="checkbox" id="angelTog"${angelOn()?' checked':''}> Show Theora the angel with encouraging verses</label>
   ${progSetHTML()}
   ${appearanceHTML()}
-  <div class="acts" style="margin-top:22px"><button class="btn" id="signOut">${ic('logout')}Sign out</button><button class="btn" id="exportAll">${ic('download')}Download all my data</button><button class="btn" id="toContact">${ic('mail')}Contact & feedback</button><button class="btn" id="acctApp">${ic('book')}About the app</button><button class="btn" id="acctAbout">${ic('heart')}Why I built this</button>${giveOn()?`<button class="btn" id="openGive">${ic('gift')}Give</button>`:''}<a class="btn" href="/privacy.html">${ic('shield')}Privacy notice</a></div>
+  <div class="acts" style="margin-top:22px"><button class="btn" id="signOut">${ic('logout')}Sign out</button><button class="btn" id="exportAll">${ic('download')}Download all my data</button><button class="btn" id="toContact">${ic('mail')}Contact & feedback</button><button class="btn" id="acctRead">${ic('route')}How to read the Bible</button><button class="btn" id="acctApp">${ic('book')}About the app</button><button class="btn" id="acctAbout">${ic('heart')}Why I built this</button>${giveOn()?`<button class="btn" id="openGive">${ic('gift')}Give</button>`:''}<a class="btn" href="/privacy.html">${ic('shield')}Privacy notice</a></div>
   <p class="small" style="max-width:720px">Your plans are stored safely in your account. “Download all my data” saves a copy of your name, email and every plan to your device as one file, which you can also use with “Restore from a backup”.</p>
   <div class="danger"><h2>${ic('trash')}Delete account</h2><p class="small">This removes your name, email and every plan and tick for good. Copy a backup first if you want to keep a plan.</p><button class="btn" id="delAcct" style="color:var(--late)">Delete my account</button></div>`;
   $('nameForm').addEventListener('submit',saveName);
@@ -1011,21 +1011,33 @@ async function saveName(e){
   if(error){toast('Could not save your name: '+error.message);return}
   me=data.user;renderGreet();toast(`Thanks, ${first_name}!`);
 }
+// "How to read the Bible": passage links, the two reading paths and the study-method tabs
+let readInit=false;
+function initRead(){
+  document.querySelectorAll('#readView a.ref').forEach(a=>{a.href=DEL?`https://www.bibleserver.com/LUT/${a.dataset.de}`:`https://www.biblegateway.com/passage/?search=${encodeURIComponent(a.dataset.r)}&version=BSB`;a.target='_blank';a.rel='noopener'});
+  if(readInit)return;readInit=true;
+  const tracks={new:$('rdNew'),explore:$('rdExplore')};
+  document.querySelectorAll('#readView [data-rtrack]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.rtrack;document.querySelectorAll('#readView [data-rtrack]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));for(const [n,el] of Object.entries(tracks))el.hidden=n!==k;tracks[k].scrollIntoView({behavior:'smooth',block:'start'})}));
+  const tabs=[...document.querySelectorAll('#readView [role=tab]')];
+  const pick=t=>{tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',String(on));x.tabIndex=on?0:-1;$(x.getAttribute('aria-controls')).hidden=!on})};
+  tabs.forEach((t,i)=>{t.addEventListener('click',()=>pick(t));t.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();const n=tabs[(i+d+tabs.length)%tabs.length];pick(n);n.focus()})});
+  const m=document.querySelector('#readView a[href="#rdMethods"]');if(m)m.addEventListener('click',e=>{e.preventDefault();$('rdMethods').scrollIntoView({behavior:'smooth',block:'start'})});
+}
 let prevView='plan';
-const PAGEV=['contact','about','aboutapp'];
+const PAGEV=['contact','about','aboutapp','read'];
 // each page has its own address, so a refresh or a shared link opens the same page
-const ROUTES={'/':'plan','/new':'new','/plans':'plans','/together':'together','/account':'account','/story':'about','/about':'aboutapp','/contact':'contact'};
-const PATHS={plan:'/',new:'/new',plans:'/plans',together:'/together',account:'/account',about:'/story',aboutapp:'/about',contact:'/contact'};
+const ROUTES={'/':'plan','/new':'new','/plans':'plans','/together':'together','/account':'account','/story':'about','/about':'aboutapp','/contact':'contact','/how-to-read':'read'};
+const PATHS={plan:'/',new:'/new',plans:'/plans',together:'/together',account:'/account',about:'/story',aboutapp:'/about',contact:'/contact',read:'/how-to-read'};
 let bootView=ROUTES[location.pathname.replace(/\/+$/,'')||'/']||'plan',popping=false;
-function syncUrl(){if(popping)return;const p=PATHS[view]||'/';if(location.pathname!==p){try{history.pushState(null,'',p+(p==='/'?location.search:''))}catch(e){}}const T_=T({plan:'',new:'New plan',plans:'My plans',together:'Together',account:'Account',about:'Why I built this',aboutapp:'About the app',contact:'Contact & feedback'}[view]||'');document.title=(T_?T_+' · ':'')+'Theo’s Bible plan builder'}
+function syncUrl(){if(popping)return;const p=PATHS[view]||'/';if(location.pathname!==p){try{history.pushState(null,'',p+(p==='/'?location.search:''))}catch(e){}}const T_=T({plan:'',new:'New plan',plans:'My plans',together:'Together',account:'Account',about:'Why I built this',aboutapp:'About the app',contact:'Contact & feedback',read:'How to read the Bible'}[view]||'');document.title=(T_?T_+' · ':'')+'Theo’s Bible plan builder'}
 document.addEventListener('click',e=>{const l=e.target.closest('a[data-route]');if(!l||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();show(ROUTES[l.getAttribute('href')]||'plan');window.scrollTo(0,0)});
 window.addEventListener('popstate',()=>{popping=true;try{show(ROUTES[location.pathname.replace(/\/+$/,'')||'/']||'plan')}finally{popping=false}window.scrollTo(0,0)});
 function show(v){
   if(v&&v!==view){if(!PAGEV.includes(view))prevView=view;view=v}
   $('loading').hidden=true;$('siteFoot').hidden=false;$('footGive').hidden=!giveOn();
   const signedOut=!me&&!guest;
-  $('contactView').hidden=view!=='contact';$('aboutView').hidden=view!=='about';$('appView').hidden=view!=='aboutapp';
-  if(PAGEV.includes(view)){angelVisible();$('auth').hidden=true;$('tabs').hidden=signedOut;['builder','tracker','plansView','acctView','groupsView'].forEach(id=>$(id).hidden=true);if(view==='contact')renderContact();markNav();syncUrl();return}
+  $('contactView').hidden=view!=='contact';$('aboutView').hidden=view!=='about';$('appView').hidden=view!=='aboutapp';$('readView').hidden=view!=='read';
+  if(PAGEV.includes(view)){angelVisible();$('auth').hidden=true;$('tabs').hidden=signedOut;['builder','tracker','plansView','acctView','groupsView'].forEach(id=>$(id).hidden=true);if(view==='contact')renderContact();if(view==='read')initRead();markNav();syncUrl();return}
   const out=signedOut;$('auth').hidden=!out;$('tabs').hidden=out;if(out){$('angel').hidden=true}
   for(const p of Object.values(plans))if(p&&p.s&&p.s.wpm===200&&p.s.pace==='span'&&!p.s.wv){p.s.wpm=150;p.s.wv=2}
   plan=cur&&plans[cur]?plans[cur]:null;syncAutoPal();
@@ -1214,6 +1226,13 @@ function bind(){
       case 'footApp':case 'authApp':case 'acctApp':case 'apStoryBack':show('aboutapp');window.scrollTo(0,0);break;
       case 'apBack':show(!me&&!guest?'plan':prevView);window.scrollTo(0,0);break;
       case 'apStory':case 'apStory2':show('about');window.scrollTo(0,0);break;
+      case 'footRead':case 'authRead':case 'acctRead':case 'apRead':show('read');window.scrollTo(0,0);break;
+      case 'rdBack':show(!me&&!guest?'plan':prevView);window.scrollTo(0,0);break;
+      case 'rdGospels':case 'rdLuke':LS.set('brp.pick',QUICK.findIndex(q=>q[0]==='Gospels in 30 days'));show(!me&&!guest?'plan':'new');if(!me&&!guest){markPick();const c=$('authCard');if(c)setTimeout(()=>c.scrollIntoView({behavior:'smooth',block:'center'}),50)}else window.scrollTo(0,0);break;
+      case 'rdTogether':show(!me&&!guest?'plan':'together');window.scrollTo(0,0);break;
+      case 'rdAsk':show('contact');window.scrollTo(0,0);break;
+      case 'rdStart':show(!me&&!guest?'plan':'new');window.scrollTo(0,0);break;
+      case 'rdApp':show('aboutapp');window.scrollTo(0,0);break;
       case 'apContact':show('contact');window.scrollTo(0,0);break;
       case 'apStart':show(!me&&!guest?'plan':'new');window.scrollTo(0,0);break;
       case 'abBack':show(!me&&!guest?'plan':prevView);window.scrollTo(0,0);break;
