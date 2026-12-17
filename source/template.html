@@ -812,6 +812,18 @@ h2.sec{font-size:24px;margin:30px 0 6px}
 .about .ask .btn.pri{background:var(--gold);border-color:var(--gold);color:#2a1a00}
 .about .sign{font-family:var(--serif);font-size:20px;margin:26px 0 0}
 .about .sign small{display:block;font-family:Inter,sans-serif;font-size:15px;color:var(--mute);margin-top:2px}
+.about .nm{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:18px;padding:clamp(18px,3vw,28px);margin:8px 0 26px}
+.about .nm .nmk{margin:0;color:var(--gink);font-weight:600;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+.about .nm h2{font-size:clamp(30px,4.4vw,40px);margin:4px 0 2px}
+.about .nm .nmt{font-family:var(--serif);font-style:italic;font-size:clamp(18px,2.2vw,21px);margin:0 0 16px;color:var(--ink)}
+.about .nm .nmeq{display:inline-block;font-family:var(--serif);font-size:clamp(18px,2.4vw,22px);font-weight:600;background:color-mix(in srgb,var(--gold) 16%,transparent);border-radius:999px;padding:6px 16px;margin:0 0 16px}
+.about .nm2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 16px}
+@media(max-width:560px){.about .nm2{grid-template-columns:minmax(0,1fr)}}
+.about .nm2 div{border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.about .nm2 b{display:block;font-family:var(--serif);font-size:19px;margin-bottom:2px}
+.about .nm2 span{color:var(--mute);font-size:15px}.about .nm2 b span{color:inherit;font-size:inherit}
+.about .nm p{font-family:var(--serif);font-size:clamp(17px,2vw,19px);line-height:1.65;margin:0 0 10px;max-width:62ch}
+.about .nm .nmn{font-family:Inter,sans-serif;font-size:14px;color:var(--mute);margin:0}
 .about .vs{color:var(--mute);font-size:15px;margin-top:28px}
 </style>
 <main id="aboutView" class="band av about" hidden>
@@ -840,6 +852,18 @@ h2.sec{font-size:24px;margin:30px 0 6px}
       <p>The planner is named after our son, Theo. My hope is that his generation, too, will grow up rooted in God’s Word.</p>
       <p>The name carries a second meaning. “Theo” comes from the Greek word for God, the same root as <b>theology</b>, the study of God. In a world full of different teachings, staying rooted in the Word itself is how we come to understand true theology: learning from Scripture directly, under the guidance of the Holy Spirit.</p>
     </div>
+    <section class="nm" aria-labelledby="nmH">
+      <p class="nmk">The name Theora</p>
+      <h2 id="nmH"><span data-noi18n>Theora</span></h2>
+      <p class="nmt">Deeper in Scripture. Closer to God.</p>
+      <p class="nmeq">Theo + Ora = God + Prayer</p>
+      <div class="nm2">
+        <div><b data-noi18n><span lang="la">Theo</span> · <span lang="el">Θεός</span></b><span>Greek for God, the root of the word theology.</span></div>
+        <div><b data-noi18n><span lang="la">Ora</span> · <span lang="la">Ōrā</span></b><span>Latin for “pray”, an invitation to prayer.</span></div>
+      </div>
+      <p>Together, Theora stands for knowing God through His Word and drawing near to Him in prayer. It is also the name of the angel who cheers you on in the planner.</p>
+      <p class="nmn">The name is a creative combination of Greek and Latin roots, not a literal historical translation.</p>
+    </section>
     <section class="ask" aria-labelledby="askH">
       <h2 id="askH"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg>Will you stand with me?</h2>
       <p>Please pray for this work: that it helps many people open the Bible each day and keep going, even after a missed day. If it has blessed you, I’d be grateful for your support to keep it running, and for you to share it with your friends, your small group and your church.</p>

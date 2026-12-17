@@ -56,6 +56,15 @@ test.describe('German pages', () => {
     await expect(page.locator('#topStory')).toHaveAttribute('title', 'Warum ich das gebaut habe');
   });
 
+  test('L-10 the name Theora is explained in German', async ({ page }) => {
+    await open(page, '/story');
+    const nm = page.locator('#aboutView .nm');
+    await expect(nm).toContainText('Der Name Theora');
+    await expect(nm).toContainText('Tiefer in der Schrift. Näher bei Gott.');
+    await expect(nm).toContainText('Theo + Ora = Gott + Gebet');
+    await expect(nm.locator('h2')).toHaveText('Theora');
+  });
+
   test('L-06 How to read links open the Lutherbibel on bibleserver.com', async ({ page }) => {
     await open(page, '/how-to-read');
     const a = page.locator('#readView a.ref').first();

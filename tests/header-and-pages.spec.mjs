@@ -124,6 +124,20 @@ test.describe('Why I built this page', () => {
     await expect(page.locator('#builder')).toBeVisible();
   });
 
+  test('P-07 explains the name Theora: Theo (God) + Ora (pray)', async ({ page }) => {
+    await open(page, '/story');
+    const nm = page.locator('#aboutView .nm');
+    await expect(nm.locator('h2')).toHaveText('Theora');
+    await expect(nm).toContainText('Deeper in Scripture. Closer to God.');
+    await expect(nm).toContainText('Theo + Ora = God + Prayer');
+    await expect(nm).toContainText('Θεός');
+    await expect(nm).toContainText('Latin for “pray”');
+    await expect(nm.locator('a')).toHaveCount(0); // no outside links
+    // it sits after the story and before "Will you stand with me?"
+    const order = await page.locator('#aboutView .story, #aboutView .nm, #aboutView .ask').evaluateAll((els) => els.map((e) => e.className));
+    expect(order.indexOf('nm')).toBe(order.indexOf('ask') - 1);
+  });
+
   test('P-03 Write to me opens the contact page', async ({ page }) => {
     await open(page, '/story');
     await page.locator('#abContact').click();
