@@ -6,7 +6,7 @@ Every automated test for Theo’s Bible plan builder, in plain words. Each line 
 
 All tests run as a guest (no account), on a fixed date (Monday 2 March 2026), with the online database switched off, and fail if the page shows any JavaScript error.
 
-**135 test cases** in all.
+**137 test cases** in all.
 
 ## Header, pages and footer
 `tests/header-and-pages.spec.mjs`
@@ -41,6 +41,7 @@ All tests run as a guest (no account), on a fixed date (Monday 2 March 2026), wi
 |---|---|---|
 | P-01 | Shows the story, the family photo, the three pillars and the signature | Computer + phone |
 | P-02 | Back on Why I built this returns to where you were | Computer + phone |
+| P-07 | Explains the name Theora: Theo (God) + Ora (pray), after the story and before “Will you stand with me?” | Computer + phone |
 | P-03 | Write to me opens the contact page | Computer + phone |
 
 ### Other pages
@@ -219,6 +220,7 @@ All tests run as a guest (no account), on a fixed date (Monday 2 March 2026), wi
 | L-03 | /contact has no untranslated English text | Computer + phone |
 | L-04 | The plan builder and a new plan have no untranslated English text | Computer + phone |
 | L-05 | About us shows the German story title and stays marked | Computer + phone |
+| L-10 | The name Theora is explained in German | Computer + phone |
 | L-06 | How to read links open the Lutherbibel on bibleserver.com | Computer + phone |
 | L-07 | German book names in the builder (1. Mose, Matthäus) | Computer + phone |
 | L-08 | German book info tooltip says "Verfasser" | Computer |
