@@ -1,0 +1,15 @@
+{
+  "name": "theos-bible-plan-builder-tests",
+  "private": true,
+  "description": "Automated browser tests for Theo's Bible plan builder. The site itself needs no build tools; this is only for the tests.",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:desktop": "playwright test --project=desktop",
+    "test:phone": "playwright test --project=phone",
+    "report": "playwright show-report report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.57.0"
+  }
+}
