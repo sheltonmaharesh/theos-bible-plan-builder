@@ -6,8 +6,8 @@
 <title>Theo’s Bible plan builder</title>
 <meta name="description" content="Theo’s Bible plan builder. Build your own Bible reading plan: choose your timeline, books and order, then tick off each day's reading and watch your progress.">
 <meta name="theme-color" content="#5c1a2b">
-<script>/* the planner moved from Netlify to Cloudflare: send visitors to the new address (keeps invite links) unless plans are saved only in this browser */
-try{if(/\.netlify\.app$/.test(location.hostname)){var g=localStorage.getItem('brp.guest')==='1',pl=JSON.parse(localStorage.getItem('brp.plans')||'{}');if(g&&Object.keys(pl).length)window.__moved=1;else location.replace('https://theos-bible-plan.pages.dev'+location.pathname+location.search+location.hash)}}catch(e){}</script>
+<script>/* the planner's address is theorabible.com: send visitors of the old pages.dev address there (keeps invite links) unless plans are saved only in this browser. Branch previews (<branch>.theos-bible-plan.pages.dev) are left alone. */
+try{if(location.hostname==='theos-bible-plan.pages.dev'){var g=localStorage.getItem('brp.guest')==='1',pl=JSON.parse(localStorage.getItem('brp.plans')||'{}');if(g&&Object.keys(pl).length)window.__moved=1;else location.replace('https://theorabible.com'+location.pathname+location.search+location.hash)}}catch(e){}</script>
 <script>try{var t=JSON.parse(localStorage.getItem('brp.theme')||'{}'),r=document.documentElement,p=t.pal||'auto';if(p==='auto')p=JSON.parse(localStorage.getItem('brp.theme.auto')||'"burgundy"');if(p&&p!=='burgundy')r.setAttribute('data-pal',p);if(t.mode==='light'||t.mode==='dark')r.setAttribute('data-theme',t.mode)}catch(e){}</script>
 <style>
 @font-face{font-family:Literata;font-weight:500;font-display:swap;src:url(/fonts/literata-latin-500-normal.woff2) format("woff2")}
@@ -3722,7 +3722,7 @@ async function boot(){
   }catch(e){$('loadMsg').textContent='The Bible index could not be loaded. Please reload the page.';return}
   setEngineLang(LANG);initEngine();applyTheme(themeNow());
   $('langBtn').hidden=!I18N_READY;$('langBtn').innerHTML=`<span class="${DEL?'':'on'}">EN</span><span class="${DEL?'on':''}">DE</span>`;$('langBtn').setAttribute('role','switch');$('langBtn').setAttribute('aria-checked',String(DEL));$('langBtn').setAttribute('aria-label',DEL?'Sprache: Deutsch. Zu Englisch wechseln':'Language: English. Switch to German');$('langBtn').title=DEL?'Switch to English':'Auf Deutsch umschalten';startI18n();
-  if(window.__moved){const n=document.createElement('div');n.className='moved';n.innerHTML='<b>This planner has moved to <a href="https://theos-bible-plan.pages.dev">theos-bible-plan.pages.dev</a>.</b> Your plans here are saved only in this browser. Go to Account → “Download all my plans”, then open the new address and use “Restore from a backup”.';document.body.prepend(n)}
+  if(window.__moved){const n=document.createElement('div');n.className='moved';n.innerHTML='<b>This planner has moved to <a href="https://theorabible.com">theorabible.com</a>.</b> Your plans here are saved only in this browser. Go to Account → “Download all my plans”, then open the new address and use “Restore from a backup”.';document.body.prepend(n)}
   F=Object.assign(defaults(),LS.get('brp.form',{}));if(F.wpm===200&&!F.wv){F.wpm=150;F.wv=2}
   guest=!!LS.get('brp.guest',0);
   readLinkParams();buildForm();bind();authTab('in');
