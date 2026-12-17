@@ -314,6 +314,19 @@ All browser tests run on a fixed date (Monday 2 March 2026), never touch the rea
 | AC-08 | A reader who is still signed in from last time goes straight to their plan | Computer + phone |
 | AC-18 | The reset link from the email lets the reader choose a new password | Computer + phone |
 
+### Account quick menu
+`tests/account-menu.spec.mjs` · uses the stand-in database
+
+| ID | What is checked | Runs on |
+|---|---|---|
+| AM-01 | Signed in, Account opens a menu with the name, email and a prominent Sign out, without leaving the page | Computer + phone |
+| AM-02 | Sign out in the menu signs the reader out | Computer + phone |
+| AM-03 | Account settings and Contact & feedback open their pages, Download saves the file | Computer + phone |
+| AM-04 | The menu works with the keyboard (arrows, Home/End, Enter) and closes on Escape or a click outside | Computer + phone |
+| AM-05 | The menu drops down from the header on a computer and opens upwards from the bottom bar on a phone, fully on screen | Computer + phone |
+| AM-06 | Guests get no menu: the tab still goes straight to the page | Computer + phone |
+| AM-07 | The menu is fully in German | Computer + phone |
+
 ### Plans saved to the account
 
 | ID | What is checked | Runs on |

@@ -123,8 +123,8 @@ test.describe('Sign in and out', () => {
     await openSignIn(page);
     await signInWithForm(page, u.email, PW);
     await createPlanSignedIn(page);
-    await page.locator('[data-nav="account"]').first().click();
-    await page.locator('#signOut').click();
+    await page.locator('#navAcct').click();
+    await page.locator('#amOut').click();
     await expect(page.locator('#authForm')).toBeVisible();
     await expect(page.locator('#tracker')).toBeHidden();
     await expect(page.locator('#tabs')).toBeHidden();
@@ -272,7 +272,8 @@ test.describe('Account page', () => {
     await db.signInPage(page, u);
     await open(page, '/');
     await createPlanSignedIn(page);
-    await page.locator('[data-nav="account"]').first().click();
+    await page.locator('#navAcct').click();
+    await page.locator('#amSettings').click();
     const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#exportAll').click()]);
     expect(dl.suggestedFilename()).toBe('Theos Bible plans 2026-03-02.json');
     const data = JSON.parse(await (await dl.createReadStream()).toArray().then((b) => Buffer.concat(b).toString()));
@@ -288,7 +289,8 @@ test.describe('Account page', () => {
     await open(page, '/');
     await createPlanSignedIn(page);
     await expect.poll(() => db.rows('plans').length).toBe(1);
-    await page.locator('[data-nav="account"]').first().click();
+    await page.locator('#navAcct').click();
+    await page.locator('#amSettings').click();
     await page.locator('#delAcct').click();
     await expect(page.locator('#delAcct')).toContainText('Tap again');
     expect(db.users.length).toBe(1);
