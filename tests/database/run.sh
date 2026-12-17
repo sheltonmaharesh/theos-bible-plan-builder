@@ -14,7 +14,7 @@ export PGOPTIONS="-c client_min_messages=warning"
 psql_() { "$bin/psql" -X -q -h "$tmp" -p "$port" -U postgres -d postgres -v ON_ERROR_STOP=1 "$@"; }
 psql_ -f "$here/supabase-shim.sql" >/dev/null
 # DB-00: the setup scripts run cleanly, and running them a second time is safe
-for f in schema.sql members-content.sql; do psql_ -f "$sql/$f" 2>&1 | grep -v '^NOTICE' || true; done
-for f in schema.sql members-content.sql; do psql_ -f "$sql/$f" >/dev/null 2>&1 || { echo "DB-00 FAILED: $f cannot be run twice"; exit 1; }; done
-echo "DB-00 ok: schema.sql and members-content.sql run cleanly, also a second time"
+for f in schema.sql members-content.sql admin-dashboard.sql; do psql_ -f "$sql/$f" 2>&1 | grep -v '^NOTICE' || true; done
+for f in schema.sql members-content.sql admin-dashboard.sql; do psql_ -f "$sql/$f" >/dev/null 2>&1 || { echo "DB-00 FAILED: $f cannot be run twice"; exit 1; }; done
+echo "DB-00 ok: schema.sql, members-content.sql and admin-dashboard.sql run cleanly, also a second time"
 psql_ -f "$here/rls-tests.sql"

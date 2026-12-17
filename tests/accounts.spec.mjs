@@ -310,6 +310,9 @@ test.describe('Signed out', () => {
     await expect(page.locator('#tracker')).toBeVisible();
     await page.locator('#list input[data-p="0"]').first().check();
     await page.waitForTimeout(800);
-    expect(db.calls.filter((c) => c.path.startsWith('/rest/'))).toEqual([]);
+    // the only call allowed is the anonymous usage count (feature names only, see admin.spec.mjs)
+    const counts = db.calls.filter((c) => c.path === '/rest/v1/rpc/log_use');
+    for (const c of counts) expect(Object.keys(c.body)).toEqual(['p_features']);
+    expect(db.calls.filter((c) => c.path.startsWith('/rest/') && c.path !== '/rest/v1/rpc/log_use')).toEqual([]);
   });
 });
