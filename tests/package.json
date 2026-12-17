@@ -7,7 +7,8 @@
     "test": "playwright test",
     "test:desktop": "playwright test --project=desktop",
     "test:phone": "playwright test --project=phone",
-    "report": "playwright show-report report"
+    "report": "playwright show-report report",
+    "test:db": "bash database/run.sh"
   },
   "devDependencies": {
     "@playwright/test": "1.57.0"

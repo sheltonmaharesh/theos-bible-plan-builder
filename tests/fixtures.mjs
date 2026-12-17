@@ -53,3 +53,37 @@ export async function createQuickPlan(page, name) {
   await page.locator('#createBtn').click();
   await expect(page.locator('#tracker')).toBeVisible();
 }
+
+/** Stays on the page until the sign-in form is showing (start page, signed out). */
+export async function openSignIn(page, path = '/') {
+  await open(page, path);
+  await expect(page.locator('#authForm')).toBeVisible();
+}
+
+/** Signs in through the form, as a reader would. */
+export async function signInWithForm(page, email, password) {
+  await page.locator('[data-atab="in"]').click();
+  await page.locator('#aEmail').fill(email);
+  await page.locator('#aPw').fill(password);
+  await page.locator('#aGo').click();
+}
+
+/**
+ * A second phone or computer: its own browser storage, the same fixed date and screen as the test,
+ * and the same check for JavaScript errors. Call `done()` at the end of the test.
+ */
+export async function newDevice(browser, testInfo, lang = 'en') {
+  const u = testInfo.project.use;
+  const ctx = await browser.newContext({ baseURL: u.baseURL, viewport: u.viewport, userAgent: u.userAgent,
+    deviceScaleFactor: u.deviceScaleFactor, isMobile: u.isMobile, hasTouch: u.hasTouch });
+  await ctx.route(/supabase\.co/, (r) => r.abort());
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.clock.setFixedTime(TODAY);
+  await page.addInitScript((l) => {
+    if (!localStorage.getItem('brp.lang')) localStorage.setItem('brp.lang', JSON.stringify(l));
+    localStorage.setItem('brp.giveNever', '1');
+  }, lang);
+  return { page, ctx, done: async () => { await ctx.close(); expect(errors, 'JavaScript errors on the second device').toEqual([]); } };
+}
