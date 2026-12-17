@@ -119,7 +119,7 @@ test.describe('Usage counts', () => {
     expect(sent.filter((f) => f === 'visit')).toHaveLength(1);
     for (const r of rpc.filter((x) => x.name === 'log_use')) {
       expect(Object.keys(r.body)).toEqual(['p_features']);
-      for (const f of r.body.p_features) expect(f).toMatch(/^[a-z_]{2,30}$/);
+      for (const f of r.body.p_features) expect(f).toMatch(/^[a-z][a-z0-9_]{1,47}$/);
     }
   });
 
@@ -147,6 +147,36 @@ test.describe('Usage counts', () => {
     used.add('visit_guest');
     expect(used.size).toBeGreaterThan(40);
     for (const f of used) { expect(allowed, `${f} is not in the log_use() allowlist`).toContain(f); expect(named, `${f} has no dashboard label`).toContain(f); }
+  });
+
+  test('A-09 plans and buttons are counted: which plan, how it is set up, reading in it', async ({ page }) => {
+    const rpc = await signIn(page, { admin: false });
+    await open(page, '/new');
+    await page.locator('#quick .pc', { hasText: 'Gospels in 30 days' }).first().click();
+    await page.locator('#createBtn').click();
+    await expect(page.locator('#tracker')).toBeVisible();
+    await page.locator('#tracker input[data-p]').first().check();
+    const sent = () => rpc.filter((r) => r.name === 'log_use').flatMap((r) => r.body.p_features);
+    for (const f of ['b_quick_gospels', 'b_create_btn', 'pq_gospels', 'ps_bible', 'pl_month', 'pb_chosen', 'pp_days', 'pt_gospels', 'tick'])
+      await expect.poll(sent).toContain(f);
+    // names only: never a typed value, a plan name or an id
+    const all = sent();
+    expect(all.some((f) => /gospels_in|[0-9a-f]{8}/.test(f))).toBe(false);
+  });
+
+  test('A-10 the dashboard shows plans, plan set-up, buttons and settings with readable names', async ({ page }) => {
+    const features = { tick: 60, visit: 40, pq_gospels: 7, pq_custom: 3, pt_gospels: 5, pf_gospels: 1, ps_bible: 9, pl_month: 6, pv_nkjv: 4,
+      po_daily_psalm: 2, b_create_btn: 8, b_quick_gospels: 7, b_d_nav_plans: 3, o_ver: 2 };
+    await signIn(page, { stats: { ...STATS, features_30d: features } });
+    await open(page, '/admin');
+    const card = (h) => page.locator('#adminView .adcard', { has: page.getByRole('heading', { level: 2, name: h, exact: true }) });
+    await expect(card('Most used features').locator('.adbars tr')).toHaveCount(2);
+    await expect(card('Plans').locator('.adbars').first()).toContainText('Gospels in 30 days');
+    await expect(card('Plans')).toContainText('Built their own');
+    await expect(card('How new plans are set up')).toContainText('Up to a month');
+    await expect(card('How new plans are set up')).toContainText('Bible version: NKJV');
+    await expect(card('Buttons and settings')).toContainText('Plan card: Gospels in 30 days');
+    await expect(card('Buttons and settings')).toContainText('(create_btn)');
   });
 
   test('A-06 the planner works as normal when counting is not possible', async ({ page }) => {
