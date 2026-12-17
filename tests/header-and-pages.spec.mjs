@@ -2,7 +2,7 @@
 import { test, expect, open, startAsGuest, visibleViews, isPhone } from './fixtures.mjs';
 
 const PAGES = [
-  { path: '/story', view: 'aboutView', h1: 'Why I built this', title: /^Why I built this · / },
+  { path: '/story', view: 'aboutView', h1: 'About me', title: /^Why I built this · / },
   { path: '/about', view: 'appView', h1: 'About the app', title: /^About the app · / },
   { path: '/how-to-read', view: 'readView', h1: /How to read/, title: /^How to read the Bible · / },
   { path: '/contact', view: 'contactView', h1: /Contact/, title: /^Contact & feedback · / },
@@ -19,11 +19,11 @@ test.describe('Header', () => {
     await expect(page.locator('#langBtn')).toBeVisible();
   });
 
-  test('H-02 About us opens the Why I built this page and turns gold', async ({ page }) => {
+  test('H-02 About us opens the About me page and turns gold', async ({ page }) => {
     await open(page, '/');
     await page.locator('#topStory').click();
     await expect(page).toHaveURL(/\/story$/);
-    await expect(page.locator('#aboutView h1')).toHaveText('Why I built this');
+    await expect(page.locator('#aboutView h1')).toHaveText('About me');
     await expect(page.locator('#topStory')).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('#topRead')).toHaveAttribute('aria-current', 'false');
   });
@@ -103,13 +103,12 @@ test.describe('Page addresses', () => {
   });
 });
 
-test.describe('Why I built this page', () => {
-  test('P-01 shows the story, the family photo, the three pillars and the signature', async ({ page }) => {
+test.describe('About me page (Why I built this)', () => {
+  test('P-01 shows the short story, the three pillars and the signature', async ({ page }) => {
     await open(page, '/story');
     const v = page.locator('#aboutView');
     await expect(v.locator('.by')).toHaveText('A note from Shelly');
-    await expect(v.locator('.fam img')).toBeVisible();
-    expect(await v.locator('.fam img').evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
+    await expect(v.locator('#abPublic .story p').first()).toContainText('For years I wondered');
     await expect(v.locator('.three > div')).toHaveCount(3);
     await expect(v.locator('.three')).toContainText('Structure');
     await expect(v.locator('.three')).toContainText('Flexibility');
