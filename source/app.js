@@ -315,11 +315,18 @@ async function loadCloud(){
 const newest=()=>{const a=Object.values(plans).sort((a,b)=>(b.u||0)-(a.u||0));return a[0]?a[0].id:null};
 
 // ---------- account ----------
+// Eye button beside each password box: shows or hides what was typed.
+function pwShow(b,on){
+  const i=$(b.getAttribute('aria-controls'));i.type=on?'text':'password';
+  b.setAttribute('aria-label',T(on?'Hide password':'Show password'));
+  b.querySelector('use').setAttribute('href',on?'#i-eyeoff':'#i-eye');
+}
+function pwHide(){document.querySelectorAll('.pweye').forEach(b=>pwShow(b,false))}
 function authMsg(t,err){const m=$('aMsg');m.textContent=t;m.className=err?'err':'ok';m.hidden=!t}
 function authTab(t){
   authTab.cur=t;
   document.querySelectorAll('[data-atab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.atab===t));
-  $('aConsent').hidden=t!=='up';$('aNames').hidden=t!=='up';$('aPw').hidden=t==='reset';$('aPwL').hidden=t==='reset';$('aForgot').hidden=t!=='in';
+  $('aConsent').hidden=t!=='up';$('aNames').hidden=t!=='up';$('aPwF').hidden=t==='reset';pwHide();$('aPwL').hidden=t==='reset';$('aForgot').hidden=t!=='in';
   $('aPw').autocomplete=t==='up'?'new-password':'current-password';
   $('aGo').textContent=t==='up'?'Create account':t==='reset'?'Send reset link':'Sign in';
   $('aH').textContent=t==='up'?'Create your free account':t==='reset'?'Reset your password':'Welcome back';
@@ -356,7 +363,7 @@ async function setNewPw(){
   const pw=$('nPw').value;if(pw.length<8){$('nMsg').textContent='At least 8 characters, please.';return}
   const {error}=await sb.auth.updateUser({password:pw});
   if(error){$('nMsg').textContent='Could not change it: '+error.message;return}
-  $('pwBox').hidden=true;toast('Password changed');
+  $('pwBox').hidden=true;pwHide();toast('Password changed');
 }
 function renderAcct(){const l=$('navAcctL');if(l)l.textContent=me?'Account':'Sign in'}
 function guestOffer(){
@@ -1368,7 +1375,8 @@ function bind(){
   });
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){bookInfoClose();$('restoreBox').hidden=true;$('giveBox').hidden=true;$('linkBox').hidden=true;if(!$('askBox').hidden)$('askNo').click()}});
   $('restoreFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>5e6){$('restoreErr').textContent='That file is too big to be a plan backup.';$('restoreErr').hidden=false;return}restoreFrom(await f.text());e.target.value=''});
-  $('authForm').addEventListener('submit',e=>{e.preventDefault();authSubmit()});
+  $('authForm').addEventListener('submit',e=>{e.preventDefault();pwHide();authSubmit()});
+  document.querySelectorAll('.pweye').forEach(b=>b.addEventListener('click',()=>pwShow(b,$(b.getAttribute('aria-controls')).type==='password')));
   $('cForm').addEventListener('submit',sendFeedback);
   $('cFiles').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''});
   $('cMsg').addEventListener('paste',e=>{const fs=[...(e.clipboardData&&e.clipboardData.files||[])].filter(f=>/^image\//.test(f.type));if(fs.length){e.preventDefault();addFiles(fs.map((f,i)=>new File([f],`screenshot-${new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')}${i?'-'+i:''}.png`,{type:f.type})));toast('Screenshot attached')}});

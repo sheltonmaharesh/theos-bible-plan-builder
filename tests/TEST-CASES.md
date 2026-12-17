@@ -6,7 +6,7 @@ Every automated test for Theo’s Bible plan builder, in plain words. Each line 
 
 All tests run on a fixed date (Monday 2 March 2026), with the online database switched off (as a guest, or with a stand-in database where a signed-in reader is needed), and fail if the page shows any JavaScript error.
 
-**149 test cases** in all.
+**155 test cases** in all.
 
 ## Header, pages and footer
 `tests/header-and-pages.spec.mjs`
@@ -297,3 +297,15 @@ All tests run on a fixed date (Monday 2 March 2026), with the online database sw
 - **Accounts, groups and accountability partners:** they need the real online database (Supabase). The tests block it and use the app as a guest (the About us tests S-09 to S-12 use a stand-in for a signed-in reader). These were tested separately with a stand-in database (see docs/DESIGN.md, section 12).
 - **Sending the contact form and the giving pop-up:** they would write to the real database.
 - **The live site on Cloudflare Pages:** the tests run against a copy of the site served on your own computer.
+
+## Show password
+`tests/password.spec.mjs`
+
+| ID | What is checked | Runs on |
+|---|---|---|
+| PW-01 | The eye button shows and hides the password, and its label says what it will do | Computer + phone |
+| PW-02 | Works with Tab, Enter and Space, and does not send the form | Computer + phone |
+| PW-03 | Shows on Create account too; switching tabs hides the password again; hidden on Forgot password | Computer + phone |
+| PW-04 | Sits inside the password box and is at least 44×44 to tap | Computer + phone |
+| PW-05 | The Choose a new password box has the eye button too | Computer + phone |
+| PW-06 | Labels are German in German (Passwort anzeigen / verbergen) | Computer + phone |
