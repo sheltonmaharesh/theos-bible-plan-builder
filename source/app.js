@@ -1066,6 +1066,31 @@ function initRead(){
   const m=document.querySelector('#readView a[href="#rdMethods"]');if(m)m.addEventListener('click',e=>{e.preventDefault();$('rdMethods').scrollIntoView({behavior:'smooth',block:'start'})});
 }
 let prevView='plan';
+// "Why I built this": the full story and the family photo are kept in the database and given only to
+// signed-in readers (table members_content, readable by signed-in users only). Everyone else sees the
+// short "About me" that is in the page itself, with no family names and no photo.
+let memberStory=null;
+async function renderStory(){
+  const pub=$('abPublic'),mem=$('abMember'),join=$('abJoinP');
+  const showPublic=()=>{mem.hidden=true;mem.innerHTML='';pub.hidden=false};
+  join.hidden=!!me;
+  if(!me||!sb){memberStory=null;showPublic();return}
+  const uid=me.id;
+  if(!memberStory||memberStory.lang!==LANG||memberStory.uid!==uid){
+    try{
+      const {data,error}=await sb.from('members_content').select('key,body').in('key',['story.'+LANG,'family-photo']);
+      if(error)throw error;
+      const m=Object.fromEntries((data||[]).map(r=>[r.key,r.body]));
+      memberStory=m['story.'+LANG]?{lang:LANG,uid,html:m['story.'+LANG],photo:m['family-photo']||''}:null;
+    }catch(e){memberStory=null}
+  }
+  if(view!=='about'||!me||me.id!==uid)return;
+  if(!memberStory){showPublic();return}
+  mem.innerHTML=memberStory.html;
+  const img=mem.querySelector('img[data-photo]');
+  if(img){if(/^data:image\/(webp|jpeg|png);base64,/.test(memberStory.photo))img.src=memberStory.photo;else img.closest('figure').remove()}
+  pub.hidden=true;mem.hidden=false;
+}
 const PAGEV=['contact','about','aboutapp','read'];
 // each page has its own address, so a refresh or a shared link opens the same page
 const ROUTES={'/':'plan','/new':'new','/plans':'plans','/together':'together','/account':'account','/story':'about','/about':'aboutapp','/contact':'contact','/how-to-read':'read'};
@@ -1079,7 +1104,7 @@ function show(v){
   $('loading').hidden=true;$('siteFoot').hidden=false;$('footGive').hidden=!giveOn();
   const signedOut=!me&&!guest;
   $('contactView').hidden=view!=='contact';$('aboutView').hidden=view!=='about';$('appView').hidden=view!=='aboutapp';$('readView').hidden=view!=='read';
-  if(PAGEV.includes(view)){angelVisible();$('auth').hidden=true;$('tabs').hidden=signedOut;['builder','tracker','plansView','acctView','groupsView'].forEach(id=>$(id).hidden=true);if(view==='contact')renderContact();if(view==='read')initRead();markNav();syncUrl();return}
+  if(PAGEV.includes(view)){angelVisible();$('auth').hidden=true;$('tabs').hidden=signedOut;['builder','tracker','plansView','acctView','groupsView'].forEach(id=>$(id).hidden=true);if(view==='contact')renderContact();if(view==='read')initRead();if(view==='about')renderStory();markNav();syncUrl();return}
   const out=signedOut;$('auth').hidden=!out;$('tabs').hidden=out;if(out){$('angel').hidden=true}
   for(const p of Object.values(plans))if(p&&p.s&&p.s.wpm===200&&p.s.pace==='span'&&!p.s.wv){p.s.wpm=150;p.s.wv=2}
   plan=cur&&plans[cur]?plans[cur]:null;syncAutoPal();
@@ -1280,6 +1305,7 @@ function bind(){
       case 'rdApp':show('aboutapp');window.scrollTo(0,0);break;
       case 'apContact':show('contact');window.scrollTo(0,0);break;
       case 'apStart':show(!me&&!guest?'plan':'new');window.scrollTo(0,0);break;
+      case 'abJoin':guest=false;LS.set('brp.guest',0);plan=null;renderAcct();show('plan');window.scrollTo(0,0);break;
       case 'abBack':show(!me&&!guest?'plan':prevView);window.scrollTo(0,0);break;
       case 'abContact':show('contact');window.scrollTo(0,0);break;
       case 'abGive':openGive(false);break;
