@@ -9,8 +9,8 @@ How to set the site up, keep it running, update it and back it up.
 1. Create a project at supabase.com in the region **Central EU (Frankfurt)**. Turn on “Enable Data API” and “Enable RLS on new tables automatically”. Keep the database password in a password manager.
 2. **SQL Editor → New query**: paste [`supabase/schema.sql`](../supabase/schema.sql) and click **Run**. It should say “Success. No rows returned”. (If you set up an earlier version, run only the new parts: the *Contact & feedback* block and the *Groups and accountability partners* block.)
 3. **Authentication → URL Configuration**:
-   - **Site URL**: the website address, e.g. `https://theos-bible-plan.pages.dev`
-   - **Redirect URLs**: add the same address followed by `/**`
+   - **Site URL**: the website address, `https://theorabible.com`
+   - **Redirect URLs**: add `https://theorabible.com/**` (and keep `https://theos-bible-plan.pages.dev/**` so sign-ins on the old address and branch previews still work)
    Without this, the confirm-email and reset-password links go to `localhost:3000`.
 4. The website uses only the **Project URL** and the **publishable key**. Both are in `source/app.js` (`SB_URL`, `SB_KEY`) and are safe to be public. **Never** put the secret / service_role key or the database password in the website or the repository.
 
@@ -23,9 +23,9 @@ The site is plain files with no build step, so it is served free by Cloudflare P
 3. Project name: e.g. `theos-bible-plan` (gives `theos-bible-plan.pages.dev`). Framework preset **None**, build command **empty**, build output directory **`/`**. Click **Save and Deploy**.
 4. Security headers and caching come from the [`_headers`](../_headers) file.
 5. Update the Supabase **URL Configuration** to the new address (section above).
-6. Optional: a custom domain under the Pages project → **Custom domains**. Then update the Supabase URL settings again.
+6. Custom domain: the site's address is **theorabible.com** (registered at Cloudflare). It is added under the Pages project → **Custom domains** (add both `theorabible.com` and `www.theorabible.com`).
 
-*History:* the site was first on Netlify. The page now forwards anyone who opens the old netlify.app address to the new one (keeping invite links), except people with plans saved only in that browser: they see a note telling them to download a backup and restore it on the new address. Once Netlify has published that version, its builds can stay stopped. Its free plan charges 15 credits for every publish (300 a month) and pauses the site when credits run out, which is why it moved.
+*Old address:* `theos-bible-plan.pages.dev` is shut off with a Cloudflare **Bulk Redirect** (account → Rules → Bulk Redirects) that sends every visit to theorabible.com, keeping the path and query. "Include subdomains" stays off so branch previews (`<branch>.theos-bible-plan.pages.dev`) keep working. Guests' plans saved only in a browser on the old address can no longer be opened there (browsers keep saved data per address). The page also has a small forwarding script as a fallback in case the redirect is ever removed.
 
 ## 2. Making changes
 
