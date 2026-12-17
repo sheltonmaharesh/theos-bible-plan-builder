@@ -95,6 +95,15 @@ The Supabase **free plan has no automatic database backups**. Export the plans t
 
 To restore a single person’s plans, they can use their own backup file with **Restore from a backup**.
 
+### Ask Theora (questions answered by an open model)
+
+Readers who are signed in can ask Theora short questions about a reading or the Bible. The page sends the question to `/api/ask` ([`functions/api/ask.js`](../functions/api/ask.js)), a Cloudflare Pages Function that runs the open model **Llama 3.1 8B** (`@cf/meta/llama-3.1-8b-instruct-fp8-fast`, with Gemma 3 12B as a fallback) on Cloudflare Workers AI, in your own Cloudflare account. No outside AI company is involved. The model is given the KJV or Luther 1912 text of the reading ([`bible/`](../bible), public domain, made by `source/tools/build_bible_text.py`) and strict rules: short, simple answers from the Bible only, one practical step, no worldly advice. It also gets a short guide to the app (`APP_GUIDE` in ask.js) so it can explain features such as groups or "Spread over the days left"; update that guide when a feature changes. Every answer shows a note that Theora is an AI and can make mistakes.
+
+1. **Database:** run [`supabase/ask-theora.sql`](../supabase/ask-theora.sql) in Supabase → SQL Editor (and run `supabase/admin-dashboard.sql` again so the dashboard counts Ask Theora). It sets the limits: **10 questions a day per reader, 50 for you, 300 a day for the whole site**. Change the numbers at the top of `ask_take()` and `ask_left()` and run it again.
+2. **Cloudflare:** Workers & Pages → `theos-bible-plan` → **Settings → Bindings → Add → Workers AI**, variable name **`AI`**, for Production and Preview. Then publish again (any new commit, or **Deployments → Retry deployment**).
+3. **Cost:** Workers AI includes 10,000 free “neurons” a day; one question uses roughly 20 to 40, so 300 a day stays free. On the free Workers plan nothing is ever charged: when the allowance is used up, Theora says to try again tomorrow. Usage: Cloudflare → **AI → Workers AI**.
+4. **Switching it off:** remove the `AI` binding and publish again; the box then says Ask Theora isn’t switched on.
+
 ## 5. Keeping it running
 
 - **Free project pause:** Supabase pauses free projects after about a week with too little activity. To stop that, a scheduled GitHub job ([`.github/workflows/keep-alive.yml`](../.github/workflows/keep-alive.yml)) calls the `keep_alive()` database function every day at 05:17 UTC ([`supabase/keep-alive.sql`](../supabase/keep-alive.sql)). It writes one row in the private `heartbeat` table, so the database sees real activity even in a quiet week.

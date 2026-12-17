@@ -13,6 +13,7 @@ function publicFiles(dir = root) {
   const out = [];
   for (const name of readdirSync(dir)) {
     if (['.git', 'node_modules', 'tests', '.github'].includes(name)) continue;
+    if (dir === root && name === 'bible') continue; // public-domain Bible text (KJV, Luther 1912) for Ask Theora, made by source/tools/build_bible_text.py
     const p = join(dir, name);
     if (statSync(p).isDirectory()) out.push(...publicFiles(p));
     else if (/\.(html|js|json|txt|md|sql|py)$/.test(name)) out.push(p);

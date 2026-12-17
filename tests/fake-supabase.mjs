@@ -218,6 +218,7 @@ export class FakeSupabase {
     const code = (c) => String(c || '').trim().toUpperCase();
     const now = Date.parse('2026-03-02T10:00:00Z');
     switch (name) {
+      case 'ask_left': return json(200, uid ? 10 : 0);
       case 'create_group': {
         signedIn();
         const g = { id: uuid(), name: String(a.p_name).trim().slice(0, 60), code: this.code(), owner: uid };

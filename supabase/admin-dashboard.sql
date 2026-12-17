@@ -59,7 +59,7 @@ declare
     'feedback_send','theme_change','speed_test','angel_tap','book_info','share_app',
     'signup','story_full','story_join',
     'give_open','give_prompt','give_link','give_iban','give_never',
-    'angel_verse','angel_hide','angel_back','progress_pics','invite_send'];
+    'angel_verse','angel_hide','angel_back','progress_pics','invite_send','ask_open','ask_theora'];
 begin
   if p_features is null or cardinality(p_features) > 40 then return; end if;
   if auth.uid() is not null and exists (select 1 from public.app_admins a where a.user_id = auth.uid()) then return; end if;

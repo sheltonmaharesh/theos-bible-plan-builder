@@ -98,7 +98,7 @@ const ADM_FEAT={
   signup:'Created an account',story_full:'Read the full story (signed in)',story_join:'Joined from the About me page',
   give_open:'Opened Give',give_prompt:'Planner asked about giving',give_link:'Clicked Give online',give_iban:'Copied the IBAN',give_never:'Said “don’t ask again” to giving',
   angel_verse:'Asked Theora for another verse',angel_hide:'Hid Theora',angel_back:'Brought Theora back',progress_pics:'Changed progress pictures',
-  invite_send:'Copied or shared an invite link'
+  invite_send:'Copied or shared an invite link',ask_open:'Opened Ask Theora',ask_theora:'Asked Theora a question'
 };
 let admRange='30',admData=null;
 const ADM_PRE=/^(b|o|pq|pt|pf|ps|pl|pp|pv|pb|po)_/;

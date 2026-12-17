@@ -223,6 +223,30 @@ reset role;
 select t.ok('DB-19', (select count(*) from public.usage_daily where day = (now() at time zone 'utc')::date) = 600, 'at most 600 different names are kept a day');
 select t.ok('DB-19', (select count(*) from public.active_days) = 2 and not exists (select 1 from public.active_days where user_id = :ben), 'active days are noted for signed-in readers only, not for the owner');
 
+-- ---------- Ask Theora daily limits ----------
+set role anon;
+select t.throws('DB-20', 'select public.ask_take()', 'permission denied', 'visitors cannot ask Theora');
+select t.throws('DB-20', 'select * from public.ask_usage', 'permission denied', 'visitors cannot read the question counts');
+reset role;
+select set_config('request.jwt.claim.sub', :cy, false); set role authenticated;
+select t.ok('DB-20', public.ask_left() = 10, 'a reader starts the day with 10 questions');
+select t.ok('DB-20', (public.ask_take()->>'left')::int = 9, 'the first question leaves 9');
+select public.ask_take() from generate_series(1, 8);
+select t.ok('DB-20', public.ask_take() = '{"ok": true, "left": 0}'::jsonb, 'the 10th question is still allowed');
+select t.ok('DB-20', public.ask_left() = 0, 'then none are left');
+select t.ok('DB-20', public.ask_take() = '{"ok": false, "left": 0, "reason": "limit"}'::jsonb, 'the 11th question that day is refused');
+select t.throws('DB-20', 'select * from public.ask_usage', 'permission denied', 'readers cannot read the counts');
+select t.throws('DB-20', format('insert into public.ask_usage (user_id, day, n) values (%L, current_date, -50)', :cy), 'permission denied', 'readers cannot reset their own count');
+reset role;
+select set_config('request.jwt.claim.sub', :ben, false); set role authenticated;
+select t.ok('DB-20', (public.ask_take()->>'left')::int = 49, 'the owner gets 50 questions a day');
+reset role;
+insert into public.ask_usage (user_id, day, n) values (:ann, (now() at time zone 'utc')::date, 289);
+select set_config('request.jwt.claim.sub', :ann, false); set role authenticated;
+select t.ok('DB-20', public.ask_take() = '{"ok": false, "reason": "site"}'::jsonb, 'once the whole site has asked 300 questions today, nobody can ask more');
+reset role;
+select t.ok('DB-20', (select n from public.ask_usage where user_id = :cy) = 10, 'only a count per reader and day is stored');
+
 -- ---------- delete my account ----------
 select set_config('request.jwt.claim.sub', :ann, false); set role authenticated;
 select public.create_group('Ann group');
@@ -237,6 +261,7 @@ select t.ok('DB-18', (select count(*) from public.groups) = 0, 'and groups the r
 select t.ok('DB-18', (select count(*) from public.partner_invites) = 0, 'and partner links');
 select t.ok('DB-18', (select user_id is null from public.feedback where message = 'From Ann''s account'), 'messages stay, without the link to the account');
 select t.ok('DB-18', (select count(*) from public.active_days where user_id = :ann) = 0, 'and the days the reader opened the planner');
+select t.ok('DB-18', (select count(*) from public.ask_usage where user_id = :ann) = 0, 'and the reader''s question counts');
 select t.ok('DB-18', (select count(*) from public.plans where user_id = :ben) = 1, 'other readers'' plans are untouched');
 
 -- ---------- report ----------
