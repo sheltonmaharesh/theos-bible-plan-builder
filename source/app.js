@@ -56,12 +56,28 @@ function defaults(){
 }
 
 // ---------- builder ----------
+// book info pop-up: author and a short summary for each of the 66 books
+const bkLocal=b=>DEL?BOOKS_DE[b]:BOOKS[b][1];
+const binfoLabel=b=>DEL?`Über ${BOOKS_DE[b]}`:`About ${BOOKS[b][1]}`;
+let binfoBack=null;
+function bookInfo(b){
+  const I=BINFO[b];if(!I)return;const o=DEL?2:0,box=$('bookBox');
+  $('bxCat').textContent=`${T(BOOKS[b][2]==='OT'?'Old Testament':'New Testament')} · ${T(BOOKS[b][3])}`;
+  $('bxT').textContent=bkLocal(b);
+  $('bxAuL').textContent=DEL?'Verfasser':'Author';$('bxAu').textContent=I[o];
+  $('bxSuL').textContent=DEL?'Worum es geht':'What it is about';$('bxSu').textContent=I[o+1];
+  const n=NCH(b);$('bxCh').textContent=DEL?`${n} ${n===1?'Kapitel':'Kapitel'}`:`${n} chapter${n===1?'':'s'}`;
+  $('bxX').textContent=DEL?'Schließen':'Close';
+  binfoBack=document.activeElement;box.hidden=false;$('bxX').focus();
+}
+function bookInfoClose(){const box=$('bookBox');if(box.hidden)return;box.hidden=true;if(binfoBack&&binfoBack.isConnected)binfoBack.focus();binfoBack=null}
 function buildForm(){
   BOOKS.forEach((b,i)=>{let c=CATS.find(c=>c.n===b[3]);if(!c)CATS.push(c={n:b[3],b:[]});c.b.push(i)});
   $('spanChips').innerHTML=SPANS.map(([d,l])=>`<button class="chip" data-span="${d}">${l}</button>`).join('');
   $('dows').innerHTML=[1,2,3,4,5,6,0].map(i=>`<button class="chip" data-dow="${i}" aria-label="${WDN[i]}">${WDN[i].slice(0,2)}</button>`).join('');
   $('presets').innerHTML=PRESETS.map((p,i)=>`<button class="chip" data-preset="${i}">${p[0]}</button>`).join('');
-  $('books').innerHTML=CATS.map((c,ci)=>`<div class="bgrp"><header><span>${esc(c.n)}</span><button data-cat="${ci}">All / none</button></header><div class="chips">${c.b.map(b=>`<button class="chip bk" data-book="${b}">${esc(BOOKS[b][1])}</button>`).join('')}</div></div>`).join('');
+  $('books').innerHTML=CATS.map((c,ci)=>`<div class="bgrp"><header><span>${esc(c.n)}</span><button data-cat="${ci}">All / none</button></header><div class="chips">${c.b.map(b=>`<span class="bkw"><button class="chip bk" data-book="${b}">${esc(BOOKS[b][1])}</button><button type="button" class="bki" data-binfo="${b}" data-noi18n aria-label="${esc(binfoLabel(b))}" title="${esc(binfoLabel(b))}">i</button></span>`).join('')}</div></div>`).join('');
+  document.querySelectorAll('.shelf .sp button').forEach((x,i)=>{x.dataset.binfo=i;x.setAttribute('aria-label',binfoLabel(i));x.title=bkLocal(i)});
   renderQuick();
   $('styles').innerHTML=STYLES.filter(([k])=>!STORY_SRC[k]).map(([k,n,d])=>`<button class="sty" data-style="${k}"><b>${n}</b><span>${d}</span></button>`).join('');
   {const g=(lab,L)=>`<optgroup label="${lab}">`+L.map(([c,n])=>`<option value="${c}">${esc(n)} (${c})</option>`).join('')+'</optgroup>';const en=g('English · BibleGateway',VERS),de=g('Deutsch · bibleserver.com',VERS_DE);$('ver').innerHTML=DEL?de+en:en+de;if(![...VERS,...VERS_DE].some(x=>x[0]===F.ver))$('ver').insertAdjacentHTML('afterbegin',`<option value="${esc(F.ver)}">${esc(F.ver)}</option>`)}
@@ -1152,6 +1168,8 @@ function planText(){return plan.portions.map((p,i)=>`${isoOf(p.d)}\tDay ${i+1}\t
 function bind(){
   document.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
+    if(ds.binfo!=null){bookInfo(+ds.binfo);return}
+    if(b.id==='bxX'){bookInfoClose();return}
     if(ds.atab){authTab(ds.atab);return}
     if(ds.amt!=null){giveAmt=+ds.amt;drawQR();return}
     if(b.id==='agBody'){if($('agBub').hidden)angelSay({});else angelSay({kind:Math.random()<.5?'word':'strength'});return}
@@ -1302,7 +1320,7 @@ function bind(){
       case 'view':case 'filter':renderList();break;
     }
   });
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('restoreBox').hidden=true;$('giveBox').hidden=true;$('linkBox').hidden=true;if(!$('askBox').hidden)$('askNo').click()}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){bookInfoClose();$('restoreBox').hidden=true;$('giveBox').hidden=true;$('linkBox').hidden=true;if(!$('askBox').hidden)$('askNo').click()}});
   $('restoreFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>5e6){$('restoreErr').textContent='That file is too big to be a plan backup.';$('restoreErr').hidden=false;return}restoreFrom(await f.text());e.target.value=''});
   $('authForm').addEventListener('submit',e=>{e.preventDefault();authSubmit()});
   $('cForm').addEventListener('submit',sendFeedback);
