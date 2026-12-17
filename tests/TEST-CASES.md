@@ -318,7 +318,7 @@ All browser tests run on a fixed date (Monday 2 March 2026), never touch the rea
 | AT-03 | When today’s questions are used up, the reader is told to come back tomorrow | Computer + phone |
 | AT-04 | Theora the angel takes general Bible questions (no reading attached) | Computer + phone |
 | AT-05 | In German the box, the AI note and the count are German, and the question is sent as German | Computer + phone |
-| AT-06 | The server gives the model the KJV text of the reading and the Bible-only, no-worldly-advice rules, after counting the question in Supabase | Files (no screen) |
+| AT-06 | The server gives the model the KJV text of the reading and the Bible-only, no-worldly-advice rules, after counting the question in Supabase. It also gets the app guide so it can explain features (e.g. "Spread over the days left"). | Files (no screen) |
 | AT-07 | German questions get the Luther 1912 text and the German rules | Files (no screen) |
 | AT-08 | The server refuses visitors, too short or long questions, bad readings and readers over their limit or the site cap, without using the model; it says so if the model isn’t connected | Files (no screen) |
 | AT-09 | If the main model fails or gives no text, a small fallback model answers; if every try fails the reader is told to try again, with the technical reason in small print | Files (no screen) |

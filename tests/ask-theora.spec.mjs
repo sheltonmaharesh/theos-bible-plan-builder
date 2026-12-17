@@ -135,6 +135,8 @@ test.describe('Ask Theora on the server', () => {
     expect(sys.content).toContain('from the Bible only');
     expect(sys.content).toContain('worldly advice');
     expect(sys.content).toContain('King James Version wording');
+    expect(sys.content).toContain('how to use this app');
+    expect(sys.content).toContain('Spread over the days left');
     expect(sys.content).toContain('who you are or what you can do');
     expect(user.content).toContain('Genesis 1:1 In the beginning God created the heaven and the earth.');
     expect(user.content).toContain('Genesis 1:31 ');
