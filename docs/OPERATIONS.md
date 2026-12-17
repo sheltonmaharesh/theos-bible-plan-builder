@@ -25,7 +25,7 @@ The site is plain files with no build step, so it is served free by Cloudflare P
 5. Update the Supabase **URL Configuration** to the new address (section above).
 6. Custom domain: the site's address is **theorabible.com** (registered at Cloudflare). It is added under the Pages project → **Custom domains** (add both `theorabible.com` and `www.theorabible.com`).
 
-*Old address:* the page forwards anyone who opens `theos-bible-plan.pages.dev` to theorabible.com (keeping invite links), except people with plans saved only in that browser: browsers keep saved data per address, so they see a note telling them to download a backup and restore it on theorabible.com. Branch previews (`<branch>.theos-bible-plan.pages.dev`) are not forwarded. Don't add a server-side redirect for pages.dev: it would cut those guests off from their saved plans.
+*Old address:* `theos-bible-plan.pages.dev` is shut off with a Cloudflare **Bulk Redirect** (account → Rules → Bulk Redirects) that sends every visit to theorabible.com, keeping the path and query. "Include subdomains" stays off so branch previews (`<branch>.theos-bible-plan.pages.dev`) keep working. Guests' plans saved only in a browser on the old address can no longer be opened there (browsers keep saved data per address). The page also has a small forwarding script as a fallback in case the redirect is ever removed.
 
 ## 2. Making changes
 
