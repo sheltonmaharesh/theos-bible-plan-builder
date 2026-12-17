@@ -249,6 +249,7 @@ test.describe('Accountability partners', () => {
     await goTogether(page);
     await page.locator('[data-tgtab="partners"]').click();
     await page.locator('#addPartner').click();
+    await expect(page.locator('#linkBox')).toBeVisible(); // the link exists only once the database answered
     const url = await page.locator('#lnkUrl').inputValue();
     await page.locator('#lnkClose').click();
     await page.goto(url.replace(/^https?:\/\/[^/]+/, ''));

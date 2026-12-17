@@ -32,6 +32,52 @@ async function flushTrack(){
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushTrack()});
 
+// ---------- counts for every plan and every button ----------
+// Besides the named features above, the planner counts, by name only:
+//   pq_  which ready-made plan was created (or pq_custom)      pt_  which kind of plan people read (ticked a reading)
+//   pf_  which kind of plan was finished                       ps_ pl_ pp_ pv_ pb_ po_  how new plans are set up
+//   b_   each button that was pressed (its id)                 o_   each setting that was changed (its id)
+// Never what was typed or picked in a text field, never a group, plan or person. The database takes these
+// names only in this shape, and only a few hundred different names a day (see log_use()).
+const snake=s=>String(s).replace(/([a-z0-9])([A-Z])/g,'$1_$2').replace(/[^A-Za-z0-9]+/g,'_').toLowerCase().replace(/^_+|_+$/g,'').slice(0,40);
+const TRK_VAL=['nav','theme','pal','style','span','tgtab','atab','mode','preset','start','dow','cat','lane','sp','rtrack','de','k','pv'];
+function trackButton(b){
+  try{
+    if(b.closest('#adminView'))return;
+    let n=b.id?snake(b.id):'';
+    if(!n){
+      const ds=b.dataset,k=Object.keys(ds)[0];if(!k)return;
+      if(k==='quick'){const q=QUICK[+ds.quick];n='quick_'+(q?q[3]:'other')}
+      else{n='d_'+snake(k);const v=snake(ds[k]);if(TRK_VAL.includes(k)&&/^[a-z0-9_]{1,16}$/.test(v))n+='_'+v}
+    }
+    if(n)track('b_'+n.slice(0,44));
+  }catch(e){}
+}
+function trackSetting(el){
+  try{if(el&&el.id&&!el.closest('#adminView'))track('o_'+snake(el.id).slice(0,44))}catch(e){}
+}
+// the kind of plan: the ready-made plan it still matches, or "custom"
+function planKind(s){try{const q=quickMatch(s);return q>=0?QUICK[q][3]:'custom'}catch(e){return 'custom'}}
+function planLen(days){return days<=7?'week':days<=31?'month':days<=92?'quarter':days<=183?'half_year':days<=366?'year':'longer'}
+function trackPlanChoice(s,P){
+  try{
+    track('pq_'+planKind(s));track('ps_'+snake(s.style));
+    if(P&&P.length)track('pl_'+planLen(P[P.length-1].d-P[0].d+1));
+    if(isStory(s))return;
+    track('pp_'+(s.pace==='minutes'?'minutes':'days'));
+    if(s.ver)track('pv_'+snake(s.ver));
+    const b=s.books||[],eq=a=>b.length===a.length&&a.every(x=>b.includes(x));
+    track('pb_'+(b.length===66?'whole':eq(range(0,38))?'ot':eq(range(39,65))?'nt':'chosen'));
+    const mix=s.style==='mix';
+    if(mix?s.mixPs:s.dPs)track('po_daily_psalm');
+    if(mix?s.mixPr:s.dPr)track('po_daily_proverbs');
+    if(Array.isArray(s.dow)&&s.dow.some(x=>!x))track('po_days_off');
+  }catch(e){}
+}
+function trackPlanReading(p){
+  try{const k=planKind(p.s);track('pt_'+k);const S=stats();if(S.tw&&S.dw>=S.tw)track('pf_'+k)}catch(e){}
+}
+
 let isAdmin=false;
 async function checkAdmin(){
   isAdmin=false;
@@ -55,6 +101,46 @@ const ADM_FEAT={
   invite_send:'Copied or shared an invite link'
 };
 let admRange='30',admData=null;
+const ADM_PRE=/^(b|o|pq|pt|pf|ps|pl|pp|pv|pb|po)_/;
+const ADM_LBL={
+  ps_bible:'Bible order',ps_chrono:'Chronological',ps_mix:'Daily mix',ps_mcheyne:'M’Cheyne',ps_kids:'Kids: Bible stories',ps_kidjesus:'Kids: Jesus stories',
+  ps_preteen:'Preteens: The big story',ps_preluke:'Preteens: Luke & Acts',ps_preprov:'Preteens: Proverbs',
+  pl_week:'Up to a week',pl_month:'Up to a month',pl_quarter:'Up to 3 months',pl_half_year:'Up to 6 months',pl_year:'Up to a year',pl_longer:'Longer than a year',
+  pp_days:'Pace: finish in a number of days',pp_minutes:'Pace: minutes a day',
+  pb_whole:'Books: the whole Bible',pb_ot:'Books: Old Testament',pb_nt:'Books: New Testament',pb_chosen:'Books: chosen books',
+  po_daily_psalm:'A Psalm every day',po_daily_proverbs:'Proverbs every day',po_days_off:'Some days of the week off'
+};
+// a readable name for a counted button or setting: its text on the page where it can be found
+let admNames=null;
+function admDomNames(){
+  if(admNames)return admNames;admNames={};
+  document.querySelectorAll('[id]').forEach(el=>{
+    if(el.closest('#adminView'))return;
+    const lab=el.labels&&el.labels[0];
+    const t=(el.getAttribute('aria-label')||(lab&&lab.textContent)||(el.tagName==='BUTTON'?el.textContent:'')||el.title||'').replace(/\s+/g,' ').trim().slice(0,60);
+    if(t)admNames[snake(el.id)]=t;
+  });
+  return admNames;
+}
+function admLabel(k){
+  if(ADM_LBL[k])return ADM_LBL[k];
+  const m=k.match(/^([a-z]+)_(.*)$/),pre=m[1],rest=m[2];
+  if(['pq','pt','pf'].includes(pre)){if(rest==='custom')return 'Built their own';const q=QUICK.find(x=>x[3]===rest);return q?q[0]:rest}
+  if(pre==='pv')return 'Bible version: '+rest.toUpperCase();
+  if(pre==='b'&&rest.startsWith('quick_')){const q=QUICK.find(x=>x[3]===rest.slice(6));return 'Plan card: '+(q?q[0]:rest.slice(6))}
+  if(pre==='b'||pre==='o'){const t=admDomNames()[rest];return t?`${t} (${rest})`:rest.replace(/_/g,' ')}
+  return rest.replace(/_/g,' ');
+}
+function admBars(rows,max,lab,show){
+  const tr=([k,v])=>`<tr><td>${esc(lab(k))}</td><td class="bc"><span class="s1" style="width:${Math.max(2,v/max*100)}%"></span></td><td>${nf(v)}</td></tr>`;
+  const top=rows.slice(0,show),more=rows.slice(show);
+  return `<table class="adtab adbars"><tbody>${top.map(tr).join('')}</tbody></table>`+(more.length?`<details class="admore"><summary>Show ${more.length} more</summary><table class="adtab adbars"><tbody>${more.map(tr).join('')}</tbody></table></details>`:'');
+}
+function admGroup(F,pres){
+  const rows=Object.entries(F).filter(([k])=>pres.some(p=>k.startsWith(p))).sort((a,b)=>b[1]-a[1]);
+  if(!rows.length)return '<p class="small">Nothing counted yet.</p>';
+  return admBars(rows,Math.max(1,...rows.map(r=>r[1])),admLabel,12);
+}
 const nf=n=>Number(n||0).toLocaleString('en-GB');
 const pctOf=(a,b)=>b?Math.round(a/b*100)+'%':'–';
 const isoShort=s=>{const d=new Date(s+'T00:00:00Z');return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})};
@@ -116,7 +202,7 @@ function drawAdmin(){
   const days=D.daily||[];
   const series=[{k:'readers',name:'Ticked a reading',c:'s1'},{k:'opened',name:'Opened it (signed in)',c:'s2',from:since},{k:'guests',name:'Guest visits',c:'s3',from:since}];
   const F=admRange==='all'?D.features_all||{}:D.features_30d||{};
-  const feats=Object.entries(F).sort((a,b)=>b[1]-a[1]),fmax=Math.max(1,...feats.map(f=>f[1]));
+  const feats=Object.entries(F).filter(([k])=>!ADM_PRE.test(k)).sort((a,b)=>b[1]-a[1]),fmax=Math.max(1,...feats.map(f=>f[1]));
   const upd=new Date(D.generated_at);
   box.innerHTML=`
   <div class="adhead"><h1>Dashboard</h1><button class="btn" id="admRefresh">Refresh</button></div>
@@ -168,7 +254,27 @@ function drawAdmin(){
   <section class="adcard"><div class="adhead"><h2>Most used features</h2>
     <div class="adrng" role="group" aria-label="Time range"><button class="chip" data-admr="30" aria-pressed="${admRange==='30'}">30 days</button><button class="chip" data-admr="all" aria-pressed="${admRange==='all'}">All time</button></div></div>
     <p class="small">How many people used each feature, counted once per person and day${since?', since '+esc(isoShort(since)):''}. Your own use is not counted.</p>
-    ${feats.length?`<table class="adtab adbars"><tbody>${feats.map(([k,v])=>`<tr><td>${esc(ADM_FEAT[k]||k)}</td><td class="bc"><span class="s1" style="width:${Math.max(2,v/fmax*100)}%"></span></td><td>${nf(v)}</td></tr>`).join('')}</tbody></table>`:'<p>No usage counted yet. Numbers appear as people use the planner.</p>'}
+    ${feats.length?admBars(feats,fmax,k=>ADM_FEAT[k]||k,20):'<p>No usage counted yet. Numbers appear as people use the planner.</p>'}
+  </section>
+
+  <section class="adcard"><h2>Plans</h2>
+    <p class="small">Which plans people create, read in (ticked a reading) and finish. Same counting as above.</p>
+    <h3>Created</h3>${admGroup(F,['pq_'])}
+    <h3>Read in</h3>${admGroup(F,['pt_'])}
+    <h3>Finished</h3>${admGroup(F,['pf_'])}
+  </section>
+
+  <section class="adcard"><h2>How new plans are set up</h2>
+    <h3>Reading order</h3>${admGroup(F,['ps_'])}
+    <h3>Length</h3>${admGroup(F,['pl_'])}
+    <h3>Pace, books and Bible version</h3>${admGroup(F,['pp_','pb_','pv_'])}
+    <h3>Extras</h3>${admGroup(F,['po_'])}
+  </section>
+
+  <section class="adcard"><h2>Buttons and settings</h2>
+    <p class="small">Every button pressed and every setting changed, by name only. Nothing typed is ever counted.</p>
+    <h3>Buttons</h3>${admGroup(F,['b_'])}
+    <h3>Settings changed</h3>${admGroup(F,['o_'])}
   </section>`;
   $('admRefresh').addEventListener('click',()=>renderAdmin(true));
   box.querySelectorAll('[data-admr]').forEach(b=>b.addEventListener('click',()=>{admRange=b.dataset.admr;drawAdmin()}));

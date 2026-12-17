@@ -272,7 +272,7 @@ function createPlan(){
   const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   plan={id,name:F.name.trim()||autoName(),s:JSON.parse(JSON.stringify(F)),tracks:last.tracks,portions:P,skipped:[],pc,end:P[P.length-1].d,total:last.total,created:T0(),u:Date.now()};
   const firstAsk=!LS.get('brp.giveFirst',0)&&!LS.get('brp.giveNever',0);if(firstAsk)LS.set('brp.angelDay',T0());
-  plans[id]=plan;cur=id;persist(plan);track('plan_create');if(quickMatch(F)>=0)track('plan_quick');if(isStory(F))track('plan_story');navSel='today';show('plan');window.scrollTo(0,0);toast('Plan created');
+  plans[id]=plan;cur=id;persist(plan);track('plan_create');if(quickMatch(F)>=0)track('plan_quick');if(isStory(F))track('plan_story');trackPlanChoice(F,P);navSel='today';show('plan');window.scrollTo(0,0);toast('Plan created');
   if(firstAsk){LS.set('brp.giveFirst',1);setTimeout(()=>{if($('giveBox').hidden)openGive(true)},1800)}
 }
 
@@ -1220,7 +1220,7 @@ function renderGroupBuild(){const box=$('gBuild');if(!box||!openGroup)return;app
 function renderTracker(){renderHero();renderToday();renderBuild();renderList();renderSel();renderSwitch();setSave(me?saveMode:'browser')}
 
 function tick(pi,ri,on){
-  const p=plan.portions[pi];if(!p)return;const f0=buildFrac(),l0=lampCalc().cur;p.x[ri]=on?T0():0;persist(plan);if(on){track('tick');maybeAskGive();angelAfterTick(pi)}
+  const p=plan.portions[pi];if(!p)return;const f0=buildFrac(),l0=lampCalc().cur;p.x[ri]=on?T0():0;persist(plan);if(on){track('tick');trackPlanReading(plan);maybeAskGive();angelAfterTick(pi)}
   renderHero();renderToday();renderBuild();
   if(on){const l1=lampCalc().cur,m=LAMP_MS.find(([n])=>l0<n&&l1>=n);if(m)setTimeout(()=>toast(T(m[1])),1400)}
   if(on&&progMode()!=='off'){const b=BUILDS[buildKind()],f1=buildFrac(),m=b.ms.filter(x=>f0+1e-9<x[0]&&f1+1e-9>=x[0]).pop();if(m)setTimeout(()=>toast(`${T(m[1])} · ${bref(m[2])}`),700)}
@@ -1268,7 +1268,7 @@ function bind(){
   $('gLink').addEventListener('click',()=>{track('give_link');flushTrack()});
   document.addEventListener('click',e=>{
     if(amIsOpen()&&!e.target.closest('#navAcct'))amHide();
-    const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
+    const b=e.target.closest('button');if(!b)return;const ds=b.dataset;trackButton(b);
     if(ds.binfo!=null){if(HOVER.matches&&b.closest('.shelf'))return;track('book_info');bookInfo(+ds.binfo);return}
     if(b.id==='bxX'){bookInfoClose();return}
     if(ds.atab){authTab(ds.atab);return}
@@ -1402,7 +1402,7 @@ function bind(){
     }
   });
   document.addEventListener('change',e=>{
-    const el=e.target;
+    const el=e.target;trackSetting(el);
     if(el.dataset.p!=null){tick(+el.dataset.p,+el.dataset.r,el.checked);return}
     if(el.dataset.day!=null){const d=+el.dataset.day;plan.portions.forEach(p=>{if(p.d===d)p.x=p.x.map(()=>el.checked?T0():0)});persist(plan);renderHero();renderToday();renderCal();return}
     switch(el.id){
