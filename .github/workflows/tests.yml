@@ -18,6 +18,8 @@ jobs:
         working-directory: tests
       - run: npm test
         working-directory: tests
+      - name: Database rules on a throw-away Postgres
+        run: bash tests/database/run.sh
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
