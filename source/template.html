@@ -370,6 +370,9 @@ h1 .ic,h2 .ic,h3 .ic{width:.9em;height:.9em;margin-right:.32em;color:var(--hic,v
 .binf h3{font-size:15px;margin:14px 0 4px;color:var(--mute);font-weight:600}
 .binf p{margin:0}
 .binf .bxch{color:var(--mute);font-size:14px;margin-top:12px}
+.btip{position:fixed;z-index:9;max-width:320px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 10px 30px #0003;font-size:14px;line-height:1.45;pointer-events:none}
+.btip p{margin:0}.btip .bxcat{font-size:13px}.btip .btt{font:700 18px/1.2 var(--serif,Georgia),serif;margin:2px 0 6px}.btip .bta{margin-bottom:6px}.btip .bta b{color:var(--mute);font-weight:600}
+@media(hover:hover) and (pointer:fine){.bki{display:none}.bkw .chip{border-radius:999px;padding-right:14px}}
 @media(max-width:560px){#bookBox{place-items:end center;padding:0}#bookBox .dlg{border-radius:16px 16px 0 0;padding-bottom:calc(22px + env(safe-area-inset-bottom))}}
 .bgrp{padding:10px 12px;border-bottom:1px solid var(--line)}
 .bgrp:last-child{border-bottom:0}
@@ -959,7 +962,7 @@ h2.sec{font-size:24px;margin:30px 0 6px}
         </div>
         <ul class="shelfkey"><li class="s5"><b>Gospels</b><span>4 books</span></li><li class="s6"><b>Acts</b><span>1 book</span></li><li class="s7"><b>Letters</b><span>21 books</span></li><li class="s8"><b>Revelation</b><span>1 book</span></li></ul>
         <p class="shelfl">New Testament · 27 books · Jesus and the early church</p>
-        <p class="shelfhint">Tap a book on the shelf to see who wrote it and what it is about.</p>
+        <p class="shelfhint">Point to a book on the shelf (or tap it on a phone) to see who wrote it and what it is about.</p>
       </div>
 
       <h3 class="rdh3">2. Read a reference</h3>
@@ -1336,6 +1339,7 @@ h2.sec{font-size:24px;margin:30px 0 6px}
   <input class="inp" id="askIn" hidden>
   <div class="acts" style="margin-top:14px"><button class="btn pri" id="askYes">OK</button><button class="btn" id="askNo">Cancel</button></div>
 </div></div>
+<div class="btip" id="bookTip" role="tooltip" hidden data-noi18n></div>
 <div class="ov" id="bookBox" hidden onclick="if(event.target===this)bookInfoClose()"><div class="dlg binf" role="dialog" aria-modal="true" aria-labelledby="bxT" data-noi18n>
   <p class="bxcat" id="bxCat"></p><h2 id="bxT"></h2>
   <h3 id="bxAuL"></h3><p id="bxAu"></p>
