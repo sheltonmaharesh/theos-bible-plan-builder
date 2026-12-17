@@ -4,9 +4,9 @@ Every automated test for Theo’s Bible plan builder, in plain words. Each line 
 
 **Computer** = Chrome at 1280×900 with a mouse. **Phone** = Pixel 7 phone screen with touch. **Logic** = the plan engine checked without a browser.
 
-All tests run as a guest (no account), on a fixed date (Monday 2 March 2026), with the online database switched off, and fail if the page shows any JavaScript error.
+All tests run on a fixed date (Monday 2 March 2026), with the online database switched off (as a guest, or with a stand-in database where a signed-in reader is needed), and fail if the page shows any JavaScript error.
 
-**137 test cases** in all.
+**149 test cases** in all.
 
 ## Header, pages and footer
 `tests/header-and-pages.spec.mjs`
@@ -16,7 +16,7 @@ All tests run as a guest (no account), on a fixed date (Monday 2 March 2026), wi
 | ID | What is checked | Runs on |
 |---|---|---|
 | H-01 | Shows the name, About us, How to read the Bible and EN/DE on the start page | Computer + phone |
-| H-02 | About us opens the Why I built this page and turns gold | Computer + phone |
+| H-02 | About us opens the About me page and turns gold | Computer + phone |
 | H-03 | How to read the Bible opens its page and only that button is marked | Computer + phone |
 | H-04 | Header buttons stay visible after signing in as a guest | Computer + phone |
 | H-05 | Header buttons fit the screen without sideways scrolling | Computer + phone |
@@ -35,13 +35,13 @@ All tests run as a guest (no account), on a fixed date (Monday 2 March 2026), wi
 | R-04 | /new and /plans need you to be in; signed out you get the start page | Computer + phone |
 | R-05 | Privacy notice opens | Computer + phone |
 
-### Why I built this page
+### About me page (Why I built this)
 
 | ID | What is checked | Runs on |
 |---|---|---|
-| P-01 | Shows the story, the family photo, the three pillars and the signature | Computer + phone |
+| P-01 | Shows the short story, the three pillars and the signature | Computer + phone |
 | P-02 | Back on Why I built this returns to where you were | Computer + phone |
-| P-07 | Explains the name Theora: Theo (God) + Ora (pray), after the story and before “Will you stand with me?” | Computer + phone |
+| P-07 | Explains the name Theora: Theo (God) + Ora (pray) | Computer + phone |
 | P-03 | Write to me opens the contact page | Computer + phone |
 
 ### Other pages
@@ -63,6 +63,46 @@ All tests run as a guest (no account), on a fixed date (Monday 2 March 2026), wi
 | ID | What is checked | Runs on |
 |---|---|---|
 | M-01 | On a phone the start page has no sideways scrolling | Phone |
+
+## About us: short version for visitors, full story for signed-in readers
+`tests/about-story.spec.mjs`
+
+### About me for visitors
+
+| ID | What is checked | Runs on |
+|---|---|---|
+| S-01 | A visitor sees About me with a dedication but no family names and no photo | Computer + phone |
+| S-02 | A visitor is told that signed-in readers get the full story, and can go and sign in | Computer + phone |
+| S-03 | A guest (no account) also gets only the short version | Computer + phone |
+| S-04 | Nothing is asked from the database for visitors | Computer + phone |
+| S-05 | The old family photo addresses are gone | Computer + phone |
+| S-06 | About the app names no family members | Computer + phone |
+
+### About me for visitors, in German
+
+| ID | What is checked | Runs on |
+|---|---|---|
+| S-07 | German visitors see "Über mich" with the dedication and no untranslated text | Computer + phone |
+
+### No family names in the public files
+
+| ID | What is checked | Runs on |
+|---|---|---|
+| S-08 | No website file names a family member | Files (no screen) |
+
+### Full story for signed-in readers
+
+| ID | What is checked | Runs on |
+|---|---|---|
+| S-09 | A signed-in reader sees the full story and the photo from the database | Computer + phone |
+| S-10 | If the database has no story yet, a signed-in reader still sees About me | Computer + phone |
+| S-11 | A story without a photo shows no broken picture | Computer + phone |
+
+### Full story for signed-in readers, in German
+
+| ID | What is checked | Runs on |
+|---|---|---|
+| S-12 | A German signed-in reader gets the German story | Computer + phone |
 
 ## Plan builder
 `tests/builder.spec.mjs`
@@ -219,7 +259,7 @@ All tests run as a guest (no account), on a fixed date (Monday 2 March 2026), wi
 | L-03 | /how-to-read has no untranslated English text | Computer + phone |
 | L-03 | /contact has no untranslated English text | Computer + phone |
 | L-04 | The plan builder and a new plan have no untranslated English text | Computer + phone |
-| L-05 | About us shows the German story title and stays marked | Computer + phone |
+| L-05 | About us shows "Über mich" and stays marked | Computer + phone |
 | L-10 | The name Theora is explained in German | Computer + phone |
 | L-06 | How to read links open the Lutherbibel on bibleserver.com | Computer + phone |
 | L-07 | German book names in the builder (1. Mose, Matthäus) | Computer + phone |
@@ -254,6 +294,6 @@ All tests run as a guest (no account), on a fixed date (Monday 2 March 2026), wi
 | E-15 | Every book has an author and a summary in English and German | Logic (no screen) |
 ## Not covered by these tests
 
-- **Accounts, groups and accountability partners:** they need the real online database (Supabase). The tests block it and use the app as a guest. These were tested separately with a stand-in database (see docs/DESIGN.md, section 12).
+- **Accounts, groups and accountability partners:** they need the real online database (Supabase). The tests block it and use the app as a guest (the About us tests S-09 to S-12 use a stand-in for a signed-in reader). These were tested separately with a stand-in database (see docs/DESIGN.md, section 12).
 - **Sending the contact form and the giving pop-up:** they would write to the real database.
 - **The live site on Cloudflare Pages:** the tests run against a copy of the site served on your own computer.

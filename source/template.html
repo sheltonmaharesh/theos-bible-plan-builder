@@ -824,34 +824,32 @@ h2.sec{font-size:24px;margin:30px 0 6px}
 .about .nm2 span{color:var(--mute);font-size:15px}.about .nm2 b span{color:inherit;font-size:inherit}
 .about .nm p{font-family:var(--serif);font-size:clamp(17px,2vw,19px);line-height:1.65;margin:0 0 10px;max-width:62ch}
 .about .nm .nmn{font-family:Inter,sans-serif;font-size:14px;color:var(--mute);margin:0}
+.about .abjoin{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--panel);border:1px dashed var(--line);border-radius:14px;padding:12px 16px;margin:0 0 26px;font-size:15px;color:var(--mute)}.about .abjoin .ic{color:var(--gink)}.about .abjoin .linkbtn{font-size:15px;padding:0}
 .about .vs{color:var(--mute);font-size:15px;margin-top:28px}
 </style>
 <main id="aboutView" class="band av about" hidden>
   <div class="wrap">
     <button class="linkbtn" id="abBack">← Back</button>
-    <h1>Why I built this</h1>
+    <div id="abPublic">
+    <h1>About me</h1>
     <p class="by">A note from Shelly</p>
-    <p class="dedic">Dedicated to my wife, Benni, our son, Theo, and my whole family, and to all my brothers and sisters in Christ.</p>
-    <figure class="fam"><picture><source type="image/webp" srcset="/family-800.webp 800w, /family-1400.webp 1400w" sizes="(max-width:760px) 100vw, 720px"><img src="/family.jpg" width="1400" height="1054" alt="Shelly with his wife and son on a forest path in autumn" loading="lazy" decoding="async"></picture><figcaption>Our family</figcaption></figure>
+    <p class="dedic">Dedicated to my wife, our son and my whole family, and to all my brothers and sisters in Christ.</p>
     <div class="story">
       <p>For years I wondered why I couldn’t stay with my Bible reading. At work, in a leadership role in tech, I set goals, plan the work and see it through. Yet with God’s Word, my good intentions kept fading after a few weeks.</p>
       <p>Over time I realised the problem wasn’t desire. It was <b>structure</b>.</p>
-      <p>When I talked it over with my wife, Benni, she recognised the same pattern. She would begin in Genesis full of hope, and by the time she reached Numbers, it felt like too much to keep going.</p>
       <p>Then I looked honestly at my own calendar. No two days are the same: some have room for a long reading, others leave barely ten minutes. Yet every plan I tried was rigid. Miss one day, and I was in catch-up mode. Miss two, and my motivation was already gone.</p>
       <p class="q">I didn’t need more pressure. I needed a plan that adapts when life happens, and welcomes me back instead of making me feel I’ve failed.</p>
       <p>I noticed one more thing. My Bible reading had always been a solo effort, with no one to keep me accountable and no community to encourage me along the way.</p>
-      <p>Out of our two stories came this planner. My prayer is that it brings three things together for anyone who wants to read God’s Word:</p>
+      <p>So I built this planner. My prayer is that it brings three things together for anyone who wants to read God’s Word:</p>
     </div>
     <div class="three">
       <div><b><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>Structure</b><span>Readings sized to the time you really have, ending where the passage ends, never mid-thought.</span></div>
       <div><b><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>Flexibility</b><span>Lighter days, skipped days and fresh starts. The plan adjusts instead of piling up.</span></div>
       <div><b><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Discipline, together</b><span>Groups and accountability partners who keep reading alongside you.</span></div>
     </div>
-    <div class="story">
-      <p>It is also my gift to Benni, whose story shaped so much of it. I pray that she, and you, will find it a faithful companion on the journey.</p>
-      <p>The planner is named after our son, Theo. My hope is that his generation, too, will grow up rooted in God’s Word.</p>
-      <p>The name carries a second meaning. “Theo” comes from the Greek word for God, the same root as <b>theology</b>, the study of God. In a world full of different teachings, staying rooted in the Word itself is how we come to understand true theology: learning from Scripture directly, under the guidance of the Holy Spirit.</p>
+    <p class="abjoin" id="abJoinP"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg><span>Signed-in readers can read the full story behind the planner, with a photo of our family.</span> <button class="linkbtn" id="abJoin">Sign in or create an account</button></p>
     </div>
+    <div id="abMember" hidden data-noi18n></div>
     <section class="nm" aria-labelledby="nmH">
       <p class="nmk">The name Theora</p>
       <h2 id="nmH"><span data-noi18n>Theora</span></h2>
@@ -897,7 +895,7 @@ h2.sec{font-size:24px;margin:30px 0 6px}
       <div><b><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>Free and private</b><span>No ads. Your plans are stored securely in the EU, you can download them any time, and you can delete your account yourself.</span></div>
     </div>
     <h2 class="aph"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg>About the name</h2>
-    <p style="max-width:70ch;margin:0">The planner is dedicated to the author’s wife, Benni, and to all brothers and sisters in Christ, and named after Theo, their son. “Theo” also comes from the Greek word for God, as in <b>theology</b>: with so many different teachings in the world, the aim is to stay rooted in the Word itself and learn from Scripture, guided by the Holy Spirit. <button class="linkbtn" id="apStory2" style="font-size:inherit;padding:0">Read the full story</button></p>
+    <p style="max-width:70ch;margin:0">The planner is dedicated to the author’s wife and son, his whole family, and all brothers and sisters in Christ. “Theo” comes from the Greek word for God, as in <b>theology</b>: with so many different teachings in the world, the aim is to stay rooted in the Word itself and learn from Scripture, guided by the Holy Spirit. <button class="linkbtn" id="apStory2" style="font-size:inherit;padding:0">Read the full story</button></p>
     <h2 class="aph"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Good to know</h2>
     <ul class="gtk">
       <li>The app doesn’t contain the Bible text itself. Each reading links to BibleGateway in the version you choose.</li>

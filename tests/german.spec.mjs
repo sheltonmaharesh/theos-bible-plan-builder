@@ -48,10 +48,10 @@ test.describe('German pages', () => {
     expect(miss).toEqual([]);
   });
 
-  test('L-05 About us shows the German story title and stays marked', async ({ page }) => {
+  test('L-05 About us shows "Über mich" and stays marked', async ({ page }) => {
     await open(page, '/');
     await page.locator('#topStory').click();
-    await expect(page.locator('#aboutView h1')).toHaveText('Warum ich das gebaut habe');
+    await expect(page.locator('#aboutView h1')).toHaveText('Über mich');
     await expect(page.locator('#topStory')).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('#topStory')).toHaveAttribute('title', 'Warum ich das gebaut habe');
   });
