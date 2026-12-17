@@ -333,6 +333,11 @@ function authTab(t){
   $('aH').textContent=t==='up'?'Create your free account':t==='reset'?'Reset your password':'Welcome back';
   authMsg('');
 }
+let tsWidget=null;
+window.onTurnstileLoad=function(){try{tsWidget=window.turnstile.render('#aCaptcha',{sitekey:'0x4AAAAAAG0YLPWmeKYEi4xG'})}catch(e){}};
+function captchaToken(){try{return(window.turnstile&&tsWidget!=null)?window.turnstile.getResponse(tsWidget)||'':''}catch(e){return''}}
+function captchaReady(){return window.turnstile&&tsWidget!=null}
+function captchaReset(){try{if(captchaReady())window.turnstile.reset(tsWidget)}catch(e){}}
 async function authSubmit(){
   const email=$('aEmail').value.trim(),pw=$('aPw').value,t=authTab.cur,back=location.origin+location.pathname;
   if(!/^\S+@\S+\.\S+$/.test(email))return authMsg('Please enter a valid email address.',1);
@@ -340,24 +345,27 @@ async function authSubmit(){
   const fn=$('aFn').value.trim().slice(0,40),ln=$('aLn').value.trim().slice(0,60);
   if(t==='up'&&!fn)return authMsg('Please enter your first name.',1);
   if(t==='up'&&!$('aOk').checked)return authMsg('Please agree to the privacy notice to create an account.',1);
+  const ct=captchaToken();
+  if(captchaReady()&&!ct)return authMsg('Please wait a moment for the security check just above to finish, then try again.',1);
   $('aGo').disabled=true;
   try{
     if(t==='up'){
-      const {data,error}=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:back,data:{first_name:fn,last_name:ln,privacy_accepted:new Date().toISOString()}}});
+      const {data,error}=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:back,captchaToken:ct,data:{first_name:fn,last_name:ln,privacy_accepted:new Date().toISOString()}}});
       if(error)throw error;
       if(!data.session)authMsg('Almost done: we sent you an email. Click the link in it to confirm your account, then sign in here.');
     }else if(t==='in'){
-      const {error}=await sb.auth.signInWithPassword({email,password:pw});
+      const {error}=await sb.auth.signInWithPassword({email,password:pw,options:{captchaToken:ct}});
       if(error)throw error;
     }else{
-      const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:back});
+      const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:back,captchaToken:ct});
       if(error)throw error;
       authMsg('If an account exists for that email, a reset link is on its way.');
     }
   }catch(e){
     const m=String(e&&e.message||'');
-    authMsg(/confirm/i.test(m)?'Please confirm your email first: click the link we sent you.':/invalid login/i.test(m)?'That email and password don’t match.':/registered|exists/i.test(m)?'There is already an account with this email. Try signing in.':/rate|too many/i.test(m)?'Too many tries. Please wait a few minutes and try again.':'Something went wrong: '+m,1);
+    authMsg(/confirm/i.test(m)?'Please confirm your email first: click the link we sent you.':/invalid login/i.test(m)?'That email and password don’t match.':/registered|exists/i.test(m)?'There is already an account with this email. Try signing in.':/captcha/i.test(m)?'The security check didn’t go through. Please try again.':/rate|too many/i.test(m)?'Too many tries. Please wait a few minutes and try again.':'Something went wrong: '+m,1);
   }
+  captchaReset();
   $('aGo').disabled=false;
 }
 async function setNewPw(){

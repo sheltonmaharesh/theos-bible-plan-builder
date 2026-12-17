@@ -328,6 +328,7 @@ h1 .ic,h2 .ic,h3 .ic{width:.9em;height:.9em;margin-right:.32em;color:var(--hic,v
           <label for="aPw" id="aPwL">Password</label>
           <span class="pwf" id="aPwF"><input class="inp" id="aPw" type="password" autocomplete="current-password" minlength="8" required><button type="button" class="pweye" aria-controls="aPw" aria-label="Show password"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg></button></span>
           <label class="consent" id="aConsent" hidden><input type="checkbox" id="aOk"> <span>I agree that my email and my reading plans are stored to run this service, as described in the <a href="/privacy.html" target="_blank" rel="noopener">privacy notice</a>.</span></label>
+          <div id="aCaptcha" style="margin:4px 0 0"></div>
           <button class="btn pri" id="aGo" type="submit" style="width:100%;justify-content:center">Sign in</button>
         </form>
         <button class="linkbtn" data-atab="reset" id="aForgot">Forgot your password?</button>
@@ -1466,6 +1467,7 @@ body:has(#angel:not([hidden])) .sitefoot{padding-bottom:150px}
 
 <script src="/supabase.js"></script>
 <script src="/qrcode.js"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad" async defer></script>
 <script>
 {
 let BOOKS,VW,HD,PR,MS;
