@@ -304,6 +304,20 @@ All browser tests run on a fixed date (Monday 2 March 2026), never touch the rea
 | A-05 | Usage counts are sent once per feature per day, survive a quick page change, and carry only feature names | Computer + phone |
 | A-06 | The planner works as normal when counts can’t be sent | Computer + phone |
 
+## Ask Theora
+`tests/ask-theora.spec.mjs` (the browser tests answer `/api/ask` themselves; AT-06 to AT-08 run `functions/api/ask.js` directly with a stand-in model and database)
+
+| ID | What is checked | Runs on |
+|---|---|---|
+| AT-01 | Every reading has an Ask Theora button; a guest is asked to sign in first and nothing is sent | Computer + phone |
+| AT-02 | A signed-in reader asks about a reading: the question, the reading and the sign-in go to `/api/ask`, the answer shows with the AI note and the questions left | Computer + phone |
+| AT-03 | When today’s questions are used up, the reader is told to come back tomorrow | Computer + phone |
+| AT-04 | Theora the angel takes general Bible questions (no reading attached) | Computer + phone |
+| AT-05 | In German the box, the AI note and the count are German, and the question is sent as German | Computer + phone |
+| AT-06 | The server gives the model the KJV text of the reading and the Bible-only, no-worldly-advice rules, after counting the question in Supabase | Files (no screen) |
+| AT-07 | German questions get the Luther 1912 text and the German rules | Files (no screen) |
+| AT-08 | The server refuses visitors, too short or long questions, bad readings and readers over their limit or the site cap, without using the model; it says so if the model isn’t connected | Files (no screen) |
+
 ## Accounts and saving
 `tests/accounts.spec.mjs` · uses the stand-in database (`tests/fake-supabase.mjs`)
 
@@ -493,6 +507,7 @@ All browser tests run on a fixed date (Monday 2 March 2026), never touch the rea
 | DB-17 | The daily keep-alive call works without signing in; the heartbeat table can’t be read | Database |
 | DB-18 | Delete my account removes the account, plans, progress, owned groups and partner links, keeps messages without the link, removes the reader’s active-day records, and leaves others alone | Database |
 | DB-19 | Owner dashboard: only an account in `app_admins` gets `admin_stats()`; visitors and readers can’t read or write the counts or make themselves admin; `log_use()` keeps daily totals only, ignores unknown names and the owner’s own use, and notes active days for signed-in readers only | Database |
+| DB-20 | Ask Theora limits: visitors can’t ask; a reader gets 10 questions a day (the owner 50), the 11th is refused, the whole site stops at 300 a day, and readers can’t read or reset the counts | Database |
 
 ## Not covered by these tests
 

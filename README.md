@@ -17,6 +17,7 @@ Build a Bible reading plan that fits your life, then tick it off day by day.
 - **Print or save as PDF:** a printable plan with a tick box for every reading.
 - **How to read the Bible** (`/how-to-read`): first steps for new believers, a welcoming path for people exploring from another faith or none, and illustrated study methods (SOAP, REAP, 5W, verse mapping).
 - **About the app** and **Why I built this** (the **About us** button in the header): how the planner works, and the story behind it.
+- **Ask Theora:** signed-in readers can ask short questions about a reading or the Bible. An open model (Gemma 4) on the site’s own Cloudflare account answers simply, from the Bible text (KJV / Luther 1912), with one practical step and an AI note; 10 questions a day per reader.
 - **Accounts:** sign up with name and email; plans and every tick are saved online and work on any device. Show-password eye button, password reset. Download your data or delete your account at any time.
 
 ## Documentation
@@ -37,6 +38,8 @@ Build a Bible reading plan that fits your life, then tick it off day by day.
 index.html            the website (built from source/)
 privacy.html          privacy notice
 bible-data.json       Bible index: words, headings, paragraphs per verse (no Bible text)
+bible/                KJV and Luther 1912 text (public domain), read only by the Ask Theora server function
+functions/api/ask.js  Ask Theora: Cloudflare Pages Function that asks the open model
 supabase.js           Supabase client library 2.120.0 (served locally, no CDN)
 qrcode.js             QR code library 1.5.2 for the bank-transfer code
 fonts/                Literata and Inter (served locally, no Google Fonts)
@@ -44,6 +47,7 @@ _headers              hosting settings (Cloudflare Pages)
 _redirects            page addresses (/story, /about, /how-to-read, ...) all serve index.html
 supabase/schema.sql   tables (plans, feedback, progress, groups, partners, heartbeat), privacy rules, functions
 supabase/members-content.sql  table for the members-only story (its rows are kept privately, never committed)
+supabase/ask-theora.sql  daily question limits for Ask Theora
 .github/workflows/    tests.yml: all tests on every pull request; keep-alive.yml: daily call that stops the free database pausing
 source/               template.html, engine.js, app.js, art.js, builds.js, bookinfo.js, i18n.js, i18n-de.json, build.py, tools/
 docs/                 every feature, design, architecture, operations

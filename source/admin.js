@@ -48,7 +48,7 @@ const ADM_FEAT={
   print:'Printed a plan',export_plan:'Copied or saved as CSV',backup_download:'Downloaded a backup',backup_restore:'Restored a backup',
   group_create:'Created a group',group_join:'Joined a group',partner_invite:'Invited a partner',partner_accept:'Accepted a partner',
   feedback_send:'Sent feedback',theme_change:'Changed the colour theme',speed_test:'Reading speed test',angel_tap:'Tapped the angel',
-  book_info:'Opened book info',share_app:'Shared the app'
+  book_info:'Opened book info',share_app:'Shared the app',ask_open:'Opened Ask Theora',ask_theora:'Asked Theora a question'
 };
 let admRange='30',admData=null;
 const nf=n=>Number(n||0).toLocaleString('en-GB');

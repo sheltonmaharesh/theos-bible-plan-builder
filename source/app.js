@@ -698,9 +698,40 @@ function spreadOut(){
 function link(r){const v=plan.s.ver;if(VERS_DE.some(x=>x[0]===v)){const s=r.slice(2,5);return `https://www.bibleserver.com/${encodeURIComponent(v)}/${encodeURIComponent(BOOKS_DE[s[0]].replace('. ','.').replace('Psalmen','Psalm'))}${s[1]}${s[2]>1?'%2C'+s[2]:''}`}return `https://www.biblegateway.com/passage/?search=${encodeURIComponent(readingLinkQuery(r))}&version=${encodeURIComponent(v)}`}
 function readHtml(pi,ri){
   const p=plan.portions[pi],r=p.r[ri],ok=!!p.x[ri],trk=plan.tracks.length>1?plan.tracks[r[0]]:'';
-  return `<label class="rd${ok?' ok':''}"><input type="checkbox" data-p="${pi}" data-r="${ri}"${ok?' checked':''}><span>${trk?`<span class="trk">${esc(trk)}</span>`:''}<span class="ref"><a href="${esc(link(r))}" target="_blank" rel="noopener">${esc(readingLabel(r))}</a></span><small>${esc(headsFor(r,plan.s,3).join(' · '))}</small></span></label>`;
+  return `<label class="rd${ok?' ok':''}"><input type="checkbox" data-p="${pi}" data-r="${ri}"${ok?' checked':''}><span>${trk?`<span class="trk">${esc(trk)}</span>`:''}<span class="ref"><a href="${esc(link(r))}" target="_blank" rel="noopener">${esc(readingLabel(r))}</a></span><button type="button" class="askq" data-askp="${pi}" data-askr="${ri}" title="Ask Theora about this reading">Ask Theora</button><small>${esc(headsFor(r,plan.s,3).join(' · '))}</small></span></label>`;
 }
 const mins=p=>String(upMin(pw(p)/plan.s.wpm));
+// ---------- Ask Theora: short, Bible-only answers from an open model on Cloudflare (functions/api/ask.js) ----------
+let qaCtx=null,qaBusy=false,qaBack=null;
+function qaOpen(pi,ri){
+  qaBack=document.activeElement;
+  const r=pi!=null&&plan&&plan.portions[pi]?plan.portions[pi].r[ri]:null;
+  qaCtx=r?{ref:readingLabel(r),segs:segsOf(r)}:null;
+  $('qaAbout').textContent=qaCtx?qaCtx.ref:'';$('qaAboutRow').hidden=!qaCtx;
+  $('qaIn').placeholder=T(qaCtx?'For example: What does this chapter teach me about God?':'For example: What does the Bible say about worry?');
+  $('qaOut').hidden=true;$('qaA').textContent='';$('qaErr').hidden=true;
+  $('qaSign').hidden=!!me;$('qaForm').hidden=!me;
+  $('qaBox').hidden=false;if(me)$('qaIn').focus();else $('qaAuth').focus();
+  track('ask_open');if(me&&sb)sb.rpc('ask_left').then(({data,error})=>{if(!error&&typeof data==='number')qaLeft(data)}).catch(()=>{});
+}
+function qaClose(){const box=$('qaBox');if(box.hidden)return;box.hidden=true;if(qaBack&&qaBack.isConnected)qaBack.focus();qaBack=null}
+function qaLeft(n){const el=$('qaLeft');el.textContent=n<=0?T('You have used today’s questions. You can ask again tomorrow.'):n===1?T('1 question left today'):T(`${n} questions left today`);el.hidden=false}
+function qaFail(k){const m={signin:'Please sign in again to ask Theora.',limit:'You have used today’s questions. You can ask again tomorrow.',site:'Theora has answered many questions today. Please try again tomorrow.',length:'Please write a question of up to 300 characters.',setup:'Ask Theora isn’t switched on yet. Please try again later.'}[k]||'Theora couldn’t answer just now. Please try again in a moment.';const e=$('qaErr');e.textContent=T(m);e.hidden=false}
+async function qaAsk(){
+  if(qaBusy)return;const q=$('qaIn').value.replace(/\s+/g,' ').trim();$('qaErr').hidden=true;
+  if(q.length<3||q.length>300){qaFail('length');return}
+  if(!me||!sb){$('qaSign').hidden=false;$('qaForm').hidden=true;return}
+  qaBusy=true;const go=$('qaGo');go.disabled=true;go.textContent=T('Theora is thinking…');$('qaOut').hidden=true;
+  try{
+    const {data}=await sb.auth.getSession();const tok=data&&data.session&&data.session.access_token;if(!tok){qaFail('signin');return}
+    const body={q,lang:DEL?'de':'en',ref:qaCtx?qaCtx.ref:'',segs:qaCtx?qaCtx.segs:[]};
+    const res=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify(body)});
+    let j={};try{j=await res.json()}catch(_){}
+    if(!res.ok||!j.answer){qaFail(j.error||'busy');if(j.error==='limit')qaLeft(0);return}
+    $('qaA').textContent=j.answer;$('qaQ').textContent=q;$('qaOut').hidden=false;if(typeof j.left==='number')qaLeft(j.left);track('ask_theora');
+  }catch(_){qaFail('busy')}
+  finally{qaBusy=false;go.disabled=false;go.textContent=T('Ask')}
+}
 
 
 
@@ -1266,6 +1297,10 @@ function bind(){
     if(ds.amt!=null){giveAmt=+ds.amt;drawQR();return}
     if(b.id==='agBody'){track('angel_tap');if($('agBub').hidden)angelSay({});else angelSay({kind:Math.random()<.5?'word':'strength'});return}
     if(b.id==='agMore'){angelSay({});return}
+    if(ds.askp!=null){e.preventDefault();qaOpen(+ds.askp,+ds.askr);return}
+    if(b.id==='agAsk'){qaOpen(null);return}
+    if(b.id==='qaX'){qaClose();return}
+    if(b.id==='qaAuth'){qaClose();guest=false;LS.set('brp.guest',0);plan=null;renderAcct();show();window.scrollTo(0,0);return}
     if(b.id==='agX'){$('agBub').hidden=true;$('angel').className='angel m-happy';return}
     if(b.id==='agHide'){LS.set('brp.angelOff',1);angelVisible();toast('The angel is resting. Tap the little halo in the corner to bring it back.');return}
     if(b.id==='agMini'){LS.set('brp.angelOff',0);angelVisible();angelSay({msg:'Hello again! I’m glad to be back.'});return}
@@ -1419,11 +1454,13 @@ function bind(){
   $('acctMenu').addEventListener('keydown',amKeys);
   $('navAcct').addEventListener('keydown',e=>{if(!me)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();amShow(e.key==='ArrowUp'?-1:0)}else if(e.key==='Escape'&&amIsOpen()){e.preventDefault();amHide(true)}});
   window.addEventListener('resize',()=>{if(amIsOpen())amPlace()});NARROW.addEventListener('change',()=>amHide());
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'){bookInfoClose();$('restoreBox').hidden=true;$('giveBox').hidden=true;$('linkBox').hidden=true;if(!$('askBox').hidden)$('askNo').click()}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){bookInfoClose();qaClose();$('restoreBox').hidden=true;$('giveBox').hidden=true;$('linkBox').hidden=true;if(!$('askBox').hidden)$('askNo').click()}});
   $('restoreFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>5e6){$('restoreErr').textContent='That file is too big to be a plan backup.';$('restoreErr').hidden=false;return}restoreFrom(await f.text());e.target.value=''});
   $('authForm').addEventListener('submit',e=>{e.preventDefault();pwHide();authSubmit()});
   document.querySelectorAll('.pweye').forEach(b=>b.addEventListener('click',()=>pwShow(b,$(b.getAttribute('aria-controls')).type==='password')));
   $('cForm').addEventListener('submit',sendFeedback);
+  $('qaForm').addEventListener('submit',e=>{e.preventDefault();qaAsk()});
+  $('qaIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();qaAsk()}});
   $('cFiles').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''});
   $('cMsg').addEventListener('paste',e=>{const fs=[...(e.clipboardData&&e.clipboardData.files||[])].filter(f=>/^image\//.test(f.type));if(fs.length){e.preventDefault();addFiles(fs.map((f,i)=>new File([f],`screenshot-${new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')}${i?'-'+i:''}.png`,{type:f.type})));toast('Screenshot attached')}});
   $('tName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});

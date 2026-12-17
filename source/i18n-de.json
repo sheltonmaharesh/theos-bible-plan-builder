@@ -1225,7 +1225,25 @@
 "Stories in the Gospels, Acts and the history books": "Geschichten in den Evangelien, der Apostelgeschichte und den Geschichtsbüchern",
 "A key verse you want to understand and remember": "Ein wichtiger Vers, den du verstehen und dir merken willst",
 "Ready to begin?": "Bereit anzufangen?",
-"A plan that fits your days makes it easier to keep going. Build one, then use one of these methods with each day’s reading.": "Ein Plan, der zu deinen Tagen passt, hilft dir dranzubleiben. Erstelle einen und nutze dann eine dieser Methoden für die Lesung des Tages."
+"A plan that fits your days makes it easier to keep going. Build one, then use one of these methods with each day’s reading.": "Ein Plan, der zu deinen Tagen passt, hilft dir dranzubleiben. Erstelle einen und nutze dann eine dieser Methoden für die Lesung des Tages.",
+"Ask Theora": "Frag Theora",
+"Ask Theora about this reading": "Theora zu dieser Lesung fragen",
+"Ask Theora a question": "Theora etwas fragen",
+"About this reading:": "Zu dieser Lesung:",
+"Sign in to ask Theora a question about the Bible. Every reader can ask 10 questions a day.": "Melde dich an, um Theora eine Frage zur Bibel zu stellen. Jede Person kann 10 Fragen am Tag stellen.",
+"Your question about the Bible": "Deine Frage zur Bibel",
+"Ask": "Fragen",
+"Theora is thinking…": "Theora denkt nach …",
+"Theora is an AI and can make mistakes. Check what it says against the Bible, and talk with your pastor or church about big questions. Theora only answers questions about the Bible and living it out.": "Theora ist eine KI und kann Fehler machen. Prüfe, was sie sagt, an der Bibel und sprich über große Fragen mit deinem Pastor oder deiner Gemeinde. Theora beantwortet nur Fragen zur Bibel und zum Leben damit.",
+"For example: What does this chapter teach me about God?": "Zum Beispiel: Was lehrt mich dieses Kapitel über Gott?",
+"For example: What does the Bible say about worry?": "Zum Beispiel: Was sagt die Bibel über Sorgen?",
+"You have used today’s questions. You can ask again tomorrow.": "Du hast deine Fragen für heute gestellt. Morgen kannst du wieder fragen.",
+"1 question left today": "Heute noch 1 Frage",
+"Please sign in again to ask Theora.": "Bitte melde dich erneut an, um Theora zu fragen.",
+"Theora has answered many questions today. Please try again tomorrow.": "Theora hat heute schon viele Fragen beantwortet. Bitte versuche es morgen wieder.",
+"Please write a question of up to 300 characters.": "Bitte schreibe eine Frage mit bis zu 300 Zeichen.",
+"Ask Theora isn’t switched on yet. Please try again later.": "„Frag Theora“ ist noch nicht eingeschaltet. Bitte versuche es später wieder.",
+"Theora couldn’t answer just now. Please try again in a moment.": "Theora konnte gerade nicht antworten. Bitte versuche es gleich noch einmal."
 },
 "rx": [
 [
@@ -1703,6 +1721,10 @@
 [
 "^Made with$",
 "Erstellt mit"
+],
+[
+"^(\\d+) questions left today$",
+"Heute noch $1 Fragen"
 ]
 ]
 }

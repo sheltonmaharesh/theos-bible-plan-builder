@@ -719,6 +719,15 @@ details.mo>summary .mbar i{display:block;height:100%;background:var(--gold)}
 .dlg{background:var(--bg);color:var(--ink);border-radius:16px;padding:22px;max-width:560px;width:100%;box-shadow:0 20px 60px #0006;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain}
 .dlg h2{font-size:26px;margin-bottom:8px}
 .dlg textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:10px;padding:10px;font:14px/1.4 ui-monospace,monospace;background:var(--panel);color:var(--ink)}
+.qa h2{display:flex;align-items:center;gap:10px}.qa h2 img{flex:none}
+.dlg.qa textarea{min-height:84px;font-size:16px;line-height:1.45;font-family:inherit;margin-top:6px}
+.qaerr{color:var(--late);margin:8px 0 0}
+.qaout{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--panel);border-left:4px solid var(--gold)}
+.qaq{font-weight:600;margin:0 0 8px}.qaa{margin:0;white-space:pre-line;font-size:17px;line-height:1.55}
+.qanote{margin:16px 0 0;color:var(--mute)}
+.rd .askq{display:inline-block;margin-left:10px;padding:2px 10px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--gink);font-weight:600;font-size:12px;line-height:1.6;font-family:inherit;cursor:pointer;vertical-align:1px}
+.rd .askq:hover{border-color:var(--gold)}
+@media print{.rd .askq{display:none}}
 .savebox{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:22px}
 </style>
 
@@ -1385,7 +1394,7 @@ body:has(#angel:not([hidden])) .sitefoot{padding-bottom:150px}
     <p class="aname" data-noi18n>Theora</p>
     <p class="amsg" id="agMsg" hidden></p>
     <blockquote id="agVerse" data-noi18n></blockquote><cite id="agRef" data-noi18n></cite>
-    <div class="aacts"><button class="linkbtn" id="agMore">Another verse</button><button class="linkbtn" id="agHide">Hide Theora</button></div>
+    <div class="aacts"><button class="linkbtn" id="agAsk">Ask Theora a question</button><button class="linkbtn" id="agMore">Another verse</button><button class="linkbtn" id="agHide">Hide Theora</button></div>
   </div>
   <button class="amini" id="agMini" hidden aria-label="Bring back Theora" title="Bring back Theora"><svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true"><ellipse cx="20" cy="14" rx="13" ry="4.5" fill="none" stroke="#e0ad2a" stroke-width="3.5"/><path d="M8 26 q6 -5 12 0 q6 -5 12 0" fill="none" stroke="#d9cfe6" stroke-width="3" stroke-linecap="round"/></svg></button>
   <button class="abody" id="agBody" aria-label="Theora: tap for an encouraging verse"><span class="agfig"><svg class="ag-cloud" viewBox="0 0 60 40" aria-hidden="true"><path d="M14 30a10 10 0 0 1 2-19.8A13 13 0 0 1 41 9a10 10 0 0 1 5 21z" fill="#cfe3f5" stroke="#8fb5d8" stroke-width="2"/><path d="M20 34v4M30 34v5M40 34v4" stroke="#7cc3f0" stroke-width="2.5" stroke-linecap="round"/></svg><svg class="ag-sparks" viewBox="0 0 120 120" aria-hidden="true"><g fill="#f5c542"><path d="M18 22l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M100 14l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M104 70l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M12 76l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g></svg><picture class="ag-happy"><source srcset="/theora.webp" type="image/webp"><img src="/theora.png" alt="" width="89" height="110" draggable="false"></picture><picture class="ag-sad"><source srcset="/theora-sad.webp" type="image/webp"><img src="/theora-sad.png" alt="" width="89" height="110" draggable="false" loading="lazy"></picture></span></button>
@@ -1431,6 +1440,17 @@ body:has(#angel:not([hidden])) .sitefoot{padding-bottom:150px}
   <h2 id="askT"></h2><p id="askX" style="margin:8px 0 12px"></p>
   <input class="inp" id="askIn" hidden>
   <div class="acts" style="margin-top:14px"><button class="btn pri" id="askYes">OK</button><button class="btn" id="askNo">Cancel</button></div>
+</div></div>
+<div class="ov" id="qaBox" hidden onclick="if(event.target===this)qaClose()"><div class="dlg qa" role="dialog" aria-modal="true" aria-labelledby="qaT">
+  <h2 id="qaT"><img src="/theora.webp" alt="" width="36" height="44">Ask Theora</h2>
+  <p class="small" id="qaAboutRow" hidden>About this reading: <b id="qaAbout" data-noi18n></b></p>
+  <div id="qaSign" hidden><p>Sign in to ask Theora a question about the Bible. Every reader can ask 10 questions a day.</p><div class="acts"><button class="btn pri" id="qaAuth">Sign in or create account</button><button class="btn" type="button" id="qaX2" onclick="qaClose()">Close</button></div></div>
+  <form id="qaForm" hidden><label for="qaIn" class="small">Your question about the Bible</label><textarea id="qaIn" maxlength="300" rows="3"></textarea>
+    <p class="small qaerr" id="qaErr" role="alert" hidden></p>
+    <div class="acts"><button class="btn pri" id="qaGo" type="submit">Ask</button><button class="btn" type="button" id="qaX">Close</button><span class="small" id="qaLeft" hidden></span></div>
+  </form>
+  <div id="qaOut" class="qaout" hidden aria-live="polite"><p class="qaq" id="qaQ" data-noi18n></p><p class="qaa" id="qaA" data-noi18n></p></div>
+  <p class="small qanote">Theora is an AI and can make mistakes. Check what it says against the Bible, and talk with your pastor or church about big questions. Theora only answers questions about the Bible and living it out.</p>
 </div></div>
 <div class="btip" id="bookTip" role="tooltip" hidden data-noi18n></div>
 <div class="ov" id="bookBox" hidden onclick="if(event.target===this)bookInfoClose()"><div class="dlg binf" role="dialog" aria-modal="true" aria-labelledby="bxT" data-noi18n>
