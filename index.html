@@ -1286,6 +1286,8 @@ h2.sec{font-size:24px;margin:30px 0 6px}
 .sitefoot .linkbtn:hover,.sitefoot a:hover{text-decoration:underline}
 .sitefoot span{margin-right:auto;font-family:var(--serif);font-weight:600;color:var(--ink)}
 .sitefoot .dev{font-family:Inter,system-ui,sans-serif;font-weight:400;color:var(--mute);font-size:14px;margin-left:8px}
+/* keep the footer links clear of Theora the angel, who floats in the bottom-right corner */
+body:has(#angel:not([hidden])) .sitefoot{padding-bottom:150px}
 </style>
 <footer class="sitefoot band" id="siteFoot" hidden><div class="wrap"><span>Theo’s Bible plan builder <small class="dev">Developed by Shelly</small></span><button class="linkbtn" id="footRead"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>How to read the Bible</button><button class="linkbtn" id="footApp"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>About the app</button><button class="linkbtn" id="footAbout"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg>Why I built this</button><button class="linkbtn" id="footContact"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Contact & feedback</button><button class="linkbtn" id="footGive" hidden><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Give</button><a href="/privacy.html"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>Privacy notice</a></div></footer>
 

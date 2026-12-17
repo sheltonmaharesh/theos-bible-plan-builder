@@ -4,9 +4,9 @@ Every automated test for Theo’s Bible plan builder, in plain words. Each line 
 
 **Computer** = Chrome at 1280×900 with a mouse. **Phone** = Pixel 7 phone screen with touch. **Logic** = the plan engine checked without a browser.
 
-All tests run on a fixed date (Monday 2 March 2026), with the online database switched off (as a guest, or with a stand-in database where a signed-in reader is needed), and fail if the page shows any JavaScript error.
+All browser tests run on a fixed date (Monday 2 March 2026), never touch the real online database (they use the app as a guest, or a stand-in database for signed-in readers, groups, partners and the contact form), and fail if the page shows any JavaScript error. **Database** = a check of the privacy rules on a throw-away Postgres. **Live site** = read-only checks of theorabible.com, run only on request.
 
-**155 test cases** in all.
+**214 browser test cases** (7 of them read-only checks of the live site, run only on request) and **20 database checks** in all.
 
 ## Header, pages and footer
 `tests/header-and-pages.spec.mjs`
@@ -304,20 +304,183 @@ All tests run on a fixed date (Monday 2 March 2026), with the online database sw
 | A-05 | Usage counts are sent once per feature per day, survive a quick page change, and carry only feature names | Computer + phone |
 | A-06 | The planner works as normal when counts can’t be sent | Computer + phone |
 
-## Not covered by these tests
+## Accounts and saving
+`tests/accounts.spec.mjs` · uses the stand-in database (`tests/fake-supabase.mjs`)
 
-- **Accounts, groups and accountability partners:** they need the real online database (Supabase). The tests block it and use the app as a guest (the About us tests S-09 to S-12 use a stand-in for a signed-in reader). These were tested separately with a stand-in database (see docs/DESIGN.md, section 12).
-- **Sending the contact form and the giving pop-up:** they would write to the real database.
-- **The live site on Cloudflare Pages:** the tests run against a copy of the site served on your own computer.
-
-## Show password
-`tests/password.spec.mjs`
+### Create an account
 
 | ID | What is checked | Runs on |
 |---|---|---|
-| PW-01 | The eye button shows and hides the password, and its label says what it will do | Computer + phone |
-| PW-02 | Works with Tab, Enter and Space, and does not send the form | Computer + phone |
-| PW-03 | Shows on Create account too; switching tabs hides the password again; hidden on Forgot password | Computer + phone |
-| PW-04 | Sits inside the password box and is at least 44×44 to tap | Computer + phone |
-| PW-05 | The Choose a new password box has the eye button too | Computer + phone |
-| PW-06 | Labels are German in German (Passwort anzeigen / verbergen) | Computer + phone |
+| AC-01 | A new reader creates an account, confirms the email and signs in | Computer + phone |
+| AC-02 | The form checks email, password length, first name and the privacy box before sending anything | Computer + phone |
+| AC-03 | Signing up with an email that already has an account says so | Computer + phone |
+| AC-04 | Without email confirmation switched on, a new account is signed in straight away | Computer + phone |
+
+### Sign in and out
+
+| ID | What is checked | Runs on |
+|---|---|---|
+| AC-05 | A wrong password is refused with a clear message | Computer + phone |
+| AC-06 | Forgot your password sends a reset link without saying whether the account exists | Computer + phone |
+| AC-07 | Sign out returns to the start page and leaves no plans on screen | Computer + phone |
+| AC-08 | A reader who is still signed in from last time goes straight to their plan | Computer + phone |
+| AC-18 | The reset link from the email lets the reader choose a new password | Computer + phone |
+
+### Plans saved to the account
+
+| ID | What is checked | Runs on |
+|---|---|---|
+| AC-09 | A new plan and every tick are saved online under the reader’s own account | Computer + phone |
+| AC-10 | The plan and its ticks appear on a second device after signing in there | Computer + phone |
+| AC-11 | A plan deleted on one device is gone from the other after a reload | Computer + phone |
+| AC-12 | Without a connection, changes are kept on the device and saved once it is back | Computer + phone |
+| AC-13 | Plans made as a guest can be moved into a new account | Computer + phone |
+
+### Account page
+
+| ID | What is checked | Runs on |
+|---|---|---|
+| AC-14 | The reader can change their name and the greeting follows | Computer + phone |
+| AC-15 | Download all my data saves one file with the name, email and every plan | Computer + phone |
+| AC-16 | Delete my account needs two taps and removes the account and every plan | Computer + phone |
+
+### Signed out
+
+| ID | What is checked | Runs on |
+|---|---|---|
+| AC-17 | Guests never call the database for plans (the only call is the anonymous usage count, feature names only) | Computer + phone |
+
+## Together: groups and accountability partners
+`tests/together.spec.mjs` · two readers on two devices, stand-in database
+
+### Together without an account
+
+| ID | What is checked | Runs on |
+|---|---|---|
+| TG-01 | A guest is asked to make a free account first | Computer + phone |
+| TG-02 | A signed-out visitor who opens an invite link is asked to sign in to join | Computer + phone |
+
+### Groups
+
+| ID | What is checked | Runs on |
+|---|---|---|
+| TG-03 | A reader creates a group and gets an invite link and an 8-letter code | Computer + phone |
+| TG-04 | A second reader joins through the link and both see two members | Computer + phone |
+| TG-05 | Join with a code: a wrong code and a too-short code are refused | Computer + phone |
+| TG-06 | Group progress shows when a member reads today | Computer + phone |
+| TG-07 | The leader can remove a member (two taps); the member can leave | Computer + phone |
+| TG-08 | The leader can delete the group (two taps) and it is gone for everyone | Computer + phone |
+
+### Accountability partners
+
+| ID | What is checked | Runs on |
+|---|---|---|
+| TG-09 | A partner link is accepted and both see each other’s progress | Computer + phone |
+| TG-10 | A partner sees today, this week and overall once the other reads | Computer + phone |
+| TG-11 | Opening your own partner link, or a used one, gives a clear message | Computer + phone |
+| TG-12 | A waiting partner link can be cancelled, and a partner removed with two taps | Computer + phone |
+
+### My sharing
+
+| ID | What is checked | Runs on |
+|---|---|---|
+| TG-13 | The shared name and plan can be changed, or sharing switched off | Computer + phone |
+| TG-14 | The shared summary holds only numbers: no readings, no email, no other plans | Computer + phone |
+
+## Contact & feedback and giving
+`tests/contact.spec.mjs` · stand-in database
+
+### Contact & feedback
+
+| ID | What is checked | Runs on |
+|---|---|---|
+| CF-01 | A visitor sends a message and it is stored with its topic and page | Computer + phone |
+| CF-02 | Name and email may be left empty | Computer + phone |
+| CF-03 | An empty message or a wrong email address is not sent | Computer + phone |
+| CF-04 | A second message straight after the first is held back for a moment | Computer + phone |
+| CF-05 | Screenshots are uploaded with the message; other files and a fourth file are refused | Computer + phone |
+| CF-06 | A file over 5 MB is refused | Computer + phone |
+| CF-07 | A spam robot that fills the hidden field is thanked but nothing is sent | Computer + phone |
+| CF-08 | If the message cannot be sent, the reader is told and the text is kept | Computer + phone |
+| CF-09 | Signed-in readers find their name and email filled in | Computer + phone |
+| CF-10 | No contact email address is shown on the page | Computer + phone |
+
+### Giving pop-up
+
+| ID | What is checked | Runs on |
+|---|---|---|
+| GV-01 | After the first plan a gentle giving pop-up appears once, and can be turned off for good | Computer + phone |
+| GV-02 | Give in the footer can be clicked with Theora showing and opens the pop-up without “don’t ask again” | Computer + phone |
+
+## Plan tools and settings
+`tests/plan-tools.spec.mjs`
+
+### Catching up
+
+| ID | What is checked | Runs on |
+|---|---|---|
+| X-01 | After missed days, Restart from today moves the open readings to start today | Computer + phone |
+| X-02 | Spread over the days left keeps the finish date | Computer + phone |
+
+### Backups and export
+
+| ID | What is checked | Runs on |
+|---|---|---|
+| X-03 | A downloaded backup restores the plan and its ticks on another device | Computer + phone |
+| X-04 | Restoring text that is not a backup explains what to do | Computer + phone |
+| X-05 | Download CSV gives one row per reading day, ready for a spreadsheet | Computer + phone |
+
+### Settings
+
+| ID | What is checked | Runs on |
+|---|---|---|
+| X-06 | Dark mode and a colour theme are applied at once and kept after a reload | Computer + phone |
+| X-07 | Theora can be hidden to a small halo and brought back | Computer + phone |
+| X-08 | Progress pictures can be switched off | Computer + phone |
+
+## Live site (only on request)
+`tests/live.spec.mjs` · read-only, runs only with `npm run test:live` (sets `LIVE_URL=https://theorabible.com`)
+
+### Live site
+
+| ID | What is checked | Runs on |
+|---|---|---|
+| LV-01 | Every page address opens the app | Computer, live site |
+| LV-02 | The security headers are sent | Computer, live site |
+| LV-03 | The old pages.dev address forwards to theorabible.com, keeping the page and query | Computer, live site |
+| LV-04 | A visitor can build a guest plan and tick a reading | Computer, live site |
+| LV-05 | Signing in with a wrong password reaches the real sign-in service and is refused | Computer, live site |
+| LV-06 | The real database refuses visitors who are not signed in | Computer, live site |
+| LV-07 | The members-only story table exists | Computer, live site |
+
+## Database privacy rules
+`tests/database/run.sh` + `rls-tests.sql` · runs `supabase/schema.sql`, `supabase/members-content.sql` and `supabase/admin-dashboard.sql` on a throw-away Postgres with a stand-in for Supabase’s roles, sign-in and storage (`supabase-shim.sql`), with Supabase’s default grants. 89 checks in all; `npm run test:db`.
+
+| ID | What is checked | Runs on |
+|---|---|---|
+| DB-00 | The setup scripts (including the dashboard one) run cleanly, and running them a second time is safe | Database |
+| DB-01 | A reader can save plans and sees them (the owner is filled in from the sign-in) | Database |
+| DB-02 | A reader cannot save a plan under someone else’s account | Database |
+| DB-03 | Another reader cannot see, change, delete or take over someone’s plans | Database |
+| DB-04 | Visitors who are not signed in cannot read or save plans | Database |
+| DB-05 | Anyone can send a message, nobody can read messages; a signed-in reader’s message is linked to their account | Database |
+| DB-06 | Messages need 3+ characters, a known topic, at most 3 attachments, and can’t be sent in someone else’s name | Database |
+| DB-07 | Screenshots can be uploaded into the private `feedback` folder only (5 MB limit) and can’t be listed or read | Database |
+| DB-08 | Groups are made only through `create_group()`, with a trimmed name, an 8-letter code and the maker as leader | Database |
+| DB-09 | Groups are invisible to outsiders; `peek_group()` and `join_group()` need the right code; joining twice adds no duplicate | Database |
+| DB-10 | Group members see each other’s progress summary but never plans; strangers see nothing; leaving hides it again | Database |
+| DB-11 | Members can’t remove the leader, rename or delete the group; the leader can remove a member; a member can leave | Database |
+| DB-12 | Only the owner deletes a group, and its members go with it | Database |
+| DB-13 | Partner links: 8 letters, 14 days, not your own, invisible to others, work once, and then partners see each other’s progress | Database |
+| DB-14 | Used and expired partner links are refused; strangers can’t see, end or make partnerships; either partner can end one | Database |
+| DB-15 | Visitors can’t call the group, partner or delete-account functions or read progress | Database |
+| DB-16 | The members-only story is readable when signed in, not by visitors, and can’t be changed through the website | Database |
+| DB-17 | The daily keep-alive call works without signing in; the heartbeat table can’t be read | Database |
+| DB-18 | Delete my account removes the account, plans, progress, owned groups and partner links, keeps messages without the link, removes the reader’s active-day records, and leaves others alone | Database |
+| DB-19 | Owner dashboard: only an account in `app_admins` gets `admin_stats()`; visitors and readers can’t read or write the counts or make themselves admin; `log_use()` keeps daily totals only, ignores unknown names and the owner’s own use, and notes active days for signed-in readers only | Database |
+
+## Not covered by these tests
+
+- **The real Supabase project:** the browser tests answer every database call with the stand-in in `tests/fake-supabase.mjs`, and the privacy rules are checked on a local Postgres, so no test writes to the real database or sends email. The live checks (LV-xx) only read. Creating a real account, confirmation and reset emails, and the Supabase dashboard settings (Site URL, redirect URLs, email confirmation on) are checked by hand.
+- **Real phones:** the phone tests use Chrome with a Pixel 7 screen and touch, not Safari on an iPhone.
+- **Printing to paper and sharing to other apps** (the share sheet, copying to the clipboard): the tests check that the print view and the links are made, not what the phone does with them.
