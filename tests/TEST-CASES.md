@@ -292,6 +292,18 @@ All tests run on a fixed date (Monday 2 March 2026), with the online database sw
 | E-13 | Story plans: every reading has a child-friendly title (Luke & Acts and Proverbs use the Bible’s own headings) | Logic (no screen) |
 | E-14 | Reading labels read well (Genesis 1–3, Psalm 23) | Logic (no screen) |
 | E-15 | Every book has an author and a summary in English and German | Logic (no screen) |
+## Owner dashboard and usage counts
+`tests/admin.spec.mjs` (with a stand-in database)
+
+| ID | What is checked | Runs on |
+|---|---|---|
+| A-01 | The owner sees /admin with numbers, both charts, the pace table and the feature list (30 days and all time) | Computer + phone |
+| A-02 | Someone else signed in gets “only for the site owner”, no numbers, and no dashboard link on Account | Computer + phone |
+| A-03 | The Account page links to the dashboard for the owner | Computer + phone |
+| A-04 | A visitor who is not signed in sees the sign-in page at /admin, not the dashboard | Computer + phone |
+| A-05 | Usage counts are sent once per feature per day, survive a quick page change, and carry only feature names | Computer + phone |
+| A-06 | The planner works as normal when counts can’t be sent | Computer + phone |
+
 ## Not covered by these tests
 
 - **Accounts, groups and accountability partners:** they need the real online database (Supabase). The tests block it and use the app as a guest (the About us tests S-09 to S-12 use a stand-in for a signed-in reader). These were tested separately with a stand-in database (see docs/DESIGN.md, section 12).
