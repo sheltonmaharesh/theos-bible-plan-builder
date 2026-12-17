@@ -1,0 +1,131 @@
+// Owner dashboard (/admin) and the privacy-friendly usage counts.
+// The real protection is in the database (admin_stats() answers only accounts in app_admins);
+// these tests check what the page does with each answer, and that usage counts carry no personal data.
+import { test, expect, open, startAsGuest } from './fixtures.mjs';
+
+const USER = { id: '00000000-0000-4000-8000-000000000001', aud: 'authenticated', role: 'authenticated', email: 'owner@example.com',
+  user_metadata: { first_name: 'Test', last_name: 'Owner' }, app_metadata: { provider: 'email' }, created_at: '2026-01-01T00:00:00Z' };
+const SESSION = { access_token: 'test-token', token_type: 'bearer', expires_in: 3600, expires_at: 4102444800, refresh_token: 'test-refresh', user: USER };
+
+const day = (n) => new Date(Date.UTC(2026, 1, 1 + n)).toISOString().slice(0, 10);
+const STATS = {
+  generated_at: '2026-03-02T09:00:00Z',
+  tracking_since: day(25),
+  users: { total: 42, confirmed: 40, new_7d: 5, new_30d: 12, with_plan: 30, plans: 37 },
+  new_per_week: Array.from({ length: 12 }, (_, i) => ({ week: day(i * 7 - 50), n: i % 4 })),
+  together: { groups: 3, users_in_groups: 11, avg_group_size: 3.7, partner_pairs: 4, users_with_partner: 8, users_together: 16, sharing_progress: 14 },
+  activity: { readers_today: 9, readers_7d: 18, readers_30d: 25, opened_today: 7, opened_7d: 15, opened_30d: 22,
+    repeat_readers: 24, repeat_readers_30d: 19, regular_readers_30d: 10, returning_30d: 13, ticks_total: 1234 },
+  daily: Array.from({ length: 30 }, (_, i) => ({ day: day(i), readers: (i * 7) % 11, opened: i >= 25 ? 6 : 0, guests: i >= 25 ? 3 : 0 })),
+  pace: { on_track: 12, a_bit_behind: 6, behind: 8, finished: 2, not_started: 2 },
+  features_30d: { tick: 60, visit: 40, page_read: 9, group_join: 2 },
+  features_all: { tick: 60, visit: 40, page_read: 9, group_join: 2, print: 1 },
+};
+
+/** Signs a stand-in reader in and answers the database calls. `admin` decides what the database says. */
+async function signIn(page, { admin = true, stats = STATS } = {}) {
+  const rpc = [];
+  await page.addInitScript((s) => localStorage.setItem('sb-zexpezpcexmlfkikbyjl-auth-token', JSON.stringify(s)), SESSION);
+  await page.route(/supabase\.co/, async (route) => {
+    const req = route.request(), url = new URL(req.url());
+    if (url.pathname === '/auth/v1/user') return route.fulfill({ json: USER });
+    if (url.pathname === '/auth/v1/token') return route.fulfill({ json: SESSION });
+    if (url.pathname.startsWith('/rest/v1/rpc/')) {
+      const name = url.pathname.split('/').pop();
+      rpc.push({ name, body: req.postDataJSON(), auth: req.headers().authorization });
+      if (name === 'is_app_admin') return route.fulfill({ json: admin });
+      if (name === 'admin_stats') return admin ? route.fulfill({ json: stats })
+        : route.fulfill({ status: 403, json: { code: '42501', message: 'admins only', details: null, hint: null } });
+      return route.fulfill({ status: 204, body: '' });
+    }
+    if (url.pathname.startsWith('/rest/v1/')) return route.fulfill({ status: req.method() === 'GET' ? 200 : 201, json: [] });
+    return route.fulfill({ json: {} });
+  });
+  return rpc;
+}
+
+test.describe('Owner dashboard', () => {
+  test('A-01 the owner sees the dashboard with numbers and charts', async ({ page }) => {
+    const rpc = await signIn(page);
+    await open(page, '/admin');
+    await expect(page.locator('#adminView')).toBeVisible();
+    await expect(page.locator('#adminView h1')).toHaveText('Dashboard');
+    await expect(page.locator('#adminView .adt', { hasText: 'Accounts' }).first().locator('b')).toHaveText('42');
+    await expect(page.locator('#adminView .adt', { hasText: 'Keeping up' }).locator('b')).toHaveText('50%'); // (12+2)/28
+    await expect(page.locator('#adminView .adt', { hasText: 'With a partner' }).first().locator('b')).toHaveText('8');
+    await expect(page.locator('#adminView svg.adsvg')).toHaveCount(2);
+    await expect(page.locator('#adminView .adbars tr').first()).toContainText('Ticked a reading');
+    await page.locator('[data-admr=all]').click();
+    await expect(page.locator('#adminView .adbars tr')).toHaveCount(5);
+    const asked = rpc.find((r) => r.name === 'admin_stats');
+    expect(asked.auth).toBe('Bearer test-token');
+    await expect(page).toHaveTitle(/Dashboard/);
+  });
+
+  test('A-02 someone else signed in gets “only for the site owner” and no numbers', async ({ page }) => {
+    await signIn(page, { admin: false });
+    await open(page, '/admin');
+    await expect(page.locator('#adminView')).toContainText('only for the site owner');
+    await expect(page.locator('#adminView .adt')).toHaveCount(0);
+    await page.goto('/account');
+    await expect(page.locator('#acctView')).toBeVisible();
+    await expect(page.locator('#admLinkP')).toBeHidden();
+  });
+
+  test('AM-08 the Account menu shows the dashboard only to the owner', async ({ page }) => {
+    await signIn(page);
+    await open(page, '/');
+    await page.locator('#navAcct').click();
+    await expect(page.getByRole('menuitem')).toHaveText(['Account settings', 'Dashboard (only you see this)', 'Download all my data', 'Contact & feedback', 'Sign out']);
+    await page.locator('#amAdmin').click();
+    await expect(page.locator('#adminView')).toBeVisible();
+  });
+
+  test('AM-09 someone else signed in has no dashboard item in the Account menu', async ({ page }) => {
+    await signIn(page, { admin: false });
+    await open(page, '/');
+    await page.locator('#navAcct').click();
+    await expect(page.locator('#amAdmin')).toBeHidden();
+    await expect(page.getByRole('menuitem')).toHaveCount(4);
+  });
+
+  test('A-03 the Account page links to the dashboard only for the owner', async ({ page }) => {
+    await signIn(page);
+    await open(page, '/account');
+    await expect(page.locator('#admLinkP a')).toBeVisible();
+    await page.locator('#admLinkP a').click();
+    await expect(page).toHaveURL(/\/admin$/);
+    await expect(page.locator('#adminView')).toBeVisible();
+  });
+
+  test('A-04 a visitor who is not signed in never sees the dashboard', async ({ page }) => {
+    await open(page, '/admin');
+    await expect(page.locator('#adminView')).toBeHidden();
+    await expect(page.locator('#auth')).toBeVisible();
+  });
+});
+
+test.describe('Usage counts', () => {
+  test('A-05 counts are sent once per feature per day, as names only', async ({ page }) => {
+    const rpc = await signIn(page, { admin: false });
+    await open(page, '/');
+    await page.goto('/how-to-read');
+    await page.goto('/how-to-read');
+    await expect(page.locator('#readView')).toBeVisible();
+    await expect.poll(() => rpc.filter((r) => r.name === 'log_use').flatMap((r) => r.body.p_features)).toContain('page_read');
+    const sent = rpc.filter((r) => r.name === 'log_use').flatMap((r) => r.body.p_features);
+    expect(sent.filter((f) => f === 'page_read')).toHaveLength(1);
+    expect(sent.filter((f) => f === 'visit')).toHaveLength(1);
+    for (const r of rpc.filter((x) => x.name === 'log_use')) {
+      expect(Object.keys(r.body)).toEqual(['p_features']);
+      for (const f of r.body.p_features) expect(f).toMatch(/^[a-z_]{2,30}$/);
+    }
+  });
+
+  test('A-06 the planner works as normal when counting is not possible', async ({ page }) => {
+    await startAsGuest(page); // the database is switched off here, so every count fails quietly
+    await page.locator('#quick .pc').first().click();
+    await page.locator('#createBtn').click();
+    await expect(page.locator('#tracker')).toBeVisible();
+  });
+});

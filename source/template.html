@@ -210,6 +210,7 @@ h1 .ic,h2 .ic,h3 .ic{width:.9em;height:.9em;margin-right:.32em;color:var(--hic,v
   <div class="am-who"><b id="amName" data-noi18n></b><span id="amEmail" data-noi18n></span></div>
   <div role="menu" id="amList" aria-label="Account">
     <button type="button" role="menuitem" tabindex="-1" id="amSettings"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>Account settings</button>
+    <button type="button" role="menuitem" tabindex="-1" id="amAdmin" data-noi18n hidden><svg class="ic" aria-hidden="true"><use href="#i-bars"/></svg>Dashboard (only you see this)</button>
     <button type="button" role="menuitem" tabindex="-1" id="amExport"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Download all my data</button>
     <button type="button" role="menuitem" tabindex="-1" id="amContact"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Contact &amp; feedback</button>
     <div role="separator"></div>
@@ -724,6 +725,44 @@ details.mo>summary .mbar i{display:block;height:100%;background:var(--gold)}
 <!-- ================= MY PLANS ================= -->
 <style>
 .pv2 h1,.av h1{font-size:clamp(32px,5vw,48px)}
+/* owner dashboard: chart colours from a colour-blind-checked palette; status colours always come with a label */
+.adm{--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--pg:#0aac23;--pw:#fbb315;--pc:#dc3c3d;--pn:light-dark(#c9c1c3,#5a4c50)}
+.adm .adhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.adm .adhead h2{margin:0}
+.adtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:18px 0 8px}
+.adtiles.sm{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.adt{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--panel);display:flex;flex-direction:column;gap:2px;min-width:0}
+.adt span{font-size:13px;color:var(--mute)}
+.adt b{font-size:30px;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--ink)}
+.adt small{font-size:12.5px;color:var(--mute);line-height:1.35}
+.adcard{border:1px solid var(--line);border-radius:16px;padding:16px clamp(12px,3vw,22px);margin:16px 0;background:var(--bg)}
+.adcard h2{font-size:22px;margin:0 0 4px}
+.adsvg{display:block;margin-top:8px;overflow:visible;max-width:100%}
+.adsvg .gl{stroke:var(--line);stroke-width:1}
+.adsvg .ax{fill:var(--mute);font-size:11px;font-family:Inter,system-ui,sans-serif}
+.adsvg .vl{fill:var(--ink);font-size:11px;font-weight:600;font-family:Inter,system-ui,sans-serif}
+.adsvg path.s1{fill:var(--s1)}
+.adsvg .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.adsvg .ln.s1{stroke:var(--s1)}.adsvg .ln.s2{stroke:var(--s2)}.adsvg .ln.s3{stroke:var(--s3)}
+.adsvg .dot.s1{fill:var(--s1)}.adsvg .dot.s2{fill:var(--s2)}.adsvg .dot.s3{fill:var(--s3)}
+.adsvg .dot{stroke:var(--bg);stroke-width:2}
+.adsvg .xh{stroke:var(--mute);stroke-width:1;opacity:0}
+.adsvg .hit:hover .xh{opacity:.5}
+.adsvg .hit:hover path{opacity:.8}
+.adleg{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.adleg i,.adtab i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.adm i.s1,.adm span.s1{background:var(--s1)}.adm i.s2{background:var(--s2)}.adm i.s3{background:var(--s3)}
+.adm .pg{background:var(--pg)}.adm .pw{background:var(--pw)}.adm .pc{background:var(--pc)}.adm .pn{background:var(--pn)}
+.adseg{display:flex;gap:2px;height:22px;border-radius:6px;overflow:hidden;margin:14px 0 10px}
+.adseg span{min-width:3px}
+.adtab{width:100%;border-collapse:collapse;font-size:15px}
+.adtab td{padding:7px 4px;border-bottom:1px solid var(--line)}
+.adtab td:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.adbars td:first-child{width:42%}
+.adbars td.bc{text-align:left;width:auto}
+.adbars td.bc span{display:block;height:12px;border-radius:0 4px 4px 0}
+.adrng{display:flex;gap:6px}
+@media (max-width:520px){.adtiles,.adtiles.sm{grid-template-columns:1fr 1fr}.adt b{font-size:24px}.adbars td:first-child{width:55%;font-size:14px}}
 .phead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
 .phead h1{margin-right:auto}
 #plansList{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
@@ -1237,6 +1276,9 @@ h2.sec{font-size:24px;margin:30px 0 6px}
 .mwhich div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .mwhich b{display:block}.mwhich span{color:var(--mute);font-size:14px}
 </style>
+<!-- ================= OWNER DASHBOARD (/admin) ================= -->
+<main id="adminView" class="band av adm" hidden data-noi18n><div class="wrap" id="admBody"></div></main>
+
 <main id="contactView" class="band av" hidden>
   <div class="wrap">
     <button class="linkbtn" id="cBack">← Back</button>

@@ -6,7 +6,7 @@ Every automated test for Theo’s Bible plan builder, in plain words. Each line 
 
 All browser tests run on a fixed date (Monday 2 March 2026), never touch the real online database (they use the app as a guest, or a stand-in database for signed-in readers, groups, partners and the contact form), and fail if the page shows any JavaScript error. **Database** = a check of the privacy rules on a throw-away Postgres. **Live site** = read-only checks of theorabible.com, run only on request.
 
-**208 browser test cases** (7 of them read-only checks of the live site, run only on request) and **19 database checks** in all.
+**214 browser test cases** (7 of them read-only checks of the live site, run only on request) and **20 database checks** in all.
 
 ## Header, pages and footer
 `tests/header-and-pages.spec.mjs`
@@ -292,6 +292,18 @@ All browser tests run on a fixed date (Monday 2 March 2026), never touch the rea
 | E-13 | Story plans: every reading has a child-friendly title (Luke & Acts and Proverbs use the Bible’s own headings) | Logic (no screen) |
 | E-14 | Reading labels read well (Genesis 1–3, Psalm 23) | Logic (no screen) |
 | E-15 | Every book has an author and a summary in English and German | Logic (no screen) |
+## Owner dashboard and usage counts
+`tests/admin.spec.mjs` (with a stand-in database)
+
+| ID | What is checked | Runs on |
+|---|---|---|
+| A-01 | The owner sees /admin with numbers, both charts, the pace table and the feature list (30 days and all time) | Computer + phone |
+| A-02 | Someone else signed in gets “only for the site owner”, no numbers, and no dashboard link on Account | Computer + phone |
+| A-03 | The Account page links to the dashboard for the owner | Computer + phone |
+| A-04 | A visitor who is not signed in sees the sign-in page at /admin, not the dashboard | Computer + phone |
+| A-05 | Usage counts are sent once per feature per day, survive a quick page change, and carry only feature names | Computer + phone |
+| A-06 | The planner works as normal when counts can’t be sent | Computer + phone |
+
 ## Accounts and saving
 `tests/accounts.spec.mjs` · uses the stand-in database (`tests/fake-supabase.mjs`)
 
@@ -326,6 +338,8 @@ All browser tests run on a fixed date (Monday 2 March 2026), never touch the rea
 | AM-05 | The menu drops down from the header on a computer and opens upwards from the bottom bar on a phone, fully on screen | Computer + phone |
 | AM-06 | Guests get no menu: the tab still goes straight to the page | Computer + phone |
 | AM-07 | The menu is fully in German | Computer + phone |
+| AM-08 | The owner sees a Dashboard item in the menu that opens /admin (in `admin.spec.mjs`) | Computer + phone |
+| AM-09 | Anyone else signed in has no Dashboard item (in `admin.spec.mjs`) | Computer + phone |
 
 ### Plans saved to the account
 
@@ -349,7 +363,7 @@ All browser tests run on a fixed date (Monday 2 March 2026), never touch the rea
 
 | ID | What is checked | Runs on |
 |---|---|---|
-| AC-17 | Guests never call the database for plans | Computer + phone |
+| AC-17 | Guests never call the database for plans (the only call is the anonymous usage count, feature names only) | Computer + phone |
 
 ## Together: groups and accountability partners
 `tests/together.spec.mjs` · two readers on two devices, stand-in database
@@ -455,11 +469,11 @@ All browser tests run on a fixed date (Monday 2 March 2026), never touch the rea
 | LV-07 | The members-only story table exists | Computer, live site |
 
 ## Database privacy rules
-`tests/database/run.sh` + `rls-tests.sql` · runs `supabase/schema.sql` and `supabase/members-content.sql` on a throw-away Postgres with a stand-in for Supabase’s roles, sign-in and storage (`supabase-shim.sql`), with Supabase’s default grants. 76 checks in all; `npm run test:db`.
+`tests/database/run.sh` + `rls-tests.sql` · runs `supabase/schema.sql`, `supabase/members-content.sql` and `supabase/admin-dashboard.sql` on a throw-away Postgres with a stand-in for Supabase’s roles, sign-in and storage (`supabase-shim.sql`), with Supabase’s default grants. 89 checks in all; `npm run test:db`.
 
 | ID | What is checked | Runs on |
 |---|---|---|
-| DB-00 | The setup scripts run cleanly, and running them a second time is safe | Database |
+| DB-00 | The setup scripts (including the dashboard one) run cleanly, and running them a second time is safe | Database |
 | DB-01 | A reader can save plans and sees them (the owner is filled in from the sign-in) | Database |
 | DB-02 | A reader cannot save a plan under someone else’s account | Database |
 | DB-03 | Another reader cannot see, change, delete or take over someone’s plans | Database |
@@ -477,7 +491,8 @@ All browser tests run on a fixed date (Monday 2 March 2026), never touch the rea
 | DB-15 | Visitors can’t call the group, partner or delete-account functions or read progress | Database |
 | DB-16 | The members-only story is readable when signed in, not by visitors, and can’t be changed through the website | Database |
 | DB-17 | The daily keep-alive call works without signing in; the heartbeat table can’t be read | Database |
-| DB-18 | Delete my account removes the account, plans, progress, owned groups and partner links, keeps messages without the link, and leaves others alone | Database |
+| DB-18 | Delete my account removes the account, plans, progress, owned groups and partner links, keeps messages without the link, removes the reader’s active-day records, and leaves others alone | Database |
+| DB-19 | Owner dashboard: only an account in `app_admins` gets `admin_stats()`; visitors and readers can’t read or write the counts or make themselves admin; `log_use()` keeps daily totals only, ignores unknown names and the owner’s own use, and notes active days for signed-in readers only | Database |
 
 ## Not covered by these tests
 

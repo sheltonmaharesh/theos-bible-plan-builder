@@ -245,6 +245,7 @@ function setBuilderMode(){if($('quickBox'))$('quickBox').hidden=!!editing;
   if(ed)$('editNote').textContent=editing.n?`You have read ${editing.n} of ${editing.tot} readings. They stay ticked. Only what you haven’t read yet is planned again with the settings below${editing.started?', starting from the date you choose':''}.`:'Nothing is ticked yet, so the whole plan is made again with the settings below.';
 }
 function applyEdit(){
+  track('plan_edit');
   const old=plans[editing.id];if(!old){editing=null;return}
   const sameCore=Object.keys(F).every(k=>COSMETIC.includes(k)||JSON.stringify(F[k])===JSON.stringify(old.s[k]));
   if(sameCore){old.name=F.name.trim()||old.name;old.s.ver=F.ver;persist(old);editing=null;cur=old.id;show('plan');toast('Plan updated');return}
@@ -271,7 +272,7 @@ function createPlan(){
   const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   plan={id,name:F.name.trim()||autoName(),s:JSON.parse(JSON.stringify(F)),tracks:last.tracks,portions:P,skipped:[],pc,end:P[P.length-1].d,total:last.total,created:T0(),u:Date.now()};
   const firstAsk=!LS.get('brp.giveFirst',0)&&!LS.get('brp.giveNever',0);if(firstAsk)LS.set('brp.angelDay',T0());
-  plans[id]=plan;cur=id;persist(plan);navSel='today';show('plan');window.scrollTo(0,0);toast('Plan created');
+  plans[id]=plan;cur=id;persist(plan);track('plan_create');if(quickMatch(F)>=0)track('plan_quick');if(isStory(F))track('plan_story');navSel='today';show('plan');window.scrollTo(0,0);toast('Plan created');
   if(firstAsk){LS.set('brp.giveFirst',1);setTimeout(()=>{if($('giveBox').hidden)openGive(true)},1800)}
 }
 
@@ -371,7 +372,7 @@ function renderAcct(){const l=$('navAcctL');if(l)l.textContent=me?'Account':'Sig
 // Signed in, the Account tab opens a small menu (settings, download, contact, and a clear Sign out)
 // instead of jumping straight to the Account page. Arrow keys move, Escape or Tab closes it.
 const NARROW=matchMedia('(max-width:860px)');
-const amItems=()=>[...document.querySelectorAll('#amList [role=menuitem]')];
+const amItems=()=>[...document.querySelectorAll('#amList [role=menuitem]:not([hidden])')];
 const amIsOpen=()=>{const m=$('acctMenu');return !!m&&!m.hidden};
 function amPlace(){
   const m=$('acctMenu'),r=$('navAcct').getBoundingClientRect(),vw=document.documentElement.clientWidth;
@@ -383,7 +384,7 @@ function amPlace(){
 function amShow(focus=0){
   if(!me)return;const md=me.user_metadata||{},nm=[md.first_name,md.last_name].filter(Boolean).join(' ');
   $('amName').textContent=nm||me.email||'';$('amEmail').textContent=nm?(me.email||''):'';$('amEmail').hidden=!nm;
-  $('acctMenu').hidden=false;$('navAcct').setAttribute('aria-expanded','true');amPlace();
+  $('amAdmin').hidden=!isAdmin;  $('acctMenu').hidden=false;$('navAcct').setAttribute('aria-expanded','true');amPlace();
   const it=amItems();if(focus!=null&&it.length)it[(focus+it.length)%it.length].focus();
 }
 function amHide(back){const m=$('acctMenu');if(!m||m.hidden)return;m.hidden=true;const b=$('navAcct');if(b&&me)b.setAttribute('aria-expanded','false');if(back&&b)b.focus()}
@@ -412,6 +413,7 @@ async function deleteAccount(){
 async function onAuth(session){
   const was=me&&me.id;me=session?session.user:null;
   if((me&&me.id)===was){renderGreet();return}
+  admData=null;checkAdmin();if(me){track('visit');if(DEL)track('visit_de')}
   if(me){guest=false;LS.set('brp.guest',0);adoptAccountTheme();await loadCloud()}
   else{plans=guest?LS.get('brp.plans',{}):{};cur=guest?LS.get('brp.plans.cur',null):null}
   plan=null;view=bootView||'plan';bootView=null;navSel='today';renderAcct();show();guestOffer();handlePending();
@@ -564,12 +566,12 @@ function showLink(title,text,url,code){
 async function rpcOr(name,args){const {data,error}=await sb.rpc(name,args);if(error){toast(friendly(error));return null}return data}
 function friendly(e){const m=String(e&&e.message||'');return /expired|already used/.test(m)?'That invitation has expired or was already used.':/own invitation/.test(m)?'That’s your own invitation link. Send it to your partner instead.':/no group/.test(m)?'There’s no group with that code.':/not signed in/.test(m)?'Please sign in first.':'Something went wrong: '+m}
 async function addPartner(){
-  const c=await rpcOr('create_partner_invite',{});if(!c)return;await publishProgress();tgTab='partners';
+  const c=await rpcOr('create_partner_invite',{});if(!c)return;track('partner_invite');await publishProgress();tgTab='partners';
   showLink('Invite an accountability partner','Send this link to one person you trust (WhatsApp, Signal, email…). When they open it and accept, you both see each other’s progress. The link works once and is valid for 14 days.',appUrl()+'?partner='+c,'');loadTogether();
 }
 async function newGroup(){
   const n=await ask({title:'Create a group',text:'Give your group a name, for example your church, family or Bible study.',input:true,placeholder:'Group name',yes:'Create group'});
-  if(!n)return;const d=await rpcOr('create_group',{p_name:n});if(!d)return;const g=Array.isArray(d)?d[0]:d;await publishProgress();await loadTogether();
+  if(!n)return;const d=await rpcOr('create_group',{p_name:n});if(!d)return;track('group_create');const g=Array.isArray(d)?d[0]:d;await publishProgress();await loadTogether();
   tgTab='groups';openGroup=g.id;renderTogether();
   showLink(`“${n}” is ready`,'Share this link, or the code, with the people you want in the group. Anyone with it can join, so share it only with them.',appUrl()+'?join='+g.code,g.code);
 }
@@ -577,13 +579,13 @@ async function joinByCode(c){
   const {data}=await sb.rpc('peek_group',{p_code:c});const g=data&&data[0];
   if(!g){toast('There’s no group with that code.');return}
   const ok=await ask({title:`Join “${g.name}”?`,text:`${g.members} member${g.members===1?'':'s'} so far. Members see who is in the group and the group’s overall progress. Your plan stays your own.`,yes:'Join group',no:'No thanks'});
-  if(!ok)return;const gid=await rpcOr('join_group',{p_code:c});if(!gid)return;await publishProgress();tgTab='groups';openGroup=gid;await loadTogether();toast(`You joined ${g.name}`);
+  if(!ok)return;const gid=await rpcOr('join_group',{p_code:c});if(!gid)return;track('group_join');await publishProgress();tgTab='groups';openGroup=gid;await loadTogether();toast(`You joined ${g.name}`);
 }
 async function acceptPartner(c){
   const {data:n}=await sb.rpc('peek_partner',{p_code:c});
   if(!n){toast('That partner link has expired or was already used.');return}
   const ok=await ask({title:`${n} invited you`,text:'Become accountability partners? You will see each other’s daily, weekly and overall reading progress. Either of you can stop this at any time.',yes:'Accept',no:'Decline'});
-  if(!ok)return;await publishProgress();const nm=await rpcOr('accept_partner_invite',{p_code:c});if(!nm)return;tgTab='partners';openGroup=null;await loadTogether();toast(`You and ${nm} are now accountability partners`);
+  if(!ok)return;await publishProgress();const nm=await rpcOr('accept_partner_invite',{p_code:c});if(!nm)return;track('partner_accept');tgTab='partners';openGroup=null;await loadTogether();toast(`You and ${nm} are now accountability partners`);
 }
 async function handlePending(){
   const pd=LS.get('brp.pending',null);if(!pd)return;
@@ -610,7 +612,7 @@ const progSetHTML=()=>`<label class="psel" style="display:flex;align-items:cente
 function setProg(m){LS.set('brp.prog',m);if(me&&sb)sb.auth.updateUser({data:{prog:m}}).catch(()=>{});applyProg()}
 function applyProg(){const off=progMode()==='off',b=$('buildSec');if(b)b.hidden=off;const g=$('gBuild');if(g)g.hidden=off;document.querySelectorAll('.gthumb').forEach(x=>x.hidden=off)}
 let angelT=null;
-function angelVisible(){const a=$('angel');if(!a)return;a.hidden=!((me||guest)&&!PAGEV.includes(view));const on=angelOn();$('agBody').hidden=!on;$('agMini').hidden=on;if(!on)$('agBub').hidden=true}
+function angelVisible(){const a=$('angel');if(!a)return;a.hidden=!((me||guest)&&!PAGEV.includes(view)&&view!=='admin');const on=angelOn();$('agBody').hidden=!on;$('agMini').hidden=on;if(!on)$('agBub').hidden=true}
 function pickVerse(kind){
   const recent=LS.get('brp.angelRecent',[]),pool=VERSES.map((v,i)=>i).filter(i=>!kind||VERSES[i][0]===kind);
   let opts=pool.filter(i=>!recent.includes(i));if(!opts.length)opts=pool;
@@ -668,6 +670,7 @@ function reflowUndone(k,from){
   P.sort((a,b)=>a.d-b.d);fixCyc();
 }
 function skipDay(pi){
+  track('skip_day');
   const p=plan.portions[pi],d0=p.d,t=T0();
   if(!plan.skipped.includes(d0))plan.skipped.push(d0);
   if($('skipMode').value==='keep'&&plan.end>Math.max(t,d0)){
@@ -682,10 +685,12 @@ function unskip(dn){
   persist(plan);renderTracker();toast('Skip undone');if(angelOn())angelSay({msg:'Welcome back! Let’s keep reading together.',kind:'word'});
 }
 function restartToday(){
+  track('catch_up');
   const t=T0(),k=plan.portions.findIndex(p=>!done(p)&&p.d<t);if(k<0)return;
   reflowUndone(k,t);persist(plan);renderTracker();toast(`Open readings now start today. You finish ${fmtS(plan.portions[plan.portions.length-1].d)}.`);if(angelOn())angelSay({msg:'A fresh start today. You can do this!',kind:'grace'});
 }
 function spreadOut(){
+  track('catch_up');
   const t=T0();
   if(plan.end<t){toast('Your planned finish date has passed, so use “Restart from today” instead.');return}
   rebalance(plan,Math.max(t,plan.s.start),plan.end);persist(plan);renderTracker();toast(`Open readings spread over the days left. You still finish ${fmtS(plan.end)}.`);if(angelOn())angelSay({msg:'All spread out. A little each day and you’ll still finish on time!',kind:'strength'});
@@ -717,7 +722,7 @@ function stopSpeed(){clearInterval(spTimer);const sec=(Date.now()-spT0)/1000,T=S
   if(spPick==='ps128'&&spW<=400)note+=' Psalm 128 is short and well known, so you may read longer passages a little slower.';
   $('spNote').textContent=note;spW=Math.min(450,Math.max(60,spW));
   $('spStep2').hidden=true;$('spStep3').hidden=false}
-function useSpeed(){LS.set('brp.mywpm',spW);
+function useSpeed(){track('speed_test');LS.set('brp.mywpm',spW);
   if(spFor==='plan'&&plan){plan.s.wpm=spW;plan.s.wv=2;persist(plan);renderTracker();toast(plan.s.pace==='min'?'Reading times updated. To change how much you read each day, use Edit plan.':`Reading times now use your speed: ${spW} words a minute`)}
   else{F.wpm=spW;changed();syncForm();toast(`Your speed is set: ${spW} words a minute`)}
   if(me&&sb)sb.auth.updateUser({data:{wpm:spW}}).then(({data})=>{if(data&&data.user)me=data.user}).catch(()=>{});
@@ -759,6 +764,7 @@ function buildPrint(o){
   const d=$('printDoc');d.className=o.roomy?'roomy':'compact';d.style.setProperty('--pac',acc);d.style.setProperty('--pgold',pac[4]);d.innerHTML=h;
 }
 function doPrint(){
+  track('print');
   const o={mine:document.querySelector('input[name=pTick]:checked').value==='mine',roomy:document.querySelector('input[name=pLay]:checked').value==='roomy',heads:$('pHeads').checked,talk:$('pTalk').checked,name:$('pName').checked};
   buildPrint(o);$('printBox').hidden=true;
   const t0=document.title;document.title=`${plan.name} · Theo’s Bible Plan Builder`;
@@ -881,7 +887,7 @@ function monthHead(k,its){
   return `<h3>${MONL[k%12]} ${Math.floor(k/12)}</h3><span class="mcount">${dn} of ${ps.length} days read</span><span class="mbar"><i style="width:${pc}%"></i></span><span class="mpct">${pc}%</span>`;
 }
 function renderList(){
-  if($('view').value==='cal'){$('list').hidden=true;$('calBox').hidden=false;renderCal();return}
+  if($('view').value==='cal'){track('calendar');$('list').hidden=true;$('calBox').hidden=false;renderCal();return}
   $('list').hidden=false;$('calBox').hidden=true;
   const items=listItems(),groups=new Map(),t=T0();
   for(const it of items){const k=monthKey(it.d);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(it)}
@@ -939,6 +945,7 @@ function renderPlans(){
     :'<p class="small">No plans yet. Create your first one.</p>';
 }
 async function shareApp(){
+  track('share_app');
   const url=location.origin+'/',text='Theo’s Bible plan builder: a free Bible reading plan that fits your life and adapts when you miss a day.';
   try{if(navigator.share){await navigator.share({title:'Theo’s Bible plan builder',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text+' '+url);toast('Link copied. Paste it into WhatsApp, email or anywhere.')}catch(e){toast(url)}
@@ -985,7 +992,7 @@ async function sendFeedback(e){
   const {error}=await sb.from('feedback').insert({name:$('cName').value.trim().slice(0,80)||null,email:email.slice(0,120)||null,topic:$('cTopic').value,message:msg.slice(0,2000),page:prevView,attachments:paths});
   $('cGo').disabled=false;
   if(error)return say('Sorry, your message could not be sent. Please try again later.',1);
-  sendFeedback.t=Date.now();$('cMsg').value='';cFiles=[];renderFiles();
+  sendFeedback.t=Date.now();track('feedback_send');$('cMsg').value='';cFiles=[];renderFiles();
   say('Thank you! Your message has been sent.'+(email?' We may reply to '+email+'.':''));
 }
 let giveAmt=10;
@@ -1034,6 +1041,7 @@ async function setTheme(part,save=true){
   const t={...themeNow(),...part};LS.set('brp.theme',t);applyTheme(t);
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===t.mode));
   document.querySelectorAll('[data-pal]').forEach(b=>{if(b.classList.contains('sw'))b.setAttribute('aria-pressed',b.dataset.pal===t.pal)});
+  if(save)track('theme_change');
   if(save&&me&&sb){try{const {data}=await sb.auth.updateUser({data:{theme:t}});if(data&&data.user)me=data.user}catch(e){}}
 }
 function setLang(l){LS.set('brp.lang',l);if(me&&sb){sb.auth.updateUser({data:{lang:l}}).finally(()=>location.reload())}else location.reload()}
@@ -1067,6 +1075,7 @@ function renderAccount(){
   ${appearanceHTML()}
   <div class="acts" style="margin-top:22px"><button class="btn" id="signOut">${ic('logout')}Sign out</button><button class="btn" id="exportAll">${ic('download')}Download all my data</button><button class="btn" id="toContact">${ic('mail')}Contact & feedback</button><button class="btn" id="acctRead">${ic('route')}How to read the Bible</button><button class="btn" id="acctApp">${ic('book')}About the app</button><button class="btn" id="acctAbout">${ic('heart')}Why I built this</button>${giveOn()?`<button class="btn" id="openGive">${ic('gift')}Give</button>`:''}<a class="btn" href="/privacy.html">${ic('shield')}Privacy notice</a></div>
   <p class="small" style="max-width:720px">Your plans are stored safely in your account. “Download all my data” saves a copy of your name, email and every plan to your device as one file, which you can also use with “Restore from a backup”.</p>
+  <p id="admLinkP" data-noi18n${isAdmin?'':' hidden'}><a href="/admin" data-route class="btn">Dashboard (only you see this)</a></p>
   <div class="danger"><h2>${ic('trash')}Delete account</h2><p class="small">This removes your name, email and every plan and tick for good. Copy a backup first if you want to keep a plan.</p><button class="btn" id="delAcct" style="color:var(--late)">Delete my account</button></div>`;
   $('nameForm').addEventListener('submit',saveName);
   wireAppearance();
@@ -1121,26 +1130,27 @@ async function renderStory(){
 }
 const PAGEV=['contact','about','aboutapp','read'];
 // each page has its own address, so a refresh or a shared link opens the same page
-const ROUTES={'/':'plan','/new':'new','/plans':'plans','/together':'together','/account':'account','/story':'about','/about':'aboutapp','/contact':'contact','/how-to-read':'read'};
-const PATHS={plan:'/',new:'/new',plans:'/plans',together:'/together',account:'/account',about:'/story',aboutapp:'/about',contact:'/contact',read:'/how-to-read'};
+const ROUTES={'/':'plan','/new':'new','/plans':'plans','/together':'together','/account':'account','/story':'about','/about':'aboutapp','/contact':'contact','/how-to-read':'read','/admin':'admin'};
+const PATHS={plan:'/',new:'/new',plans:'/plans',together:'/together',account:'/account',about:'/story',aboutapp:'/about',contact:'/contact',read:'/how-to-read',admin:'/admin'};
 let bootView=ROUTES[location.pathname.replace(/\/+$/,'')||'/']||'plan',popping=false;
-function syncUrl(){if(popping)return;const p=PATHS[view]||'/';if(location.pathname!==p){try{history.pushState(null,'',p+(p==='/'?location.search:''))}catch(e){}}const T_=T({plan:'',new:'New plan',plans:'My plans',together:'Together',account:'Account',about:'Why I built this',aboutapp:'About the app',contact:'Contact & feedback',read:'How to read the Bible'}[view]||'');document.title=(T_?T_+' · ':'')+'Theo’s Bible plan builder'}
+function syncUrl(){if(popping)return;const p=PATHS[view]||'/';if(location.pathname!==p){try{history.pushState(null,'',p+(p==='/'?location.search:''))}catch(e){}}const T_=T({plan:'',new:'New plan',plans:'My plans',together:'Together',account:'Account',about:'Why I built this',aboutapp:'About the app',contact:'Contact & feedback',read:'How to read the Bible',admin:'Dashboard'}[view]||'');document.title=(T_?T_+' · ':'')+'Theo’s Bible plan builder'}
 document.addEventListener('click',e=>{const l=e.target.closest('a[data-route]');if(!l||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();show(ROUTES[l.getAttribute('href')]||'plan');window.scrollTo(0,0)});
 window.addEventListener('popstate',()=>{popping=true;try{show(ROUTES[location.pathname.replace(/\/+$/,'')||'/']||'plan')}finally{popping=false}window.scrollTo(0,0)});
 function show(v){
   if(v&&v!==view){if(!PAGEV.includes(view))prevView=view;view=v}
+  if(view!=='admin')track('page_'+view);
   $('loading').hidden=true;$('siteFoot').hidden=false;$('footGive').hidden=!giveOn();
   const signedOut=!me&&!guest;
   $('contactView').hidden=view!=='contact';$('aboutView').hidden=view!=='about';$('appView').hidden=view!=='aboutapp';$('readView').hidden=view!=='read';
-  if(PAGEV.includes(view)){angelVisible();$('auth').hidden=true;$('tabs').hidden=signedOut;['builder','tracker','plansView','acctView','groupsView'].forEach(id=>$(id).hidden=true);if(view==='contact')renderContact();if(view==='read')initRead();if(view==='about')renderStory();markNav();syncUrl();return}
+  if(PAGEV.includes(view)){angelVisible();$('auth').hidden=true;$('tabs').hidden=signedOut;['builder','tracker','plansView','acctView','groupsView','adminView'].forEach(id=>$(id).hidden=true);if(view==='contact')renderContact();if(view==='read')initRead();if(view==='about')renderStory();markNav();syncUrl();return}
   const out=signedOut;$('auth').hidden=!out;$('tabs').hidden=out;if(out){$('angel').hidden=true}
   for(const p of Object.values(plans))if(p&&p.s&&p.s.wpm===200&&p.s.pace==='span'&&!p.s.wv){p.s.wpm=150;p.s.wv=2}
   plan=cur&&plans[cur]?plans[cur]:null;syncAutoPal();
   if(!out&&view==='plan'&&!plan)view=Object.keys(plans).length?'plans':'new';
   if(!out&&LS.get('brp.pick',null)!==null)view='new';
-  $('builder').hidden=out||view!=='new';$('tracker').hidden=out||view!=='plan';$('plansView').hidden=out||view!=='plans';$('acctView').hidden=out||view!=='account';$('groupsView').hidden=out||view!=='together';
+  $('builder').hidden=out||view!=='new';$('tracker').hidden=out||view!=='plan';$('plansView').hidden=out||view!=='plans';$('acctView').hidden=out||view!=='account';$('groupsView').hidden=out||view!=='together';$('adminView').hidden=out||view!=='admin';
   if(out){syncUrl();return}
-  if(view==='plan'){calM=null;renderTracker()}else if(view==='new'){setBuilderMode();syncForm();preview();usePick()}else if(view==='plans')renderPlans();else if(view==='together'){renderTogether();loadTogether()}else renderAccount();
+  if(view==='plan'){calM=null;renderTracker()}else if(view==='new'){setBuilderMode();syncForm();preview();usePick()}else if(view==='plans')renderPlans();else if(view==='together'){renderTogether();loadTogether()}else if(view==='admin')renderAdmin();else renderAccount();
   markNav();renderGreet();angelVisible();if(view==='plan')angelDaily();syncUrl();
 }
 function renderSwitch(){
@@ -1202,7 +1212,7 @@ function renderGroupBuild(){const box=$('gBuild');if(!box||!openGroup)return;app
 function renderTracker(){renderHero();renderToday();renderBuild();renderList();renderSel();renderSwitch();setSave(me?saveMode:'browser')}
 
 function tick(pi,ri,on){
-  const p=plan.portions[pi];if(!p)return;const f0=buildFrac(),l0=lampCalc().cur;p.x[ri]=on?T0():0;persist(plan);if(on){maybeAskGive();angelAfterTick(pi)}
+  const p=plan.portions[pi];if(!p)return;const f0=buildFrac(),l0=lampCalc().cur;p.x[ri]=on?T0():0;persist(plan);if(on){track('tick');maybeAskGive();angelAfterTick(pi)}
   renderHero();renderToday();renderBuild();
   if(on){const l1=lampCalc().cur,m=LAMP_MS.find(([n])=>l0<n&&l1>=n);if(m)setTimeout(()=>toast(T(m[1])),1400)}
   if(on&&progMode()!=='off'){const b=BUILDS[buildKind()],f1=buildFrac(),m=b.ms.filter(x=>f0+1e-9<x[0]&&f1+1e-9>=x[0]).pop();if(m)setTimeout(()=>toast(`${T(m[1])} · ${bref(m[2])}`),700)}
@@ -1238,6 +1248,7 @@ function restoreFrom(txt){
   const list=parseBackups(txt);
   if(!list){$('restoreErr').textContent='That doesn’t look like a backup from this planner. Choose the .json backup file, or paste the whole backup text.';$('restoreErr').hidden=false;return}
   for(const p of list){plans[p.id]=p;persist(p)}
+  track('backup_restore');
   cur=list[0].id;$('restoreBox').hidden=true;navSel='today';show(list.length>1?'plans':'plan');window.scrollTo(0,0);
   toast(list.length>1?`${list.length} plans restored`:'Plan restored');
 }
@@ -1249,11 +1260,11 @@ function bind(){
   document.addEventListener('click',e=>{
     if(amIsOpen()&&!e.target.closest('#navAcct'))amHide();
     const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
-    if(ds.binfo!=null){if(HOVER.matches&&b.closest('.shelf'))return;bookInfo(+ds.binfo);return}
+    if(ds.binfo!=null){if(HOVER.matches&&b.closest('.shelf'))return;track('book_info');bookInfo(+ds.binfo);return}
     if(b.id==='bxX'){bookInfoClose();return}
     if(ds.atab){authTab(ds.atab);return}
     if(ds.amt!=null){giveAmt=+ds.amt;drawQR();return}
-    if(b.id==='agBody'){if($('agBub').hidden)angelSay({});else angelSay({kind:Math.random()<.5?'word':'strength'});return}
+    if(b.id==='agBody'){track('angel_tap');if($('agBub').hidden)angelSay({});else angelSay({kind:Math.random()<.5?'word':'strength'});return}
     if(b.id==='agMore'){angelSay({});return}
     if(b.id==='agX'){$('agBub').hidden=true;$('angel').className='angel m-happy';return}
     if(b.id==='agHide'){LS.set('brp.angelOff',1);angelVisible();toast('The angel is resting. Tap the little halo in the corner to bring it back.');return}
@@ -1307,14 +1318,15 @@ function bind(){
       case 'showOpen':$('filter').value='open';$('view').value='list';renderList();$('list').scrollIntoView({behavior:'smooth'});break;
       case 'calPrev':calM--;renderCal();break;
       case 'calNext':calM++;renderCal();break;
-      case 'copyBtn':try{navigator.clipboard.writeText(planText()).then(()=>toast('Plan copied. Paste it into a sheet or a note.'),()=>toast('Copying was blocked here.'))}catch(_){toast('Copying was blocked here.')}break;
-      case 'csvBtn':{const rows=[['Date','Day','Readings','Minutes','Done']].concat(plan.portions.map((p,i)=>[isoOf(p.d),i+1,p.r.map(r=>(plan.tracks.length>1?plan.tracks[r[0]]+': ':'')+readingLabel(r)).join(' | '),mins(p),done(p)?'yes':'']));
+      case 'copyBtn':track('export_plan');try{navigator.clipboard.writeText(planText()).then(()=>toast('Plan copied. Paste it into a sheet or a note.'),()=>toast('Copying was blocked here.'))}catch(_){toast('Copying was blocked here.')}break;
+      case 'csvBtn':{track('export_plan');const rows=[['Date','Day','Readings','Minutes','Done']].concat(plan.portions.map((p,i)=>[isoOf(p.d),i+1,p.r.map(r=>(plan.tracks.length>1?plan.tracks[r[0]]+': ':'')+readingLabel(r)).join(' | '),mins(p),done(p)?'yes':'']));
         const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
         const el=document.createElement('a');el.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));el.download=(plan.name.replace(/[^\w \-]+/g,'').trim().slice(0,60)||'bible-plan')+'.csv';document.body.appendChild(el);el.click();el.remove();break}
       case 'seePlans':$('plansIntro').scrollIntoView({behavior:'smooth'});break;
       case 'aGuest':guest=true;LS.set('brp.guest',1);plans=LS.get('brp.plans',{});cur=LS.get('brp.plans.cur',null);renderAcct();show('plan');window.scrollTo(0,0);break;
       case 'toAuth':guest=false;LS.set('brp.guest',0);plan=null;renderAcct();show();window.scrollTo(0,0);break;
       case 'signOut':case 'amOut':sb.auth.signOut();break;
+      case 'amAdmin':show('admin');window.scrollTo(0,0);break;
       case 'amSettings':navGo('account');window.scrollTo(0,0);break;
       case 'addPartner':addPartner();break;
       case 'newGroup':newGroup();break;
@@ -1369,7 +1381,7 @@ function bind(){
       case 'restoreCancel':$('restoreBox').hidden=true;break;
       case 'restoreGo':restoreFrom($('restoreTxt').value);break;
       case 'dlBackup':download(`${fileSafe(plan.name)} backup ${isoOf(T0())}.json`,JSON.stringify({brp:1,app:'Theo’s Bible plan builder',saved:new Date().toISOString(),plan}),'application/json');toast('Backup downloaded. Keep the file somewhere safe.');break;
-      case 'exportAll':case 'amExport':{const md=me&&me.user_metadata||{};
+      case 'exportAll':case 'amExport':{track('backup_download');const md=me&&me.user_metadata||{};
         download(`Theos Bible plans ${isoOf(T0())}.json`,JSON.stringify({brp:1,app:'Theo’s Bible plan builder',saved:new Date().toISOString(),account:me?{email:me.email,first_name:md.first_name||'',last_name:md.last_name||''}:null,plans:Object.values(plans)},null,1),'application/json');
         toast('All your data downloaded.');break}
       case 'editPlan':startEdit(plan.id);break;
@@ -1439,12 +1451,13 @@ async function boot(){
   readLinkParams();buildForm();bind();authTab('in');
   if(!window.supabase){$('loadMsg').textContent='The sign-in service could not be loaded. Please check your connection and reload.';return}
   sb=window.supabase.createClient(SB_URL,SB_KEY);
+  setTimeout(flushTrack,1500);
   sb.auth.onAuthStateChange((ev,session)=>{
     if(ev==='PASSWORD_RECOVERY'){$('pwBox').hidden=false;$('nPw').focus()}
     setTimeout(()=>onAuth(session),0);
   });
   const {data}=await sb.auth.getSession();
-  if(!data.session){plans=guest?LS.get('brp.plans',{}):{};cur=guest?LS.get('brp.plans.cur',null):null;renderAcct();const bv=bootView;if(guest||PAGEV.includes(bv)){bootView=null;show(bv||'plan')}else show('plan');handlePending()}
+  if(!data.session){track('visit');if(DEL)track('visit_de');plans=guest?LS.get('brp.plans',{}):{};cur=guest?LS.get('brp.plans.cur',null):null;renderAcct();const bv=bootView;if(guest||PAGEV.includes(bv)){bootView=null;show(bv||'plan')}else show('plan');handlePending()}
   window.addEventListener('online',pushDirty);
 }
 boot();

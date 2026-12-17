@@ -188,6 +188,35 @@ select t.ok('DB-17', public.keep_alive() is not null, 'the daily keep-alive call
 select t.ok('DB-17', t.n('select * from public.heartbeat') = 0, 'the heartbeat table itself is not readable');
 reset role;
 
+-- ---------- owner dashboard and usage counts (supabase/admin-dashboard.sql) ----------
+insert into public.app_admins (user_id) values (:ben);
+set role anon; select set_config('request.jwt.claim.sub', '', false);
+select t.throws('DB-19', 'select public.admin_stats()', 'permission denied', 'visitors cannot get the dashboard numbers');
+select t.throws('DB-19', 'select * from public.usage_daily', 'permission denied', 'visitors cannot read the usage counts');
+select t.throws('DB-19', 'select * from public.app_admins', 'permission denied', 'visitors cannot see who is admin');
+select public.log_use(array['visit','page_read','not_a_feature']);
+reset role;
+select set_config('request.jwt.claim.sub', :cy, false); set role authenticated;
+select t.ok('DB-19', public.is_app_admin() = false, 'a reader who is not the owner is not admin');
+select t.throws('DB-19', 'select public.admin_stats()', 'admins only', 'a signed-in reader who is not the owner gets no numbers');
+select t.throws('DB-19', 'select * from public.active_days', 'permission denied', 'readers cannot read the active-day records');
+select t.throws('DB-19', format('insert into public.app_admins (user_id) values (%L)', :cy), 'permission denied', 'readers cannot make themselves admin');
+select t.throws('DB-19', 'insert into public.usage_daily (day, feature, n) values (current_date, ''tick'', 999)', 'permission denied', 'readers cannot write counts directly');
+select public.log_use(array['visit','tick','tick']);
+reset role;
+select set_config('request.jwt.claim.sub', :ann, false); set role authenticated;
+select public.log_use(array['visit']);
+reset role;
+select set_config('request.jwt.claim.sub', :ben, false); set role authenticated;
+select t.ok('DB-19', public.is_app_admin(), 'the owner is admin');
+select public.log_use(array['visit','print']);
+select t.ok('DB-19', (public.admin_stats()->'users'->>'total')::int = 3, 'the owner gets the numbers');
+reset role;
+select t.ok('DB-19', (select n from public.usage_daily where feature = 'visit_guest') = 1 and (select n from public.usage_daily where feature = 'visit') = 2
+  and (select n from public.usage_daily where feature = 'tick') = 1, 'counts are daily totals: guest and signed-in visits apart, a repeated name counted once');
+select t.ok('DB-19', not exists (select 1 from public.usage_daily where feature in ('not_a_feature','print')), 'unknown names and the owner''s own use are not counted');
+select t.ok('DB-19', (select count(*) from public.active_days) = 2 and not exists (select 1 from public.active_days where user_id = :ben), 'active days are noted for signed-in readers only, not for the owner');
+
 -- ---------- delete my account ----------
 select set_config('request.jwt.claim.sub', :ann, false); set role authenticated;
 select public.create_group('Ann group');
@@ -201,6 +230,7 @@ select t.ok('DB-18', (select count(*) from public.progress where user_id = :ann)
 select t.ok('DB-18', (select count(*) from public.groups) = 0, 'and groups the reader owned');
 select t.ok('DB-18', (select count(*) from public.partner_invites) = 0, 'and partner links');
 select t.ok('DB-18', (select user_id is null from public.feedback where message = 'From Ann''s account'), 'messages stay, without the link to the account');
+select t.ok('DB-18', (select count(*) from public.active_days where user_id = :ann) = 0, 'and the days the reader opened the planner');
 select t.ok('DB-18', (select count(*) from public.plans where user_id = :ben) = 1, 'other readers'' plans are untouched');
 
 -- ---------- report ----------
