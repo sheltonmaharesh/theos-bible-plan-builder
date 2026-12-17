@@ -2,6 +2,19 @@
 // (hover tooltip on computers, tap pop-up on phones).
 import { test, expect, open, startAsGuest, isPhone } from './fixtures.mjs';
 
+/**
+ * Rest the mouse on a book. The tooltip hides itself whenever the page scrolls (as it should),
+ * so first bring the book into view and wait until the page has stopped scrolling, as a person would.
+ */
+async function hoverBook(page, locator) {
+  await locator.scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => new Promise((ok) => {
+    const y = scrollY;
+    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => ok(scrollY === y), 120)));
+  }));
+  await locator.hover();
+}
+
 test.describe('How to read the Bible', () => {
   test('HR-01 opens on "I’m new to faith in Jesus" with the exploring path hidden', async ({ page }) => {
     await open(page, '/how-to-read');
@@ -81,7 +94,7 @@ test.describe('Book info on a computer (hover)', () => {
 
   test('BI-01 resting the pointer on a book chip shows its author and summary', async ({ page }) => {
     await startAsGuest(page);
-    await page.locator('#books .bk[data-book="42"]').hover(); // John
+    await hoverBook(page, page.locator('#books .bk[data-book="42"]')); // John
     const tip = page.locator('#bookTip');
     await expect(tip).toBeVisible();
     await expect(tip).toContainText('John');
@@ -91,7 +104,7 @@ test.describe('Book info on a computer (hover)', () => {
 
   test('BI-02 moving the pointer away hides the tooltip', async ({ page }) => {
     await startAsGuest(page);
-    await page.locator('#books .bk[data-book="0"]').hover();
+    await hoverBook(page, page.locator('#books .bk[data-book="0"]'));
     await expect(page.locator('#bookTip')).toBeVisible();
     await page.locator('#bTitle').hover();
     await expect(page.locator('#bookTip')).toBeHidden();
@@ -99,7 +112,7 @@ test.describe('Book info on a computer (hover)', () => {
 
   test('BI-03 hovering a book does not change the selection', async ({ page }) => {
     await startAsGuest(page);
-    await page.locator('#books .bk[data-book="0"]').hover();
+    await hoverBook(page, page.locator('#books .bk[data-book="0"]'));
     await expect(page.locator('#bookTip')).toBeVisible();
     await expect(page.locator('#bookCount')).toContainText('66 of 66 books');
   });
@@ -107,7 +120,7 @@ test.describe('Book info on a computer (hover)', () => {
   test('BI-04 the tooltip stays inside the window, also for the last book', async ({ page }) => {
     await startAsGuest(page);
     for (const b of ['0', '65']) {
-      await page.locator(`#books .bk[data-book="${b}"]`).hover();
+      await hoverBook(page, page.locator(`#books .bk[data-book="${b}"]`));
       const tip = page.locator('#bookTip');
       await expect(tip).toBeVisible();
       const box = await tip.boundingBox();
@@ -124,8 +137,7 @@ test.describe('Book info on a computer (hover)', () => {
     await open(page, '/how-to-read');
     await page.locator('[data-rtrack=explore]').click();
     const spine = page.locator('.shelf .sp button').nth(18); // Psalms
-    await spine.scrollIntoViewIfNeeded();
-    await spine.hover();
+    await hoverBook(page, spine);
     await expect(page.locator('#bookTip')).toBeVisible();
     await expect(page.locator('#bookTip')).toContainText('Psalms');
   });

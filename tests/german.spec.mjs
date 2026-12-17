@@ -80,7 +80,10 @@ test.describe('German pages', () => {
   test('L-08 German book info tooltip says "Verfasser"', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === 'phone', 'computers only');
     await startAsGuest(page);
-    await page.locator('#books .bk[data-book="42"]').hover();
+    const john = page.locator('#books .bk[data-book="42"]');
+    await john.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(400); // let the page stop scrolling; the tooltip hides on scroll
+    await john.hover();
     await expect(page.locator('#bookTip')).toContainText('Verfasser');
     await expect(page.locator('#bookTip')).toContainText('Johannes');
   });
