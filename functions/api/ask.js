@@ -11,11 +11,11 @@
 //   - no worldly advice (money, medical, legal, political ...): point back to Scripture and the church
 // Needs a Workers AI binding called AI (Pages > Settings > Bindings).
 
-const MODEL = '@cf/google/gemma-4-26b-a4b-it';
+const MODEL = '@cf/meta/llama-3.1-8b-instruct-fp8-fast'; // small and fast; about 0.02 cents a question
 const SB_URL = 'https://zexpezpcexmlfkikbyjl.supabase.co';
 const SB_KEY = 'sb_publishable_19wO-fPOGZYB_mT85PXbGQ_9jCTFwL2'; // public key, same as the page
-const FALLBACK = '@cf/meta/llama-3.1-8b-instruct-fp8-fast'; // only if the main model fails
-const MAX_Q = 300, MAX_SEGS = 6, MAX_CHAPTERS = 4, MAX_CHARS = 14000;
+const FALLBACK = '@cf/google/gemma-3-12b-it'; // only if the main model fails
+const MAX_Q = 300, MAX_SEGS = 6, MAX_CHAPTERS = 4, MAX_CHARS = 9000; // a long reading is shortened, so answers stay quick
 
 const BOOKS_EN = ['Genesis','Exodus','Leviticus','Numbers','Deuteronomy','Joshua','Judges','Ruth','1 Samuel','2 Samuel','1 Kings','2 Kings','1 Chronicles','2 Chronicles','Ezra','Nehemiah','Esther','Job','Psalms','Proverbs','Ecclesiastes','Song of Solomon','Isaiah','Jeremiah','Lamentations','Ezekiel','Daniel','Hosea','Joel','Amos','Obadiah','Jonah','Micah','Nahum','Habakkuk','Zephaniah','Haggai','Zechariah','Malachi','Matthew','Mark','Luke','John','Acts','Romans','1 Corinthians','2 Corinthians','Galatians','Ephesians','Philippians','Colossians','1 Thessalonians','2 Thessalonians','1 Timothy','2 Timothy','Titus','Philemon','Hebrews','James','1 Peter','2 Peter','1 John','2 John','3 John','Jude','Revelation'];
 const BOOKS_DE = ['1. Mose','2. Mose','3. Mose','4. Mose','5. Mose','Josua','Richter','Rut','1. Samuel','2. Samuel','1. Könige','2. Könige','1. Chronik','2. Chronik','Esra','Nehemia','Ester','Hiob','Psalm','Sprüche','Prediger','Hoheslied','Jesaja','Jeremia','Klagelieder','Hesekiel','Daniel','Hosea','Joel','Amos','Obadja','Jona','Micha','Nahum','Habakuk','Zefanja','Haggai','Sacharja','Maleachi','Matthäus','Markus','Lukas','Johannes','Apostelgeschichte','Römer','1. Korinther','2. Korinther','Galater','Epheser','Philipper','Kolosser','1. Thessalonicher','2. Thessalonicher','1. Timotheus','2. Timotheus','Titus','Philemon','Hebräer','Jakobus','1. Petrus','2. Petrus','1. Johannes','2. Johannes','3. Johannes','Judas','Offenbarung'];
@@ -29,6 +29,8 @@ Rules:
 - If someone seems in danger or wants to hurt themselves, tell them to contact local emergency services or someone they trust right now, and share one comforting verse.
 - Where Christians honestly disagree, say so briefly instead of taking a side.
 - If you are not sure, say "I'm not sure" and point to the passage to read.
+- When you quote a verse, use the King James Version wording (from the passage when one is given). If you are not sure of the exact words, give only the reference, without quotation marks.
+- If the reader asks who you are or what you can do, answer in 2 short sentences: you are Theora, an AI helper that answers questions about the Bible and today's reading, simply and from Scripture, with one practical step; then suggest one example question. Do not preach in that answer.
 - Write in English. No headings, no lists, no markdown.`,
   de: `Du bist Theora, eine freundliche Helferin in einer Bibel-Lese-App. Beantworte die Frage nur aus der Bibel.
 Regeln:
@@ -38,6 +40,8 @@ Regeln:
 - Wenn jemand in Gefahr scheint oder sich etwas antun will, sage, dass er sich sofort an den Notruf (112) oder die Telefonseelsorge (0800 111 0 111) oder eine Vertrauensperson wenden soll, und nenne einen tröstenden Vers.
 - Wo Christen ehrlich unterschiedlich denken, sage das kurz, statt Partei zu ergreifen.
 - Wenn du unsicher bist, sage "Da bin ich mir nicht sicher" und nenne den Abschnitt zum Nachlesen.
+- Wenn du einen Vers zitierst, nimm den Wortlaut der Lutherbibel 1912 (aus dem Abschnitt, wenn einer mitgegeben ist). Wenn du den genauen Wortlaut nicht sicher weißt, nenne nur die Stelle, ohne Anführungszeichen.
+- Wenn jemand fragt, wer du bist oder was du kannst, antworte in 2 kurzen Sätzen: du bist Theora, eine KI-Helferin, die Fragen zur Bibel und zur heutigen Lesung einfach und aus der Schrift beantwortet, mit einem praktischen Schritt; dann schlage eine Beispielfrage vor. Predige in dieser Antwort nicht.
 - Schreibe auf Deutsch. Keine Überschriften, keine Listen, kein Markdown.`
 };
 
@@ -115,13 +119,11 @@ export async function onRequestPost({request, env}) {
       : `Passage (${ref || 'reading'}, KJV)${p.cut ? ', shortened' : ''}:\n${p.text}\n\nQuestion: ${q}`)
     : (lang === 'de' ? `Frage: ${q}` : `Question: ${q}`);
 
-  // Try the main model; if it fails or gives no text, try once more with older parameter names,
-  // then a small fallback model. Each failure is logged (Pages > deployment > Functions > Real-time logs).
+  // Try the main model; if it fails or gives no text, try the fallback model. Each failure is logged (Pages > deployment > Functions > Real-time logs).
   const messages = [{role: 'system', content: RULES[lang]}, {role: 'user', content: user}];
   const attempts = [
-    [MODEL, {messages, max_completion_tokens: 800, temperature: 0.3}],
-    [MODEL, {messages, max_tokens: 800, temperature: 0.3}],
-    [FALLBACK, {messages, max_tokens: 500, temperature: 0.3}],
+    [MODEL, {messages, max_tokens: 300, temperature: 0.3}],
+    [FALLBACK, {messages, max_tokens: 300, temperature: 0.3}],
   ];
   let answer = '', why = [];
   for (const [model, input] of attempts) {

@@ -17,7 +17,7 @@ Build a Bible reading plan that fits your life, then tick it off day by day.
 - **Print or save as PDF:** a printable plan with a tick box for every reading.
 - **How to read the Bible** (`/how-to-read`): first steps for new believers, a welcoming path for people exploring from another faith or none, and illustrated study methods (SOAP, REAP, 5W, verse mapping).
 - **About the app** and **Why I built this** (the **About us** button in the header): how the planner works, and the story behind it.
-- **Ask Theora:** signed-in readers can ask short questions about a reading or the Bible. An open model (Gemma 4) on the site’s own Cloudflare account answers simply, from the Bible text (KJV / Luther 1912), with one practical step and an AI note; 10 questions a day per reader.
+- **Ask Theora:** signed-in readers can ask short questions about a reading or the Bible. An open model (Llama 3.1 8B) on the site’s own Cloudflare account answers simply, from the Bible text (KJV / Luther 1912), with one practical step and an AI note; 10 questions a day per reader.
 - **Accounts:** sign up with name and email; plans and every tick are saved online and work on any device. Show-password eye button, password reset. Download your data or delete your account at any time.
 
 ## Documentation

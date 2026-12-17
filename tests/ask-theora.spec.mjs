@@ -130,10 +130,12 @@ test.describe('Ask Theora on the server', () => {
     s.done();
     expect(r).toEqual({ status: 200, body: { answer: 'God made all things (Genesis 1:1). Try this: thank him today.', left: 9 } });
     expect(s.seen.supabase).toEqual([{ url: 'https://zexpezpcexmlfkikbyjl.supabase.co/rest/v1/rpc/ask_take', auth: 'Bearer tok-0123456789abcdefghij' }]);
-    expect(s.seen.model).toBe('@cf/google/gemma-4-26b-a4b-it');
+    expect(s.seen.model).toBe('@cf/meta/llama-3.1-8b-instruct-fp8-fast');
     const [sys, user] = s.seen.input.messages;
     expect(sys.content).toContain('from the Bible only');
     expect(sys.content).toContain('worldly advice');
+    expect(sys.content).toContain('King James Version wording');
+    expect(sys.content).toContain('who you are or what you can do');
     expect(user.content).toContain('Genesis 1:1 In the beginning God created the heaven and the earth.');
     expect(user.content).toContain('Genesis 1:31 ');
     expect(user.content).toContain('Question: Who made the world?');
@@ -156,9 +158,9 @@ test.describe('Ask Theora on the server', () => {
     const mk = (fail) => ({ ASSETS: { fetch: async () => new Response('[]') }, AI: { run: async (m) => { used.push(m); if (fail(m)) throw new Error('model unavailable'); return { response: 'Fallback answer (John 3:16).' }; } } });
     const ask = (env) => onRequestPost({ request: new Request('https://x.test/api/ask', { method: 'POST', headers: { authorization: 'Bearer tok-0123456789abcdefghij' }, body: JSON.stringify({ q: 'What is love?' }) }), env }).then(async (r) => ({ status: r.status, body: await r.json() }));
     try {
-      const ok = await ask(mk((m) => m.includes('gemma')));
+      const ok = await ask(mk((m) => m.includes('llama')));
       expect(ok).toEqual({ status: 200, body: { answer: 'Fallback answer (John 3:16).', left: 5 } });
-      expect(used).toEqual(['@cf/google/gemma-4-26b-a4b-it', '@cf/google/gemma-4-26b-a4b-it', '@cf/meta/llama-3.1-8b-instruct-fp8-fast']);
+      expect(used).toEqual(['@cf/meta/llama-3.1-8b-instruct-fp8-fast', '@cf/google/gemma-3-12b-it']);
       const bad = await ask(mk(() => true));
       expect(bad.status).toBe(503);
       expect(bad.body.error).toBe('busy');
