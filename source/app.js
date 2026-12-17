@@ -841,7 +841,7 @@ function renderSel(){}
 // ---------- views & navigation ----------
 let view='plan',navSel='today';
 const NAV_OF={plan:null,new:'plans',plans:'plans',account:'account',together:'together',contact:null};
-function markNav(){const k=view==='plan'?navSel:NAV_OF[view];document.querySelectorAll('[data-nav]').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===k?'page':'false'))}
+function markNav(){const tr=$('topRead');if(tr)tr.setAttribute('aria-current',view==='read'?'page':'false');const k=view==='plan'?navSel:NAV_OF[view];document.querySelectorAll('[data-nav]').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===k?'page':'false'))}
 function firstName(){return me&&me.user_metadata&&String(me.user_metadata.first_name||'').trim()}
 function renderGreet(){
   const h=new Date().getHours(),g=h<12?'Good morning':h<18?'Good afternoon':'Good evening',n=firstName();
