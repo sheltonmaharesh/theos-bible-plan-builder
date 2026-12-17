@@ -13,6 +13,9 @@ export const test = base.extend({
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.route(/supabase\.co/, (r) => r.abort());
+    // The Cloudflare Turnstile script loads from an external host and rejects the
+    // localhost test origin; block it so it never loads (prod serves it normally).
+    await page.route(/challenges\.cloudflare\.com/, (r) => r.abort());
     await page.clock.setFixedTime(TODAY);
     // Only the first load gets the language; a later switch with the EN/DE button must stick.
     await page.addInitScript((l) => {
@@ -77,6 +80,7 @@ export async function newDevice(browser, testInfo, lang = 'en') {
   const ctx = await browser.newContext({ baseURL: u.baseURL, viewport: u.viewport, userAgent: u.userAgent,
     deviceScaleFactor: u.deviceScaleFactor, isMobile: u.isMobile, hasTouch: u.hasTouch });
   await ctx.route(/supabase\.co/, (r) => r.abort());
+  await ctx.route(/challenges\.cloudflare\.com/, (r) => r.abort());
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
