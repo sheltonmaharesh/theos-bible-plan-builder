@@ -8,6 +8,7 @@ How to set the site up, keep it running, update it and back it up.
 
 1. Create a project at supabase.com in the region **Central EU (Frankfurt)**. Turn on “Enable Data API” and “Enable RLS on new tables automatically”. Keep the database password in a password manager.
 2. **SQL Editor → New query**: paste [`supabase/schema.sql`](../supabase/schema.sql) and click **Run**. It should say “Success. No rows returned”. (If you set up an earlier version, run only the new parts: the *Contact & feedback* block and the *Groups and accountability partners* block.)
+   Then run [`supabase/members-content.sql`](../supabase/members-content.sql) the same way (the table for the members-only “Why I built this” story), and after it the private `members-story.sql` that holds the story text and photo (kept outside this public repository). Check it worked: `npm run test:live` in `tests/` includes LV-07, which fails while the table is missing.
 3. **Authentication → URL Configuration**:
    - **Site URL**: the website address, `https://theorabible.com`
    - **Redirect URLs**: add `https://theorabible.com/**` (and keep `https://theos-bible-plan.pages.dev/**` so sign-ins on the old address and branch previews still work)
@@ -31,6 +32,7 @@ The site is plain files with no build step, so it is served free by Cloudflare P
 
 1. Edit the files in `source/`.
 2. Run `python3 source/build.py` to rebuild `index.html`.
+   Run the tests if you can (`cd tests && npm test`, and `npm run test:db` after a change in `supabase/`); they also run on every pull request. See [tests/README.md](../tests/README.md).
 3. Commit and push to `main`. Cloudflare publishes the new version within a minute or two. Save up changes and push them together: each push is one publish.
 
 The Bible index (`bible-data.json`) only changes if the splitting data is improved: see `source/tools/build_bible_data.py`.

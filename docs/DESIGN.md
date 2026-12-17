@@ -4,8 +4,8 @@
 |---|---|
 | Owner | Shelton Maharesh Sundersingh |
 | Status | Version 1, live as a website with accounts |
-| Last updated | 14 December 2026 |
-| Related | [Architecture](ARCHITECTURE.md) · [Setup and operations](OPERATIONS.md) · [Database setup](../supabase/schema.sql) |
+| Last updated | 17 December 2026 |
+| Related | [Every feature](FEATURES.md) · [Architecture](ARCHITECTURE.md) · [Setup and operations](OPERATIONS.md) · [Database setup](../supabase/schema.sql) · [Test cases](../tests/TEST-CASES.md) |
 
 ## 1. Purpose
 
@@ -31,7 +31,7 @@ The planner then splits the reading into daily portions that end at natural plac
 | Skip and catch up | Skip a day: either push the whole plan back a day, or keep the finish date and spread the rest out. When behind: “Restart from today” or “Spread over the days left”. |
 | Progress | Percent read (by words), day N of M, days behind or ahead, finish date, reading streak, time left, a chart (planned, read so far, current schedule) and a timeline bar. |
 | Plans | Many plans per person; My plans page with progress cards; edit (keeps finished readings, re-plans the rest); delete. |
-| Account | Sign up with first name, last name, email and password; sign in; reset password; greeting by name; change name; sign out; download all my data; delete account. |
+| Account | Sign up with first name, last name, email and password; sign in; reset password; an eye button beside every password box shows or hides it; greeting by name; change name; sign out; download all my data; delete account. |
 | Appearance | Under Account: **Automatic** (follows the phone or computer’s light or dark setting), **Light** or **Dark**, and 31 colour themes. **Match my plan** (the default for anyone who has not picked a theme) takes the colours of the plan you are reading, from its picture; with no plan it uses Burgundy & gold. **Plan pictures** (13 themes, one per plan picture: Sunrise path, Timeline, Woven streams, Candlelight, Galilee, Journeys, Night harp, Rainbow ark, Bethlehem star, Garden to city, Open road, Deep roots, Blueprint) can also be picked directly. The earlier themes stay: **Classic** (Burgundy & gold; Midnight navy; Royal purple; Parchment; Charcoal), **Seasonal** (Snow; Christmas), **Pink & pastel** (Rose, Blush, Lavender, Mint, Peach), **Nature** (Forest green, Ocean teal, Meadow, Autumn) and **Kids** (Rainbow, Sky & sunshine). The working pages stay calm: the top bar, the builder band and the plan dashboard show only the theme colour with a soft gradient, with no patterns, corner pictures or snow. Patterns, the corner picture and gentle snow appear only on the first page (softened by a veil of the theme colour) and on the story page’s support box. Each theme has a light and a dark version, all checked for readable contrast (at least 4.5:1 for text; python3 source/tools/themes/pal.py). The choice is saved on the device and, when signed in, in the account. It is applied before the page draws (for Match my plan, the last plan’s colours are remembered), so there is no flash of the wrong colours. |
 | Month rows | In Readings, each month row has fixed columns (month, “x of y days read”, bar, percent), so the bars line up whatever the month’s name; on phones, month and percent on one line, count and bar on the next. |
 | Progress picture | On the plan page (Progress in the menu goes there), something is built as you read, by the share of words read: **Nehemiah’s wall** (82 stones; milestones the Sheep Gate, the Tower of the Hundred, the Tower of Hananel, Nehemiah 3:1, and the wall is finished, Nehemiah 6:15), **Noah’s ark** (61 planks; a door in its side and three decks and a roof, Genesis 6:16; two by two, 7:9; the rainbow, 9:13), **The tree by the water** (80 steps of growth; planted by the rivers of water, Psalm 1:3; birds rest in its branches, Matthew 13:32; its leaf shall not wither and fruit in its season, Psalm 1:3) and **The house on the rock** (74 bricks; a door to come in, John 10:9; light in the windows, Matthew 5:14; unless the Lord builds the house, Psalm 127:1; it did not fall, Matthew 7:25). Milestones sit at 25, 50, 75 and 100%. "Match my plan" (the default) picks the ark for kids’ plans, the house for Gospels, New Testament and Luke & Acts, the tree for Psalms & Proverbs, the big story and Proverbs, and the wall for the rest; each plan can choose its own (saved with the plan). Unbuilt pieces show as a faint outline, and the piece being worked on shows faintly, a little more with every reading, so every tick counts. When you have read more since you last saw the picture, Theora flies over carrying a stone (plank, leaf or brick), sets it down where the new piece goes, and flies back to her corner; if the picture is not on screen yet, she waits until you scroll to it, and she follows the card if the page is still moving. She stays put when she is hidden or the device asks for reduced motion. New pieces slide in (the last 24 at most), milestones pop in, and reaching one shows a short message; nothing ever falls down after a missed day. No motion when the device asks for reduced motion. Drawn in source/builds.js. |
@@ -235,7 +235,7 @@ In the database each plan is one row of `public.plans` (`user_id`, `id`, `data`,
 
 ## 12. Testing done
 
-- **Automated test suite (`tests/`):** 149 Playwright test cases run on a computer screen and a phone screen: header buttons (About us, How to read the Bible, EN/DE), every page address, the plan gallery and Build your own (including after a story plan), timeline, books and order, creating, ticking, skipping, editing and deleting plans, How to read, book info (hover on computers, tap on phones), German, and the plan engine (every verse read exactly once in every order). The list is in tests/TEST-CASES.md; run with `cd tests && npm install && npm test`. They also run on every pull request (GitHub Actions).
+- **Automated test suite (`tests/`):** 208 Playwright test cases, each run on a computer screen and a phone screen, and 19 database checks. Covered: header and page addresses, the plan gallery, timeline, books and order, creating, ticking, skipping, catching up, editing and deleting plans, backups, CSV, themes, Theora, How to read, book info, German, the plan engine (every verse read exactly once in every order), and, with a stand-in for Supabase (`tests/fake-supabase.mjs`), accounts from sign-up to delete, password reset, saving and syncing between two devices, offline saving, groups and accountability partners between two readers, and the contact form with attachments. The database privacy rules in `supabase/schema.sql` are checked on a throw-away Postgres (`tests/database/run.sh`). Read-only checks of the live site run with `npm run test:live`. The list is in tests/TEST-CASES.md; everything except the live checks also runs on every pull request (GitHub Actions).
 - **Splitting:** the measurements in section 3.5; Psalm 119 rules; corrected chapter divisions; all 31,102 verses covered exactly once in every order.
 - **Flows (automated browser tests with a stand-in database):** sign-up with consent and names; guest plan moved into an account; ticks and skips written to the database; two plans; reloading after wiping the browser’s data brings everything back from the database; edit keeps 10 ticked readings with no verse both read and to do, and new readings start today; rename-only edit; delete plan; delete account; backup download, restore on a new device from a file, and restore of an all-data file.
 - **Proverbs modes:** a chapter a day matches the date on every day of a 1-year plan, also after a skip; both modes finish with the plan.
@@ -249,7 +249,6 @@ In the database each plan is one row of `public.plans` (`user_id`, `id`, `data`,
 - Reading times are estimates from Berean Standard Bible word counts; other versions differ a little.
 - Supabase’s built-in email sends only a few emails per hour. Many sign-ups at once need a custom email sender (see Operations).
 - The free Supabase project pauses after a week with no use.
-- English only.
 
 ## 14. Next steps
 
@@ -257,5 +256,5 @@ In the database each plan is one row of `public.plans` (`user_id`, `id`, `data`,
 2. **Group plans:** a leader can also offer one plan that members copy with one tap (groups and partners already exist).
 3. **Daily reminders:** by email now; by notification in the phone apps.
 4. **Android and iPhone apps:** the same code packaged with Capacitor.
-5. **German** (and other languages) for the interface.
-6. **Custom email sender** and a **custom domain**.
+5. **More languages** for the interface (English and German are done).
+6. **Custom email sender** (the custom domain theorabible.com is done).

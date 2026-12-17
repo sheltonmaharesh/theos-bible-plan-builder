@@ -139,6 +139,22 @@ test.describe('Sign in and out', () => {
     await expect(page.locator('#builder')).toBeVisible(); // no plan yet: the builder
     await expect(page.locator('#greetB')).toContainText('Jo');
   });
+  test('AC-18 the reset link from the email lets the reader choose a new password', async ({ page }) => {
+    const db = new FakeSupabase();
+    const u = db.addUser('jo@example.com', PW);
+    await db.attach(page);
+    // the link in the reset email brings the reader back signed in for a moment, marked as a recovery
+    await open(page, `/#access_token=tok-${u.id}&refresh_token=ref-${u.id}&expires_in=3600&expires_at=4102444800&token_type=bearer&type=recovery`);
+    await expect(page.locator('#pwBox')).toBeVisible();
+    await page.locator('#nPw').fill('short');
+    await page.locator('#nGo').click();
+    await expect(page.locator('#nMsg')).toHaveText('At least 8 characters, please.');
+    await page.locator('#nPw').fill('a brand new password');
+    await page.locator('#nGo').click();
+    await expect(page.locator('#toast')).toHaveText('Password changed');
+    await expect(page.locator('#pwBox')).toBeHidden();
+    expect(db.userByEmail('jo@example.com').password).toBe('a brand new password');
+  });
 });
 
 test.describe('Plans saved to the account', () => {

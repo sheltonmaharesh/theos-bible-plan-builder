@@ -8,7 +8,8 @@
     "test:desktop": "playwright test --project=desktop",
     "test:phone": "playwright test --project=phone",
     "report": "playwright show-report report",
-    "test:db": "bash database/run.sh"
+    "test:db": "bash database/run.sh",
+    "test:live": "LIVE_URL=https://theorabible.com playwright test live --project=desktop"
   },
   "devDependencies": {
     "@playwright/test": "1.57.0"
