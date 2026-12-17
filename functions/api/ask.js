@@ -14,6 +14,7 @@
 const MODEL = '@cf/google/gemma-4-26b-a4b-it';
 const SB_URL = 'https://zexpezpcexmlfkikbyjl.supabase.co';
 const SB_KEY = 'sb_publishable_19wO-fPOGZYB_mT85PXbGQ_9jCTFwL2'; // public key, same as the page
+const FALLBACK = '@cf/meta/llama-3.1-8b-instruct-fp8-fast'; // only if the main model fails
 const MAX_Q = 300, MAX_SEGS = 6, MAX_CHAPTERS = 4, MAX_CHARS = 14000;
 
 const BOOKS_EN = ['Genesis','Exodus','Leviticus','Numbers','Deuteronomy','Joshua','Judges','Ruth','1 Samuel','2 Samuel','1 Kings','2 Kings','1 Chronicles','2 Chronicles','Ezra','Nehemiah','Esther','Job','Psalms','Proverbs','Ecclesiastes','Song of Solomon','Isaiah','Jeremiah','Lamentations','Ezekiel','Daniel','Hosea','Joel','Amos','Obadiah','Jonah','Micah','Nahum','Habakkuk','Zephaniah','Haggai','Zechariah','Malachi','Matthew','Mark','Luke','John','Acts','Romans','1 Corinthians','2 Corinthians','Galatians','Ephesians','Philippians','Colossians','1 Thessalonians','2 Thessalonians','1 Timothy','2 Timothy','Titus','Philemon','Hebrews','James','1 Peter','2 Peter','1 John','2 John','3 John','Jude','Revelation'];
@@ -72,6 +73,17 @@ async function passage(env, origin, lang, segs) {
   return {text: out.join('\n'), cut};
 }
 
+// The text of a Workers AI answer, whatever shape it comes in (chat choices or plain response),
+// without any hidden "thinking" and without markdown symbols.
+function textOf(r) {
+  if (!r) return '';
+  let t = r.response;
+  const m = r.choices && r.choices[0] && r.choices[0].message;
+  if (m) t = Array.isArray(m.content) ? m.content.map(c => (c && c.text) || '').join('') : m.content;
+  if (typeof t !== 'string') t = t == null ? '' : String(t);
+  return t.replace(/<think>[\s\S]*?<\/think>/g, '').replace(/^[\s\S]*<\/think>/, '').replace(/[*#_`]+/g, '').trim();
+}
+
 export async function onRequestPost({request, env}) {
   let body;
   try { body = await request.json(); } catch { return json({error: 'bad'}, 400); }
@@ -103,16 +115,24 @@ export async function onRequestPost({request, env}) {
       : `Passage (${ref || 'reading'}, KJV)${p.cut ? ', shortened' : ''}:\n${p.text}\n\nQuestion: ${q}`)
     : (lang === 'de' ? `Frage: ${q}` : `Question: ${q}`);
 
-  let answer = '';
-  try {
-    const r = await env.AI.run(MODEL, {
-      messages: [{role: 'system', content: RULES[lang]}, {role: 'user', content: user}],
-      max_completion_tokens: 350, temperature: 0.3
-    });
-    answer = (r && r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content) || (r && r.response) || '';
-  } catch (e) { return json({error: 'busy'}, 503); }
-  answer = String(answer).replace(/<think>[\s\S]*?<\/think>/g, '').replace(/[*#_`]+/g, '').trim();
-  if (!answer) return json({error: 'busy'}, 503);
+  // Try the main model; if it fails or gives no text, try once more with older parameter names,
+  // then a small fallback model. Each failure is logged (Pages > deployment > Functions > Real-time logs).
+  const messages = [{role: 'system', content: RULES[lang]}, {role: 'user', content: user}];
+  const attempts = [
+    [MODEL, {messages, max_completion_tokens: 800, temperature: 0.3}],
+    [MODEL, {messages, max_tokens: 800, temperature: 0.3}],
+    [FALLBACK, {messages, max_tokens: 500, temperature: 0.3}],
+  ];
+  let answer = '', why = [];
+  for (const [model, input] of attempts) {
+    try {
+      answer = textOf(await env.AI.run(model, input));
+      if (answer) break;
+      why.push(model + ': empty answer');
+    } catch (e) { why.push(model + ': ' + String(e && e.message || e).slice(0, 160)); }
+  }
+  if (!answer) { console.error('ask: no answer', why.join(' | ')); return json({error: 'busy', detail: why.join(' | ').slice(0, 400)}, 503); }
+  if (why.length) console.warn('ask: answered after', why.join(' | '));
   return json({answer, left: take.left});
 }
 

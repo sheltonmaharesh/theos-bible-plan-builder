@@ -724,7 +724,7 @@ function qaOpen(pi,ri){
 }
 function qaClose(){const box=$('qaBox');if(box.hidden)return;box.hidden=true;if(qaBack&&qaBack.isConnected)qaBack.focus();qaBack=null}
 function qaLeft(n){const el=$('qaLeft');el.textContent=n<=0?T('You have used today’s questions. You can ask again tomorrow.'):n===1?T('1 question left today'):T(`${n} questions left today`);el.hidden=false}
-function qaFail(k){const m={signin:'Please sign in again to ask Theora.',limit:'You have used today’s questions. You can ask again tomorrow.',site:'Theora has answered many questions today. Please try again tomorrow.',length:'Please write a question of up to 300 characters.',setup:'Ask Theora isn’t switched on yet. Please try again later.'}[k]||'Theora couldn’t answer just now. Please try again in a moment.';const e=$('qaErr');e.textContent=T(m);e.hidden=false}
+function qaFail(k,detail){const m={signin:'Please sign in again to ask Theora.',limit:'You have used today’s questions. You can ask again tomorrow.',site:'Theora has answered many questions today. Please try again tomorrow.',length:'Please write a question of up to 300 characters.',setup:'Ask Theora isn’t switched on yet. Please try again later.'}[k]||'Theora couldn’t answer just now. Please try again in a moment.';const e=$('qaErr');e.textContent=T(m);if(detail){const d=document.createElement('small');d.setAttribute('data-noi18n','');d.style.cssText='display:block;margin-top:4px;opacity:.7;font-size:11px;word-break:break-word';d.textContent=String(detail).slice(0,300);e.appendChild(d)}e.hidden=false}
 async function qaAsk(){
   if(qaBusy)return;const q=$('qaIn').value.replace(/\s+/g,' ').trim();$('qaErr').hidden=true;
   if(q.length<3||q.length>300){qaFail('length');return}
@@ -735,7 +735,7 @@ async function qaAsk(){
     const body={q,lang:DEL?'de':'en',ref:qaCtx?qaCtx.ref:'',segs:qaCtx?qaCtx.segs:[]};
     const res=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify(body)});
     let j={};try{j=await res.json()}catch(_){}
-    if(!res.ok||!j.answer){qaFail(j.error||'busy');if(j.error==='limit')qaLeft(0);return}
+    if(!res.ok||!j.answer){qaFail(j.error||'busy',j.detail);if(j.error==='limit')qaLeft(0);return}
     $('qaA').textContent=j.answer;$('qaQ').textContent=q;$('qaOut').hidden=false;if(typeof j.left==='number')qaLeft(j.left);track('ask_theora');
   }catch(_){qaFail('busy')}
   finally{qaBusy=false;go.disabled=false;go.textContent=T('Ask')}

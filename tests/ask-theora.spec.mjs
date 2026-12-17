@@ -147,6 +147,25 @@ test.describe('Ask Theora on the server', () => {
     expect(s.seen.input.messages[1].content).toContain('1. Mose 1,1 Am Anfang schuf Gott Himmel und Erde.');
   });
 
+  test('AT-09 if the main model fails, a fallback model answers; if all fail the reason is passed on', async () => {
+    const src = fs.readFileSync(path.join(ROOT, 'functions/api/ask.js'));
+    const { onRequestPost } = await import('data:text/javascript;base64,' + src.toString('base64'));
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = async () => new Response(JSON.stringify({ ok: true, left: 5 }), { status: 200 });
+    const used = [];
+    const mk = (fail) => ({ ASSETS: { fetch: async () => new Response('[]') }, AI: { run: async (m) => { used.push(m); if (fail(m)) throw new Error('model unavailable'); return { response: 'Fallback answer (John 3:16).' }; } } });
+    const ask = (env) => onRequestPost({ request: new Request('https://x.test/api/ask', { method: 'POST', headers: { authorization: 'Bearer tok-0123456789abcdefghij' }, body: JSON.stringify({ q: 'What is love?' }) }), env }).then(async (r) => ({ status: r.status, body: await r.json() }));
+    try {
+      const ok = await ask(mk((m) => m.includes('gemma')));
+      expect(ok).toEqual({ status: 200, body: { answer: 'Fallback answer (John 3:16).', left: 5 } });
+      expect(used).toEqual(['@cf/google/gemma-4-26b-a4b-it', '@cf/google/gemma-4-26b-a4b-it', '@cf/meta/llama-3.1-8b-instruct-fp8-fast']);
+      const bad = await ask(mk(() => true));
+      expect(bad.status).toBe(503);
+      expect(bad.body.error).toBe('busy');
+      expect(bad.body.detail).toContain('model unavailable');
+    } finally { globalThis.fetch = realFetch; }
+  });
+
   test('AT-08 the server refuses visitors, bad requests and readers over their limit, before using the model', async () => {
     let s = await server();
     expect((await s.ask({ q: 'Who made the world?' }, '')).body).toEqual({ error: 'signin' });
