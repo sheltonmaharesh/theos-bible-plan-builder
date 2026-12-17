@@ -235,6 +235,7 @@ In the database each plan is one row of `public.plans` (`user_id`, `id`, `data`,
 
 ## 12. Testing done
 
+- **Automated test suite (`tests/`):** 135 Playwright test cases run on a computer screen and a phone screen: header buttons (About us, How to read the Bible, EN/DE), every page address, the plan gallery and Build your own (including after a story plan), timeline, books and order, creating, ticking, skipping, editing and deleting plans, How to read, book info (hover on computers, tap on phones), German, and the plan engine (every verse read exactly once in every order). The list is in tests/TEST-CASES.md; run with `cd tests && npm install && npm test`. They also run on every pull request (GitHub Actions).
 - **Splitting:** the measurements in section 3.5; Psalm 119 rules; corrected chapter divisions; all 31,102 verses covered exactly once in every order.
 - **Flows (automated browser tests with a stand-in database):** sign-up with consent and names; guest plan moved into an account; ticks and skips written to the database; two plans; reloading after wiping the browser’s data brings everything back from the database; edit keeps 10 ticked readings with no verse both read and to do, and new readings start today; rename-only edit; delete plan; delete account; backup download, restore on a new device from a file, and restore of an all-data file.
 - **Proverbs modes:** a chapter a day matches the date on every day of a 1-year plan, also after a skip; both modes finish with the plan.
