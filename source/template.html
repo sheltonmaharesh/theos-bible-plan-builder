@@ -361,6 +361,16 @@ h1 .ic,h2 .ic,h3 .ic{width:.9em;height:.9em;margin-right:.32em;color:var(--hic,v
 .dows .chip{padding:0;min-height:44px}
 .small{font-size:14px;color:var(--mute)}
 .books{border:1px solid var(--line);border-radius:12px;max-height:440px;overflow:auto}
+.bkw{display:inline-flex;align-items:stretch}
+.bkw .chip{border-radius:999px 0 0 999px;padding-right:10px}
+.bki{min-height:40px;min-width:34px;padding:0 10px 0 8px;border:1px solid var(--line);border-left:0;border-radius:0 999px 999px 0;background:var(--panel);color:var(--gink);cursor:pointer;font:italic 700 15px/1 Georgia,serif}
+.bki:hover{background:var(--line)}
+.bkw .chip[aria-pressed=true]+.bki{border-color:var(--ox)}
+.binf .bxcat{color:var(--mute);font-size:14px;font-weight:600;margin:0 0 2px}
+.binf h3{font-size:15px;margin:14px 0 4px;color:var(--mute);font-weight:600}
+.binf p{margin:0}
+.binf .bxch{color:var(--mute);font-size:14px;margin-top:12px}
+@media(max-width:560px){#bookBox{place-items:end center;padding:0}#bookBox .dlg{border-radius:16px 16px 0 0;padding-bottom:calc(22px + env(safe-area-inset-bottom))}}
 .bgrp{padding:10px 12px;border-bottom:1px solid var(--line)}
 .bgrp:last-child{border-bottom:0}
 .bgrp header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-weight:600;font-size:14px}
@@ -933,22 +943,23 @@ h2.sec{font-size:24px;margin:30px 0 6px}
       <h3 class="rdh3">1. Know what you are holding</h3>
       <p class="rdsub">The Bible is not one book but a library: 66 books, written over about 1,500 years by around 40 writers, in Hebrew, Aramaic and Greek.</p>
       <div class="shelf" aria-label="The Bible as a library of 66 books">
-        <div class="shelfrow">
-          <div class="sg s1" style="--n:5"><div class="sp"><i></i><i></i><i></i><i></i><i></i></div></div>
-          <div class="sg s2" style="--n:12"><div class="sp"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-          <div class="sg s3" style="--n:5"><div class="sp"><i></i><i></i><i></i><i></i><i></i></div></div>
-          <div class="sg s4" style="--n:17"><div class="sp"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        <div class="shelfrow" data-noi18n>
+          <div class="sg s1" style="--n:5"><div class="sp"><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button></div></div>
+          <div class="sg s2" style="--n:12"><div class="sp"><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button></div></div>
+          <div class="sg s3" style="--n:5"><div class="sp"><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button></div></div>
+          <div class="sg s4" style="--n:17"><div class="sp"><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button></div></div>
         </div>
         <ul class="shelfkey"><li class="s1"><b>Law</b><span>5 books</span></li><li class="s2"><b>History</b><span>12 books</span></li><li class="s3"><b>Poetry & wisdom</b><span>5 books</span></li><li class="s4"><b>Prophets</b><span>17 books</span></li></ul>
         <p class="shelfl">Old Testament · 39 books · before Jesus</p>
-        <div class="shelfrow">
-          <div class="sg s5" style="--n:4"><div class="sp"><i></i><i></i><i></i><i></i></div></div>
-          <div class="sg s6" style="--n:1"><div class="sp"><i></i></div></div>
-          <div class="sg s7" style="--n:21"><div class="sp"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-          <div class="sg s8" style="--n:1"><div class="sp"><i></i></div></div>
+        <div class="shelfrow" data-noi18n>
+          <div class="sg s5" style="--n:4"><div class="sp"><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button></div></div>
+          <div class="sg s6" style="--n:1"><div class="sp"><button type="button"></button></div></div>
+          <div class="sg s7" style="--n:21"><div class="sp"><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button><button type="button"></button></div></div>
+          <div class="sg s8" style="--n:1"><div class="sp"><button type="button"></button></div></div>
         </div>
         <ul class="shelfkey"><li class="s5"><b>Gospels</b><span>4 books</span></li><li class="s6"><b>Acts</b><span>1 book</span></li><li class="s7"><b>Letters</b><span>21 books</span></li><li class="s8"><b>Revelation</b><span>1 book</span></li></ul>
         <p class="shelfl">New Testament · 27 books · Jesus and the early church</p>
+        <p class="shelfhint">Tap a book on the shelf to see who wrote it and what it is about.</p>
       </div>
 
       <h3 class="rdh3">2. Read a reference</h3>
@@ -1100,8 +1111,12 @@ h2.sec{font-size:24px;margin:30px 0 6px}
 .shelfrow{display:flex;gap:6px;align-items:flex-end;border-bottom:6px solid var(--ox);padding:0 4px;border-radius:0 0 3px 3px}
 .sg{flex:var(--n) 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center}
 .sg .sp{display:flex;gap:2px;align-items:flex-end;height:64px;width:100%;justify-content:center}
-.sg .sp i{flex:1 1 0;max-width:18px;min-width:3px;border-radius:2px 2px 0 0;background:var(--c);height:80%}
-.sg .sp i:nth-child(3n){height:95%}.sg .sp i:nth-child(4n+1){height:70%}.sg .sp i:nth-child(5n+2){height:88%}
+.sg .sp button{flex:1 1 0;max-width:18px;min-width:3px;border:0;padding:0;margin:0;cursor:pointer;border-radius:2px 2px 0 0;background:var(--c);height:80%;position:relative;transition:transform .12s}
+.sg .sp button::after{content:"";position:absolute;inset:-10px -1px}
+.sg .sp button:hover,.sg .sp button:focus-visible{transform:translateY(-6px)}
+.sg .sp button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.sg .sp button:nth-child(3n){height:95%}.sg .sp button:nth-child(4n+1){height:70%}.sg .sp button:nth-child(5n+2){height:88%}
+.shelfhint{text-align:center;font-size:14px;margin:0 0 6px}
 .shelfkey{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center}
 .shelfkey li{display:flex;align-items:center;gap:6px;font-size:14px}
 .shelfkey li::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--c)}
@@ -1320,6 +1335,13 @@ h2.sec{font-size:24px;margin:30px 0 6px}
   <h2 id="askT"></h2><p id="askX" style="margin:8px 0 12px"></p>
   <input class="inp" id="askIn" hidden>
   <div class="acts" style="margin-top:14px"><button class="btn pri" id="askYes">OK</button><button class="btn" id="askNo">Cancel</button></div>
+</div></div>
+<div class="ov" id="bookBox" hidden onclick="if(event.target===this)bookInfoClose()"><div class="dlg binf" role="dialog" aria-modal="true" aria-labelledby="bxT" data-noi18n>
+  <p class="bxcat" id="bxCat"></p><h2 id="bxT"></h2>
+  <h3 id="bxAuL"></h3><p id="bxAu"></p>
+  <h3 id="bxSuL"></h3><p id="bxSu"></p>
+  <p class="bxch" id="bxCh"></p>
+  <div class="acts" style="margin-top:16px"><button class="btn pri" id="bxX">Close</button></div>
 </div></div>
 <div class="ov" id="linkBox" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="lnkT">
   <h2 id="lnkT"></h2><p id="lnkX" style="margin:8px 0 12px"></p>
