@@ -70,6 +70,25 @@ function bookInfo(b){
   $('bxX').textContent=DEL?'Schließen':'Close';
   binfoBack=document.activeElement;box.hidden=false;$('bxX').focus();
 }
+// on computers the same info shows as a tooltip while the pointer rests on a book
+const HOVER=matchMedia('(hover:hover) and (pointer:fine)');
+const binfoOf=el=>{const t=el&&el.closest&&el.closest('[data-book],[data-binfo]');if(!t||!t.closest('#books,.shelf'))return null;return {el:t,b:+(t.dataset.book??t.dataset.binfo)}};
+let tipFor=null,tipT=0;
+function bookTip(el,b){
+  const I=BINFO[b];if(!I)return;const o=DEL?2:0,tip=$('bookTip');tipFor=el;
+  tip.innerHTML=`<p class="bxcat">${esc(T(BOOKS[b][2]==='OT'?'Old Testament':'New Testament'))} · ${esc(T(BOOKS[b][3]))}</p><p class="btt">${esc(bkLocal(b))}</p><p class="bta"><b>${DEL?'Verfasser':'Author'}:</b> ${esc(I[o])}</p><p>${esc(I[o+1])}</p>`;
+  tip.hidden=false;
+  const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,vw=innerWidth,vh=innerHeight;
+  let x=Math.min(Math.max(8,r.left+r.width/2-w/2),vw-w-8),y=r.bottom+8;if(y+h>vh-8)y=Math.max(8,r.top-h-8);
+  tip.style.left=x+'px';tip.style.top=y+'px';
+}
+function bookTipHide(){clearTimeout(tipT);tipFor=null;const t=$('bookTip');if(t)t.hidden=true}
+function bindBookTips(){
+  document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const h=binfoOf(e.target);if(!h){if(tipFor)bookTipHide();return}if(h.el===tipFor)return;clearTimeout(tipT);tipT=setTimeout(()=>bookTip(h.el,h.b),tipFor?0:180)});
+  document.addEventListener('focusin',e=>{const h=binfoOf(e.target);if(h&&e.target.matches(':focus-visible'))bookTip(h.el,h.b);else bookTipHide()});
+  document.addEventListener('focusout',()=>bookTipHide());
+  addEventListener('scroll',bookTipHide,{passive:true});
+}
 function bookInfoClose(){const box=$('bookBox');if(box.hidden)return;box.hidden=true;if(binfoBack&&binfoBack.isConnected)binfoBack.focus();binfoBack=null}
 function buildForm(){
   BOOKS.forEach((b,i)=>{let c=CATS.find(c=>c.n===b[3]);if(!c)CATS.push(c={n:b[3],b:[]});c.b.push(i)});
@@ -1166,9 +1185,10 @@ function planText(){return plan.portions.map((p,i)=>`${isoOf(p.d)}\tDay ${i+1}\t
 
 // ---------- events ----------
 function bind(){
+  bindBookTips();
   document.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
-    if(ds.binfo!=null){bookInfo(+ds.binfo);return}
+    if(ds.binfo!=null){if(HOVER.matches&&b.closest('.shelf'))return;bookInfo(+ds.binfo);return}
     if(b.id==='bxX'){bookInfoClose();return}
     if(ds.atab){authTab(ds.atab);return}
     if(ds.amt!=null){giveAmt=+ds.amt;drawQR();return}
