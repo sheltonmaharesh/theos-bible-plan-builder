@@ -272,7 +272,7 @@ function createPlan(){
   const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   plan={id,name:F.name.trim()||autoName(),s:JSON.parse(JSON.stringify(F)),tracks:last.tracks,portions:P,skipped:[],pc,end:P[P.length-1].d,total:last.total,created:T0(),u:Date.now()};
   const firstAsk=!LS.get('brp.giveFirst',0)&&!LS.get('brp.giveNever',0);if(firstAsk)LS.set('brp.angelDay',T0());
-  plans[id]=plan;cur=id;persist(plan);track('plan_create');if(quickMatch(F)>=0)track('plan_quick');if(isStory(F))track('plan_story');navSel='today';show('plan');window.scrollTo(0,0);toast('Plan created');
+  plans[id]=plan;cur=id;persist(plan);track('plan_create');if(quickMatch(F)>=0)track('plan_quick');if(isStory(F))track('plan_story');trackPlanChoice(F,P);navSel='today';show('plan');window.scrollTo(0,0);toast('Plan created');
   if(firstAsk){LS.set('brp.giveFirst',1);setTimeout(()=>{if($('giveBox').hidden)openGive(true)},1800)}
 }
 
@@ -333,6 +333,11 @@ function authTab(t){
   $('aH').textContent=t==='up'?'Create your free account':t==='reset'?'Reset your password':'Welcome back';
   authMsg('');
 }
+let tsWidget=null;
+window.onTurnstileLoad=function(){try{tsWidget=window.turnstile.render('#aCaptcha',{sitekey:'0x4AAAAAAG0YLPWmeKYEi4xG'})}catch(e){}};
+function captchaToken(){try{return(window.turnstile&&tsWidget!=null)?window.turnstile.getResponse(tsWidget)||'':''}catch(e){return''}}
+function captchaReady(){return window.turnstile&&tsWidget!=null}
+function captchaReset(){try{if(captchaReady())window.turnstile.reset(tsWidget)}catch(e){}}
 async function authSubmit(){
   const email=$('aEmail').value.trim(),pw=$('aPw').value,t=authTab.cur,back=location.origin+location.pathname;
   if(!/^\S+@\S+\.\S+$/.test(email))return authMsg('Please enter a valid email address.',1);
@@ -340,24 +345,27 @@ async function authSubmit(){
   const fn=$('aFn').value.trim().slice(0,40),ln=$('aLn').value.trim().slice(0,60);
   if(t==='up'&&!fn)return authMsg('Please enter your first name.',1);
   if(t==='up'&&!$('aOk').checked)return authMsg('Please agree to the privacy notice to create an account.',1);
+  const ct=captchaToken();
   $('aGo').disabled=true;
   try{
     if(t==='up'){
-      const {data,error}=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:back,data:{first_name:fn,last_name:ln,privacy_accepted:new Date().toISOString()}}});
+      const {data,error}=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:back,captchaToken:ct,data:{first_name:fn,last_name:ln,privacy_accepted:new Date().toISOString()}}});
       if(error)throw error;
+      track('signup');flushTrack();
       if(!data.session)authMsg('Almost done: we sent you an email. Click the link in it to confirm your account, then sign in here.');
     }else if(t==='in'){
-      const {error}=await sb.auth.signInWithPassword({email,password:pw});
+      const {error}=await sb.auth.signInWithPassword({email,password:pw,options:{captchaToken:ct}});
       if(error)throw error;
     }else{
-      const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:back});
+      const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:back,captchaToken:ct});
       if(error)throw error;
       authMsg('If an account exists for that email, a reset link is on its way.');
     }
   }catch(e){
     const m=String(e&&e.message||'');
-    authMsg(/confirm/i.test(m)?'Please confirm your email first: click the link we sent you.':/invalid login/i.test(m)?'That email and password don’t match.':/registered|exists/i.test(m)?'There is already an account with this email. Try signing in.':/rate|too many/i.test(m)?'Too many tries. Please wait a few minutes and try again.':'Something went wrong: '+m,1);
+    authMsg(/confirm/i.test(m)?'Please confirm your email first: click the link we sent you.':/invalid login/i.test(m)?'That email and password don’t match.':/registered|exists/i.test(m)?'There is already an account with this email. Try signing in.':/captcha/i.test(m)?'The security check didn’t go through. Please try again.':/rate|too many/i.test(m)?'Too many tries. Please wait a few minutes and try again.':'Something went wrong: '+m,1);
   }
+  captchaReset();
   $('aGo').disabled=false;
 }
 async function setNewPw(){
@@ -609,7 +617,7 @@ const angelOn=()=>!LS.get('brp.angelOff',0);
 // progress pictures: 'anim' (Theora carries the pieces), 'still' (no movement) or 'off' (hidden)
 const progMode=()=>{const m=LS.get('brp.prog','anim');return ['anim','still','off'].includes(m)?m:'anim'};
 const progSetHTML=()=>`<label class="psel" style="display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15px;flex-wrap:wrap"><span>Progress pictures</span><select id="progSel" class="inp" style="width:auto;min-height:40px">${[['anim','Show, with Theora carrying the pieces'],['still','Show, without animation'],['off','Hide']].map(([k,l])=>`<option value="${k}"${progMode()===k?' selected':''}>${l}</option>`).join('')}</select></label>`;
-function setProg(m){LS.set('brp.prog',m);if(me&&sb)sb.auth.updateUser({data:{prog:m}}).catch(()=>{});applyProg()}
+function setProg(m){track('progress_pics');LS.set('brp.prog',m);if(me&&sb)sb.auth.updateUser({data:{prog:m}}).catch(()=>{});applyProg()}
 function applyProg(){const off=progMode()==='off',b=$('buildSec');if(b)b.hidden=off;const g=$('gBuild');if(g)g.hidden=off;document.querySelectorAll('.gthumb').forEach(x=>x.hidden=off)}
 let angelT=null;
 function angelVisible(){const a=$('angel');if(!a)return;a.hidden=!((me||guest)&&!PAGEV.includes(view)&&view!=='admin');const on=angelOn();$('agBody').hidden=!on;$('agMini').hidden=on;if(!on)$('agBub').hidden=true}
@@ -1032,7 +1040,7 @@ function openGive(auto){
   $('gLink').hidden=!g.link;if(g.link){$('gLink').href=g.link;$('gLink').textContent=g.linkLabel}
   $('gBank').hidden=!g.iban;
   if(g.iban){$('gHolder').textContent=g.holder;$('gIban').textContent=g.iban.replace(/\s/g,'').replace(/(.{4})/g,'$1 ').trim();$('gBic').textContent=g.bic;$('gBicRow').hidden=!g.bic;$('gBic').hidden=!g.bic;$('gRef').textContent=g.reference;drawQR()}
-  $('gNever').hidden=!auto;$('giveBox').hidden=false;
+  $('gNever').hidden=!auto;$('giveBox').hidden=false;track(auto?'give_prompt':'give_open');
   if(auto)LS.set('brp.giveLast',Date.now());
 }
 function drawQR(){
@@ -1097,7 +1105,7 @@ function wireAppearance(){
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(themeNow()))}catch(e){}
 function renderAccount(){
   const box=$('acctBody');
-  if(!me){box.innerHTML=`<h1>${ic('user')}You’re not signed in</h1><p class="lede2">Right now your plans are saved only in this browser. Create a free account to keep them safe and use them on every device.</p><div class="acts"><button class="btn pri" id="toAuth">Sign in or create account</button><button class="btn" id="exportAll">Download all my plans</button></div><label class="consent" style="display:flex;margin-top:22px;font-size:15px"><input type="checkbox" id="angelTog"${angelOn()?' checked':''}> Show Theora the angel with encouraging verses</label>${progSetHTML()}${appearanceHTML()}`;$('angelTog').addEventListener('change',e=>{LS.set('brp.angelOff',e.target.checked?0:1);angelVisible()});$('progSel').addEventListener('change',e=>setProg(e.target.value));wireAppearance();return}
+  if(!me){box.innerHTML=`<h1>${ic('user')}You’re not signed in</h1><p class="lede2">Right now your plans are saved only in this browser. Create a free account to keep them safe and use them on every device.</p><div class="acts"><button class="btn pri" id="toAuth">Sign in or create account</button><button class="btn" id="exportAll">Download all my plans</button></div><label class="consent" style="display:flex;margin-top:22px;font-size:15px"><input type="checkbox" id="angelTog"${angelOn()?' checked':''}> Show Theora the angel with encouraging verses</label>${progSetHTML()}${appearanceHTML()}`;$('angelTog').addEventListener('change',e=>{track(e.target.checked?'angel_back':'angel_hide');LS.set('brp.angelOff',e.target.checked?0:1);angelVisible()});$('progSel').addEventListener('change',e=>setProg(e.target.value));wireAppearance();return}
   const md=me.user_metadata||{};
   box.innerHTML=`<h1 id="greetP"></h1><p class="lede2">Signed in as <b>${esc(me.email)}</b></p>
   <form id="nameForm" class="namef"><div><label for="fn">First name</label><input class="inp" id="fn" autocomplete="given-name" maxlength="40" value="${esc(md.first_name||'')}"></div><div><label for="ln">Last name</label><input class="inp" id="ln" autocomplete="family-name" maxlength="60" value="${esc(md.last_name||'')}"></div><button class="btn pri" type="submit">Save name</button></form>
@@ -1110,7 +1118,7 @@ function renderAccount(){
   <div class="danger"><h2>${ic('trash')}Delete account</h2><p class="small">This removes your name, email and every plan and tick for good. Copy a backup first if you want to keep a plan.</p><button class="btn" id="delAcct" style="color:var(--late)">Delete my account</button></div>`;
   $('nameForm').addEventListener('submit',saveName);
   wireAppearance();
-  $('angelTog').addEventListener('change',e=>{LS.set('brp.angelOff',e.target.checked?0:1);angelVisible();if(e.target.checked)angelSay({msg:'Hello again! I’m glad to be back.'})});
+  $('angelTog').addEventListener('change',e=>{track(e.target.checked?'angel_back':'angel_hide');LS.set('brp.angelOff',e.target.checked?0:1);angelVisible();if(e.target.checked)angelSay({msg:'Hello again! I’m glad to be back.'})});
   $('progSel').addEventListener('change',e=>setProg(e.target.value));
 }
 async function saveName(e){
@@ -1157,7 +1165,7 @@ async function renderStory(){
   mem.innerHTML=memberStory.html;
   const img=mem.querySelector('img[data-photo]');
   if(img){if(/^data:image\/(webp|jpeg|png);base64,/.test(memberStory.photo))img.src=memberStory.photo;else img.closest('figure').remove()}
-  pub.hidden=true;mem.hidden=false;
+  pub.hidden=true;mem.hidden=false;track('story_full');
 }
 const PAGEV=['contact','about','aboutapp','read'];
 // each page has its own address, so a refresh or a shared link opens the same page
@@ -1243,7 +1251,7 @@ function renderGroupBuild(){const box=$('gBuild');if(!box||!openGroup)return;app
 function renderTracker(){renderHero();renderToday();renderBuild();renderList();renderSel();renderSwitch();setSave(me?saveMode:'browser')}
 
 function tick(pi,ri,on){
-  const p=plan.portions[pi];if(!p)return;const f0=buildFrac(),l0=lampCalc().cur;p.x[ri]=on?T0():0;persist(plan);if(on){track('tick');maybeAskGive();angelAfterTick(pi)}
+  const p=plan.portions[pi];if(!p)return;const f0=buildFrac(),l0=lampCalc().cur;p.x[ri]=on?T0():0;persist(plan);if(on){track('tick');trackPlanReading(plan);maybeAskGive();angelAfterTick(pi)}
   renderHero();renderToday();renderBuild();
   if(on){const l1=lampCalc().cur,m=LAMP_MS.find(([n])=>l0<n&&l1>=n);if(m)setTimeout(()=>toast(T(m[1])),1400)}
   if(on&&progMode()!=='off'){const b=BUILDS[buildKind()],f1=buildFrac(),m=b.ms.filter(x=>f0+1e-9<x[0]&&f1+1e-9>=x[0]).pop();if(m)setTimeout(()=>toast(`${T(m[1])} · ${bref(m[2])}`),700)}
@@ -1288,22 +1296,23 @@ function planText(){return plan.portions.map((p,i)=>`${isoOf(p.d)}\tDay ${i+1}\t
 // ---------- events ----------
 function bind(){
   bindBookTips();
+  $('gLink').addEventListener('click',()=>{track('give_link');flushTrack()});
   document.addEventListener('click',e=>{
     if(amIsOpen()&&!e.target.closest('#navAcct'))amHide();
-    const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
+    const b=e.target.closest('button');if(!b)return;const ds=b.dataset;trackButton(b);
     if(ds.binfo!=null){if(HOVER.matches&&b.closest('.shelf'))return;track('book_info');bookInfo(+ds.binfo);return}
     if(b.id==='bxX'){bookInfoClose();return}
     if(ds.atab){authTab(ds.atab);return}
     if(ds.amt!=null){giveAmt=+ds.amt;drawQR();return}
     if(b.id==='agBody'){track('angel_tap');if($('agBub').hidden)angelSay({});else angelSay({kind:Math.random()<.5?'word':'strength'});return}
-    if(b.id==='agMore'){angelSay({});return}
+    if(b.id==='agMore'){track('angel_verse');angelSay({});return}
     if(ds.askp!=null){e.preventDefault();qaOpen(+ds.askp,+ds.askr);return}
     if(b.id==='agAsk'){qaOpen(null);return}
     if(b.id==='qaX'){qaClose();return}
     if(b.id==='qaAuth'){qaClose();guest=false;LS.set('brp.guest',0);plan=null;renderAcct();show();window.scrollTo(0,0);return}
     if(b.id==='agX'){$('agBub').hidden=true;$('angel').className='angel m-happy';return}
-    if(b.id==='agHide'){LS.set('brp.angelOff',1);angelVisible();toast('The angel is resting. Tap the little halo in the corner to bring it back.');return}
-    if(b.id==='agMini'){LS.set('brp.angelOff',0);angelVisible();angelSay({msg:'Hello again! I’m glad to be back.'});return}
+    if(b.id==='agHide'){track('angel_hide');LS.set('brp.angelOff',1);angelVisible();toast('The angel is resting. Tap the little halo in the corner to bring it back.');return}
+    if(b.id==='agMini'){track('angel_back');LS.set('brp.angelOff',0);angelVisible();angelSay({msg:'Hello again! I’m glad to be back.'});return}
     if(ds.rmfile!=null){cFiles.splice(+ds.rmfile,1);renderFiles();return}
     if(ds.tgtab){tgTab=ds.tgtab;openGroup=null;renderTogether();return}
     if(ds.gopen){openGroup=ds.gopen;renderTogether();window.scrollTo(0,0);return}
@@ -1366,8 +1375,8 @@ function bind(){
       case 'addPartner':addPartner();break;
       case 'newGroup':newGroup();break;
       case 'joinCode':ask({title:'Join a group',text:'Type the 8-letter code you were sent.',input:true,placeholder:'e.g. WK5C3PBW',max:12,yes:'Continue'}).then(c=>{c=String(c||'').toUpperCase().replace(/[^A-Z2-9]/g,'');if(c.length===8)joinByCode(c);else if(c)toast('A group code has 8 letters and numbers.')});break;
-      case 'lnkCopy':try{navigator.clipboard.writeText($('lnkUrl').value).then(()=>toast('Link copied'))}catch(_){$('lnkUrl').select()}break;
-      case 'lnkShare':navigator.share&&navigator.share({title:'Theo’s Bible plan builder',text:$('lnkT').textContent,url:$('lnkUrl').value}).catch(()=>{});break;
+      case 'lnkCopy':track('invite_send');try{navigator.clipboard.writeText($('lnkUrl').value).then(()=>toast('Link copied'))}catch(_){$('lnkUrl').select()}break;
+      case 'lnkShare':track('invite_send');navigator.share&&navigator.share({title:'Theo’s Bible plan builder',text:$('lnkT').textContent,url:$('lnkUrl').value}).catch(()=>{});break;
       case 'lnkClose':$('linkBox').hidden=true;break;
       case 'toContact':case 'amContact':case 'footContact':show('contact');window.scrollTo(0,0);break;
       case 'footAbout':case 'authAbout':case 'acctAbout':show('about');window.scrollTo(0,0);break;
@@ -1383,7 +1392,7 @@ function bind(){
       case 'rdApp':show('aboutapp');window.scrollTo(0,0);break;
       case 'apContact':show('contact');window.scrollTo(0,0);break;
       case 'apStart':show(!me&&!guest?'plan':'new');window.scrollTo(0,0);break;
-      case 'abJoin':guest=false;LS.set('brp.guest',0);plan=null;renderAcct();show('plan');window.scrollTo(0,0);break;
+      case 'abJoin':track('story_join');guest=false;LS.set('brp.guest',0);plan=null;renderAcct();show('plan');window.scrollTo(0,0);break;
       case 'abBack':show(!me&&!guest?'plan':prevView);window.scrollTo(0,0);break;
       case 'abContact':show('contact');window.scrollTo(0,0);break;
       case 'abGive':openGive(false);break;
@@ -1405,8 +1414,8 @@ function bind(){
       case 'cBack':show(!me&&!guest?'plan':prevView);window.scrollTo(0,0);break;
       case 'openGive':case 'footGive':openGive(false);break;
       case 'gClose':$('giveBox').hidden=true;if(angelOn()&&plan)angelSay({msg:'Enjoy your reading! The planner stays free for you.',kind:'word'});else toast('Enjoy your reading! The planner stays free.');break;
-      case 'gNever':LS.set('brp.giveNever',1);$('giveBox').hidden=true;toast('Okay, we won’t ask again. You can always find “Give” at the bottom of the page.');break;
-      case 'gCopy':try{navigator.clipboard.writeText(SITE.give.iban.replace(/\s/g,'')).then(()=>toast('IBAN copied'))}catch(_){}break;
+      case 'gNever':track('give_never');LS.set('brp.giveNever',1);$('giveBox').hidden=true;toast('Okay, we won’t ask again. You can always find “Give” at the bottom of the page.');break;
+      case 'gCopy':track('give_iban');try{navigator.clipboard.writeText(SITE.give.iban.replace(/\s/g,'')).then(()=>toast('IBAN copied'))}catch(_){}break;
       case 'delAcct':if(b.dataset.arm){deleteAccount()}else{b.dataset.arm=1;b.textContent='Tap again: delete my account and all plans for good';setTimeout(()=>{b.dataset.arm='';b.textContent='Delete my account'},5000)}break;
       case 'nGo':setNewPw();break;
       case 'moveGo':moveGuest();break;
@@ -1428,7 +1437,7 @@ function bind(){
     }
   });
   document.addEventListener('change',e=>{
-    const el=e.target;
+    const el=e.target;trackSetting(el);
     if(el.dataset.p!=null){tick(+el.dataset.p,+el.dataset.r,el.checked);return}
     if(el.dataset.day!=null){const d=+el.dataset.day;plan.portions.forEach(p=>{if(p.d===d)p.x=p.x.map(()=>el.checked?T0():0)});persist(plan);renderHero();renderToday();renderCal();return}
     switch(el.id){

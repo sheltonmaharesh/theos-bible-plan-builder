@@ -202,7 +202,7 @@ select t.throws('DB-19', 'select public.admin_stats()', 'admins only', 'a signed
 select t.throws('DB-19', 'select * from public.active_days', 'permission denied', 'readers cannot read the active-day records');
 select t.throws('DB-19', format('insert into public.app_admins (user_id) values (%L)', :cy), 'permission denied', 'readers cannot make themselves admin');
 select t.throws('DB-19', 'insert into public.usage_daily (day, feature, n) values (current_date, ''tick'', 999)', 'permission denied', 'readers cannot write counts directly');
-select public.log_use(array['visit','tick','tick']);
+select public.log_use(array['visit','tick','tick','pq_gospels','b_create_btn','zz_junk','b_Bad','pv_sch2000']);
 reset role;
 select set_config('request.jwt.claim.sub', :ann, false); set role authenticated;
 select public.log_use(array['visit']);
@@ -215,6 +215,12 @@ reset role;
 select t.ok('DB-19', (select n from public.usage_daily where feature = 'visit_guest') = 1 and (select n from public.usage_daily where feature = 'visit') = 2
   and (select n from public.usage_daily where feature = 'tick') = 1, 'counts are daily totals: guest and signed-in visits apart, a repeated name counted once');
 select t.ok('DB-19', not exists (select 1 from public.usage_daily where feature in ('not_a_feature','print')), 'unknown names and the owner''s own use are not counted');
+select t.ok('DB-19', (select count(*) from public.usage_daily where feature in ('pq_gospels','b_create_btn','pv_sch2000')) = 3
+  and not exists (select 1 from public.usage_daily where feature in ('zz_junk','b_Bad')), 'plan, button and setting names are counted only in their fixed shape');
+set role anon; select set_config('request.jwt.claim.sub', '', false);
+select public.log_use(array(select 'b_junk_' || (k * 40 + g) from generate_series(1, 40) g)) from generate_series(0, 19) k;
+reset role;
+select t.ok('DB-19', (select count(*) from public.usage_daily where day = (now() at time zone 'utc')::date) = 600, 'at most 600 different names are kept a day');
 select t.ok('DB-19', (select count(*) from public.active_days) = 2 and not exists (select 1 from public.active_days where user_id = :ben), 'active days are noted for signed-in readers only, not for the owner');
 
 -- ---------- Ask Theora daily limits ----------

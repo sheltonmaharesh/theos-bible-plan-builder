@@ -28,10 +28,13 @@ $$;
 -- ---------- usage counts ----------
 create table if not exists public.usage_daily (
   day     date not null,
-  feature text not null check (feature ~ '^[a-z_]{2,30}$'),
+  feature text not null constraint usage_daily_feature_check check (feature ~ '^[a-z][a-z0-9_]{1,47}$'),
   n       integer not null default 0,
   primary key (day, feature)
 );
+-- names may hold digits and be up to 48 letters long (plan, button and setting counts)
+alter table public.usage_daily drop constraint if exists usage_daily_feature_check;
+alter table public.usage_daily add constraint usage_daily_feature_check check (feature ~ '^[a-z][a-z0-9_]{1,47}$');
 create table if not exists public.active_days (
   user_id uuid not null references auth.users(id) on delete cascade,
   day     date not null,
@@ -53,7 +56,10 @@ declare
     'plan_create','plan_quick','plan_story','plan_edit','tick','skip_day','catch_up','calendar',
     'print','export_plan','backup_download','backup_restore',
     'group_create','group_join','partner_invite','partner_accept',
-    'feedback_send','theme_change','speed_test','angel_tap','book_info','share_app','ask_open','ask_theora'];
+    'feedback_send','theme_change','speed_test','angel_tap','book_info','share_app',
+    'signup','story_full','story_join',
+    'give_open','give_prompt','give_link','give_iban','give_never',
+    'angel_verse','angel_hide','angel_back','progress_pics','invite_send','ask_open','ask_theora'];
 begin
   if p_features is null or cardinality(p_features) > 40 then return; end if;
   if auth.uid() is not null and exists (select 1 from public.app_admins a where a.user_id = auth.uid()) then return; end if;
@@ -61,7 +67,11 @@ begin
     insert into public.active_days (user_id, day) values (auth.uid(), d) on conflict do nothing;
   end if;
   for f in select distinct case when x = 'visit' and auth.uid() is null then 'visit_guest' else x end from unnest(p_features) as x loop
-    if f = any(allowed) then
+    -- named features, or a plan / button / setting name in a fixed shape (see source/admin.js);
+    -- at most 600 different names a day, so junk names can't fill the table
+    if f = any(allowed) or (f ~ '^(b|o|pq|pt|pf|ps|pl|pp|pv|pb|po)_[a-z0-9_]{1,44}$'
+        and (exists (select 1 from public.usage_daily u where u.day = d and u.feature = f)
+             or (select count(*) from public.usage_daily u where u.day = d) < 600)) then
       insert into public.usage_daily (day, feature, n) values (d, f, 1)
       on conflict (day, feature) do update set n = public.usage_daily.n + 1;
     end if;
