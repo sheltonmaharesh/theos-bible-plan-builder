@@ -346,7 +346,6 @@ async function authSubmit(){
   if(t==='up'&&!fn)return authMsg('Please enter your first name.',1);
   if(t==='up'&&!$('aOk').checked)return authMsg('Please agree to the privacy notice to create an account.',1);
   const ct=captchaToken();
-  if(captchaReady()&&!ct)return authMsg('Please wait a moment for the security check just above to finish, then try again.',1);
   $('aGo').disabled=true;
   try{
     if(t==='up'){
