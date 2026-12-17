@@ -36,7 +36,7 @@ let isAdmin=false;
 async function checkAdmin(){
   isAdmin=false;
   if(me&&sb){try{const {data}=await sb.rpc('is_app_admin');isAdmin=data===true}catch(e){}}
-  const l=$('admLinkP');if(l)l.hidden=!isAdmin;
+  const l=$('admLinkP');if(l)l.hidden=!isAdmin;const m=$('amAdmin');if(m)m.hidden=!isAdmin;
 }
 
 const ADM_FEAT={

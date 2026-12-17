@@ -72,6 +72,23 @@ test.describe('Owner dashboard', () => {
     await expect(page.locator('#admLinkP')).toBeHidden();
   });
 
+  test('AM-08 the Account menu shows the dashboard only to the owner', async ({ page }) => {
+    await signIn(page);
+    await open(page, '/');
+    await page.locator('#navAcct').click();
+    await expect(page.getByRole('menuitem')).toHaveText(['Account settings', 'Dashboard (only you see this)', 'Download all my data', 'Contact & feedback', 'Sign out']);
+    await page.locator('#amAdmin').click();
+    await expect(page.locator('#adminView')).toBeVisible();
+  });
+
+  test('AM-09 someone else signed in has no dashboard item in the Account menu', async ({ page }) => {
+    await signIn(page, { admin: false });
+    await open(page, '/');
+    await page.locator('#navAcct').click();
+    await expect(page.locator('#amAdmin')).toBeHidden();
+    await expect(page.getByRole('menuitem')).toHaveCount(4);
+  });
+
   test('A-03 the Account page links to the dashboard only for the owner', async ({ page }) => {
     await signIn(page);
     await open(page, '/account');

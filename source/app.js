@@ -366,7 +366,35 @@ async function setNewPw(){
   if(error){$('nMsg').textContent='Could not change it: '+error.message;return}
   $('pwBox').hidden=true;pwHide();toast('Password changed');
 }
-function renderAcct(){const l=$('navAcctL');if(l)l.textContent=me?'Account':'Sign in'}
+function renderAcct(){const l=$('navAcctL');if(l)l.textContent=me?'Account':'Sign in';
+  const b=$('navAcct');if(b){if(me){b.setAttribute('aria-haspopup','menu');b.setAttribute('aria-controls','amList');b.setAttribute('aria-expanded',String(amIsOpen()))}else{amHide();['aria-haspopup','aria-controls','aria-expanded'].forEach(a=>b.removeAttribute(a))}}}
+// ---------- Account quick menu ----------
+// Signed in, the Account tab opens a small menu (settings, download, contact, and a clear Sign out)
+// instead of jumping straight to the Account page. Arrow keys move, Escape or Tab closes it.
+const NARROW=matchMedia('(max-width:860px)');
+const amItems=()=>[...document.querySelectorAll('#amList [role=menuitem]:not([hidden])')];
+const amIsOpen=()=>{const m=$('acctMenu');return !!m&&!m.hidden};
+function amPlace(){
+  const m=$('acctMenu'),r=$('navAcct').getBoundingClientRect(),vw=document.documentElement.clientWidth;
+  m.classList.toggle('mob',NARROW.matches);m.style.top=m.style.bottom=m.style.right='';
+  m.style.right=Math.max(8,vw-r.right)+'px';
+  if(NARROW.matches)m.style.bottom=(window.innerHeight-r.top+8)+'px';
+  else m.style.top=(r.bottom+window.scrollY+6)+'px';
+}
+function amShow(focus=0){
+  if(!me)return;const md=me.user_metadata||{},nm=[md.first_name,md.last_name].filter(Boolean).join(' ');
+  $('amName').textContent=nm||me.email||'';$('amEmail').textContent=nm?(me.email||''):'';$('amEmail').hidden=!nm;
+  $('amAdmin').hidden=!isAdmin;  $('acctMenu').hidden=false;$('navAcct').setAttribute('aria-expanded','true');amPlace();
+  const it=amItems();if(focus!=null&&it.length)it[(focus+it.length)%it.length].focus();
+}
+function amHide(back){const m=$('acctMenu');if(!m||m.hidden)return;m.hidden=true;const b=$('navAcct');if(b&&me)b.setAttribute('aria-expanded','false');if(back&&b)b.focus()}
+function amKeys(e){
+  const it=amItems(),i=it.indexOf(document.activeElement);
+  const go=n=>{e.preventDefault();it[(n+it.length)%it.length].focus()};
+  if(e.key==='ArrowDown')go(i+1);else if(e.key==='ArrowUp')go(i-1);else if(e.key==='Home')go(0);else if(e.key==='End')go(it.length-1);
+  else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();amHide(true)}
+  else if(e.key==='Tab')amHide();
+}
 function guestOffer(){
   const g=LS.get('brp.plans',{}),n=Object.keys(g).length,box=$('moveBox');
   if(!me||!n){box.hidden=true;return}
@@ -1230,6 +1258,7 @@ function planText(){return plan.portions.map((p,i)=>`${isoOf(p.d)}\tDay ${i+1}\t
 function bind(){
   bindBookTips();
   document.addEventListener('click',e=>{
+    if(amIsOpen()&&!e.target.closest('#navAcct'))amHide();
     const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
     if(ds.binfo!=null){if(HOVER.matches&&b.closest('.shelf'))return;track('book_info');bookInfo(+ds.binfo);return}
     if(b.id==='bxX'){bookInfoClose();return}
@@ -1257,6 +1286,7 @@ function bind(){
         :ds.kick?sb.from('group_members').delete().eq('group_id',ds.kick.split('|')[0]).eq('user_id',ds.kick.split('|')[1])
         :sb.from('partners').delete().eq('a',me.id<ds.unpartner?me.id:ds.unpartner).eq('b',me.id<ds.unpartner?ds.unpartner:me.id);
       q.then(({error})=>{if(error)toast('That didn’t work. Please try again.');if(ds.leave||ds.gdel)openGroup=null;loadTogether()});return}
+    if(b.id==='navAcct'&&me){amIsOpen()?amHide():amShow(0);return}
     if(ds.nav){if(editing&&ds.nav!=='plans')editing=null;navGo(ds.nav);return}
     if(ds.edit){startEdit(ds.edit);return}
     if(ds.del){
@@ -1295,14 +1325,16 @@ function bind(){
       case 'seePlans':$('plansIntro').scrollIntoView({behavior:'smooth'});break;
       case 'aGuest':guest=true;LS.set('brp.guest',1);plans=LS.get('brp.plans',{});cur=LS.get('brp.plans.cur',null);renderAcct();show('plan');window.scrollTo(0,0);break;
       case 'toAuth':guest=false;LS.set('brp.guest',0);plan=null;renderAcct();show();window.scrollTo(0,0);break;
-      case 'signOut':sb.auth.signOut();break;
+      case 'signOut':case 'amOut':sb.auth.signOut();break;
+      case 'amAdmin':show('admin');window.scrollTo(0,0);break;
+      case 'amSettings':navGo('account');window.scrollTo(0,0);break;
       case 'addPartner':addPartner();break;
       case 'newGroup':newGroup();break;
       case 'joinCode':ask({title:'Join a group',text:'Type the 8-letter code you were sent.',input:true,placeholder:'e.g. WK5C3PBW',max:12,yes:'Continue'}).then(c=>{c=String(c||'').toUpperCase().replace(/[^A-Z2-9]/g,'');if(c.length===8)joinByCode(c);else if(c)toast('A group code has 8 letters and numbers.')});break;
       case 'lnkCopy':try{navigator.clipboard.writeText($('lnkUrl').value).then(()=>toast('Link copied'))}catch(_){$('lnkUrl').select()}break;
       case 'lnkShare':navigator.share&&navigator.share({title:'Theo’s Bible plan builder',text:$('lnkT').textContent,url:$('lnkUrl').value}).catch(()=>{});break;
       case 'lnkClose':$('linkBox').hidden=true;break;
-      case 'toContact':case 'footContact':show('contact');window.scrollTo(0,0);break;
+      case 'toContact':case 'amContact':case 'footContact':show('contact');window.scrollTo(0,0);break;
       case 'footAbout':case 'authAbout':case 'acctAbout':show('about');window.scrollTo(0,0);break;
       case 'footApp':case 'authApp':case 'acctApp':case 'apStoryBack':show('aboutapp');window.scrollTo(0,0);break;
       case 'apBack':show(!me&&!guest?'plan':prevView);window.scrollTo(0,0);break;
@@ -1349,7 +1381,7 @@ function bind(){
       case 'restoreCancel':$('restoreBox').hidden=true;break;
       case 'restoreGo':restoreFrom($('restoreTxt').value);break;
       case 'dlBackup':download(`${fileSafe(plan.name)} backup ${isoOf(T0())}.json`,JSON.stringify({brp:1,app:'Theo’s Bible plan builder',saved:new Date().toISOString(),plan}),'application/json');toast('Backup downloaded. Keep the file somewhere safe.');break;
-      case 'exportAll':{track('backup_download');const md=me&&me.user_metadata||{};
+      case 'exportAll':case 'amExport':{track('backup_download');const md=me&&me.user_metadata||{};
         download(`Theos Bible plans ${isoOf(T0())}.json`,JSON.stringify({brp:1,app:'Theo’s Bible plan builder',saved:new Date().toISOString(),account:me?{email:me.email,first_name:md.first_name||'',last_name:md.last_name||''}:null,plans:Object.values(plans)},null,1),'application/json');
         toast('All your data downloaded.');break}
       case 'editPlan':startEdit(plan.id);break;
@@ -1384,6 +1416,9 @@ function bind(){
       case 'view':case 'filter':renderList();break;
     }
   });
+  $('acctMenu').addEventListener('keydown',amKeys);
+  $('navAcct').addEventListener('keydown',e=>{if(!me)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();amShow(e.key==='ArrowUp'?-1:0)}else if(e.key==='Escape'&&amIsOpen()){e.preventDefault();amHide(true)}});
+  window.addEventListener('resize',()=>{if(amIsOpen())amPlace()});NARROW.addEventListener('change',()=>amHide());
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){bookInfoClose();$('restoreBox').hidden=true;$('giveBox').hidden=true;$('linkBox').hidden=true;if(!$('askBox').hidden)$('askNo').click()}});
   $('restoreFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>5e6){$('restoreErr').textContent='That file is too big to be a plan backup.';$('restoreErr').hidden=false;return}restoreFrom(await f.text());e.target.value=''});
   $('authForm').addEventListener('submit',e=>{e.preventDefault();pwHide();authSubmit()});
