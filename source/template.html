@@ -211,6 +211,7 @@ h1 .ic,h2 .ic,h3 .ic{width:.9em;height:.9em;margin-right:.32em;color:var(--hic,v
     <a class="toplink" id="topStory" href="/story" data-route title="Why I built this"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg><span>About us</span></a>
     <a class="toplink" id="topRead" href="/how-to-read" data-route><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span>How to read the Bible</span></a>
     <button type="button" class="langbtn" id="langBtn" data-noi18n></button>
+    <button type="button" class="topsign" id="topSignIn" hidden>Sign in</button>
     <nav id="tabs" hidden aria-label="Main"><button data-nav="today" aria-current="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18M9 15.5l2 2 4-4"/></svg><span>Today</span></button><button data-nav="plans" aria-current="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v17H7.5A2.5 2.5 0 0 0 5 21.5z"/><path d="M5 21.5A2.5 2.5 0 0 1 7.5 19H19M9 7h6"/></svg><span>My plans</span></button><button data-nav="progress" aria-current="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg><span>Progress</span></button><button data-nav="together" aria-current="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5c1-3.6 3.5-5.6 6.5-5.6s5.5 2 6.5 5.6"/><path d="M15.5 4.6a3.5 3.5 0 0 1 0 6.8M17.8 15c1.9.8 3.1 2.7 3.7 5.5"/></svg><span>Together</span></button><button data-nav="account" id="navAcct" aria-current="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.6-4 4.6-6 8-6s6.4 2 8 6"/></svg><span id=navAcctL>Account</span></button></nav><button type="button" class="morebtn" id="moreBtn" hidden aria-haspopup="menu" aria-expanded="false" aria-controls="moreList" aria-label="More"><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg><span>More</span></button>
   </div>
 </header>
@@ -323,18 +324,41 @@ h1 .ic,h2 .ic,h3 .ic{width:.9em;height:.9em;margin-right:.32em;color:var(--hic,v
   <section class="ah band">
     <div class="wrap grid">
       <div>
-        <h1>Read the whole Bible, your way</h1>
-        <p class="lede">Pick your timeline, your books and your order. Get a daily checklist that keeps whole passages together, and watch your progress grow.</p>
+        <h1>Deeper in Scripture. Closer to God.</h1>
+        <p class="lede">A Bible reading plan that fits your life, even when life doesn’t go to plan.</p>
+        <div class="acts startrow"><button type="button" class="btn pri big" id="aStart">Start reading for free</button><button type="button" class="btn ghost" id="seePlans">See all reading plans<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></button></div>
+        <p class="noacct"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>No account needed. Your plan is saved in this browser, and you can create a free account any time.</p>
         <ul class="feat">
-          <li>1 year, 2 years, 50 days, or just the minutes you have each day</li>
-          <li>Bible order, chronological, daily mix, or M’Cheyne-style</li>
-          <li>Tick, skip and catch up; your progress follows you on every device</li>
+          <li>Readings sized to the minutes you have, ending where the passage ends</li>
+          <li>Missed a day? The plan adapts, without guilt</li>
+          <li>Read together with family, friends or your church group</li>
         </ul>
-        <button class="linkbtn" id="authAbout" style="color:var(--onox2);margin-top:14px;font-size:15px"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg>Why I built this: a note from the author</button>
-        <button class="linkbtn" id="authApp" style="color:var(--onox2);margin-top:0;font-size:15px;display:block"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>About the app: how it works</button>
-        <button class="linkbtn" id="authRead" style="color:var(--onox2);margin-top:0;font-size:15px;display:block"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>New to the Bible? How to read it</button>
-        <button type="button" class="btn pri seeplans" id="seePlans">See the reading plans<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></button>
+        <p class="alinks"><button class="linkbtn" id="authAbout"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg>Why I built this</button><button class="linkbtn" id="authApp"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>About the app</button><button class="linkbtn" id="authRead"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>New to the Bible? How to read it</button></p>
       </div>
+      <div class="finder" aria-labelledby="fT">
+        <h2 id="fT">Find your reading plan</h2>
+        <div class="ftiles" id="fTiles"></div>
+        <button type="button" class="linkbtn fall" id="seePlans2">Or see all plans, or build your own<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></button>
+      </div>
+    </div>
+    <img class="ahTheora" src="/theora.webp" alt="" width="120" height="120" aria-hidden="true">
+    <svg class="ahLand" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70Q240 20 480 56T960 48T1440 40V120H0Z" fill="#fff" opacity=".06"/><path d="M0 96Q300 56 620 86T1200 78T1440 82V120H0Z" fill="#fff" opacity=".08"/><path d="M0 112Q360 92 720 108T1440 104V120H0Z" fill="var(--bg)"/></svg>
+  </section>
+  <section class="aplans" id="plansIntro">
+    <div class="wrap">
+      <h2>Reading plans for every season</h2>
+      <p class="hint">Pick one to start. You can change the length, the books or your pace any time, and the plan adapts when you miss a day.</p>
+      <div id="aGal"></div>
+      <div class="how">
+        <div><i>1</i><b>Choose a plan</b><span>A ready-made plan, or your own timeline, books and order.</span></div>
+        <div><i>2</i><b>Read a little each day</b><span>Readings end where the passage ends, sized to the time you have.</span></div>
+        <div><i>3</i><b>Tick it off and keep going</b><span>Missed a day? The plan adjusts, and friends can cheer you on.</span></div>
+      </div>
+    </div>
+  </section>
+  <section class="band asign" id="signInSec">
+    <div class="wrap">
+      <div class="asintro"><h2>Already reading with Theora?</h2><p class="hint">Sign in to see your plans on every device, or create a free account to keep your progress safe and read together with others.</p></div>
       <div class="card" id="authCard">
         <p class="pick" id="aPick" hidden role="status"></p>
         <div class="seg" role="group" aria-label="Account" style="margin:0"><button data-atab="in" aria-pressed="true">Sign in</button><button data-atab="up" aria-pressed="false">Create account</button></div>
@@ -354,20 +378,6 @@ h1 .ic,h2 .ic,h3 .ic{width:.9em;height:.9em;margin-right:.32em;color:var(--hic,v
         <div class="or">or</div>
         <button class="btn" id="aGuest" style="width:100%;justify-content:center">Try it without an account</button>
         <p class="small" style="margin:8px 0 0">Without an account, plans are saved only in this browser.</p>
-      </div>
-    </div>
-    <img class="ahTheora" src="/theora.webp" alt="" width="120" height="120" aria-hidden="true">
-    <svg class="ahLand" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70Q240 20 480 56T960 48T1440 40V120H0Z" fill="#fff" opacity=".06"/><path d="M0 96Q300 56 620 86T1200 78T1440 82V120H0Z" fill="#fff" opacity=".08"/><path d="M0 112Q360 92 720 108T1440 104V120H0Z" fill="var(--bg)"/></svg>
-  </section>
-  <section class="aplans" id="plansIntro">
-    <div class="wrap">
-      <h2>Reading plans for every season</h2>
-      <p class="hint">Pick one to start. You can change the length, the books or your pace any time, and the plan adapts when you miss a day.</p>
-      <div id="aGal"></div>
-      <div class="how">
-        <div><i>1</i><b>Choose a plan</b><span>A ready-made plan, or your own timeline, books and order.</span></div>
-        <div><i>2</i><b>Read a little each day</b><span>Readings end where the passage ends, sized to the time you have.</span></div>
-        <div><i>3</i><b>Tick it off and keep going</b><span>Missed a day? The plan adjusts, and friends can cheer you on.</span></div>
       </div>
     </div>
   </section>
@@ -1708,6 +1718,34 @@ details.mo>summary .mbar::after{content:"";position:absolute;inset:0;background:
 .tsi span{font-size:13px;color:var(--mute)}
 .today .lamp{grid-column:auto;margin-top:0}
 @media(max-width:520px){.tsi{padding:10px}.tsi b{font-size:18px}}
+/* start page: lead with reading for free; sign-in is a small header button and its own section further down */
+.topsign{order:3;display:inline-flex;align-items:center;min-height:36px;padding:0 16px;border:0;border-radius:999px;background:#fff;color:var(--ox);font:inherit;font-weight:650;font-size:14px;cursor:pointer}
+.topsign:hover{background:color-mix(in srgb,#fff 88%,var(--gold))}.topsign[hidden]{display:none}
+.ah h1{max-width:16ch}
+.startrow{margin:6px 0 10px;gap:12px}
+.btn.big{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 26px;font-size:18px;line-height:1.2}
+.startrow .btn{display:inline-flex;align-items:center;white-space:nowrap;min-height:54px}
+@media(max-width:600px){.top:not(.app) .langbtn,.top:not(.app) .topsign{order:0}.top:not(.app) .toplink{padding:0 11px;font-size:13.5px}.top:not(.app) .wrap{gap:10px}.startrow .btn{width:100%;justify-content:center}}
+.ah .btn.ghost{color:#fff;border-color:#ffffff66;background:transparent}
+.ah .btn.ghost:hover{background:#ffffff14}
+.noacct{display:flex;gap:8px;align-items:flex-start;color:var(--onox);font-size:15px;margin:0 0 22px;max-width:52ch}
+.noacct .ic{color:var(--gold);width:18px;height:18px;margin-top:3px}
+.alinks{display:flex;flex-wrap:wrap;gap:4px 18px;margin:18px 0 0}.alinks .linkbtn{color:var(--onox2);font-size:14.5px}
+.finder{background:var(--bg);color:var(--ink);border-radius:20px;padding:clamp(18px,3vw,26px);box-shadow:0 24px 60px #0004}
+.finder h2{font-size:24px;margin:0 0 14px}
+.ftiles{display:grid;gap:10px}
+.ftile{display:grid;grid-template-columns:96px minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 14px 8px 8px;cursor:pointer;transition:border-color .15s,transform .15s}
+.ftile::after{content:"→";font-weight:600;color:var(--gink);font-size:18px}
+.ftile:hover{border-color:var(--gink);transform:translateY(-1px)}
+.ftile .fpa{display:block;height:64px;border-radius:10px;overflow:hidden}.ftile .fpa svg{display:block;width:100%;height:100%}
+.ftile b{display:block;font-size:17px}.ftile .ftx span{display:block;font-size:14px;color:var(--mute)}
+.fall{margin-top:10px;font-size:14.5px}
+@media(prefers-reduced-motion:reduce){.ftile{transition:none}.ftile:hover{transform:none}}
+.asign{background:var(--panel);border-top:1px solid var(--line)}
+.asign .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:clamp(20px,5vw,64px);align-items:center}
+@media(max-width:860px){.asign .wrap{grid-template-columns:minmax(0,1fr)}}
+.asign h2{font-size:clamp(24px,3vw,32px);margin:0 0 6px}.asign .hint{color:var(--mute);max-width:46ch}
+.asign .card{box-shadow:0 10px 30px #0000001a;border:1px solid var(--line)}
 </style>
 </body>
 </html>

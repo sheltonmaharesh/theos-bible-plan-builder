@@ -12,11 +12,10 @@ test.describe('Start page and guest', () => {
     await expect(page.locator('#bTitle')).toHaveText('Build your Bible reading plan');
   });
 
-  test('B-02 picking a plan on the start page keeps it for after you are in', async ({ page }) => {
+  test('B-02 picking a plan on the start page starts it straight away, without an account', async ({ page }) => {
     await open(page, '/');
     await page.locator('#aGal .pc', { hasText: 'Gospels in 30 days' }).first().click();
-    await expect(page.locator('#aPick')).toContainText('Gospels in 30 days');
-    await page.locator('#aGuest').click();
+    await expect(page.locator('#builder')).toBeVisible();
     await expect(page.locator('#pname')).toHaveAttribute('placeholder', /.+/);
     await expect(card(page, 'Gospels in 30 days')).toHaveAttribute('aria-pressed', 'true');
   });

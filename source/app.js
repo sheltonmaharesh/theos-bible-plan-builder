@@ -202,11 +202,17 @@ function galleryHtml(where){
 function lanesFit(){document.querySelectorAll('.lane').forEach(l=>{const r=l.querySelector('.lrow');l.classList.toggle('ovf',r.scrollWidth>r.clientWidth+4)})}
 function laneShow(scope){document.querySelectorAll(scope+' .lrow .pc[aria-pressed=true]').forEach(c=>{const r=c.parentElement;if(c.offsetLeft<r.scrollLeft||c.offsetLeft+c.offsetWidth>r.scrollLeft+r.clientWidth)r.scrollLeft=c.offsetLeft-16})}
 addEventListener('resize',()=>lanesFit());
-function renderQuick(){const q=$('quick');if(q)q.innerHTML=galleryHtml('b');const a=$('aGal');if(a)a.innerHTML=galleryHtml('a');markPick();requestAnimationFrame(lanesFit)}
+function renderQuick(){renderFinder();const q=$('quick');if(q)q.innerHTML=galleryHtml('b');const a=$('aGal');if(a)a.innerHTML=galleryHtml('a');markPick();requestAnimationFrame(lanesFit)}
 // sign-in page: remember the plan someone picked, and have it ready once they are in
 function markPick(){const pk=LS.get('brp.pick',null);document.querySelectorAll('#aGal .qb').forEach(b=>b.setAttribute('aria-pressed',pk!==null&&String(pk)===(b.dataset.custom?'custom':b.dataset.quick)));
   const n=$('aPick');if(!n)return;n.hidden=pk===null;if(pk!==null)n.textContent=pk==='custom'?'Sign in, create an account or try without one, then build your own plan.':`You picked “${T(qShort(QUICK[+pk][0]))}”. Sign in, create an account or try without one, and it will be ready to start.`}
-function pickPlan(k){LS.set('brp.pick',k);markPick();const c=$('authCard');if(c){c.scrollIntoView({behavior:'smooth',block:'center'})}}
+// start page: picking a plan starts it straight away, no account needed (an account can come later)
+function pickPlan(k){LS.set('brp.pick',k);markPick();startGuest()}
+function startGuest(){guest=true;LS.set('brp.guest',1);plans=LS.get('brp.plans',{});cur=LS.get('brp.plans.cur',null);renderAcct();show('plan');window.scrollTo(0,0)}
+function showSignIn(focus=true){const c=$('signInSec');if(!c)return;c.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});if(focus)setTimeout(()=>$('aEmail').focus({preventScroll:true}),350)}
+// the three big doors on the start page
+const FINDER=[[0,'Whole Bible','A year, Genesis to Revelation'],[4,'New believers','Meet Jesus in the Gospels, 30 days'],[7,'Kids & families','Bible stories, one a day']];
+function renderFinder(){const f=$('fTiles');if(!f)return;f.innerHTML=FINDER.map(([i,l,d])=>`<button type="button" class="ftile" data-quick="${i}"><span class="fpa">${ART[QUICK[i][3]]}</span><span class="ftx"><b>${esc(T(l))}</b><span>${esc(T(d))}</span></span></button>`).join('')}
 function usePick(){const pk=LS.get('brp.pick',null);if(pk===null)return;LS.set('brp.pick',null);editing=null;if(pk==='custom'){leaveStory();setTimeout(()=>{const s=$('stepsTop');if(s)s.scrollIntoView({behavior:'smooth'})},300);return}if(QUICK[+pk])applyQuick(+pk)}
 // the plan-shaping settings a Quick start sets; the rest (start date, reading days, pace, version) stay yours
 const QKEYS=['style','books','pace','span','dPs','dPr','mixPs','mixPr','prMode'];
@@ -611,7 +617,7 @@ async function acceptPartner(c){
 }
 async function handlePending(){
   const pd=LS.get('brp.pending',null);if(!pd)return;
-  if(!me){if(!$('auth').hidden)authMsg(pd.t==='join'?'Sign in or create a free account to join the group.':'Sign in or create a free account to accept the invitation.');return}
+  if(!me){if(!$('auth').hidden){authMsg(pd.t==='join'?'Sign in or create a free account to join the group.':'Sign in or create a free account to accept the invitation.');showSignIn(false)}return}
   LS.set('brp.pending',null);navSel='together';show('together');
   if(pd.t==='join')await joinByCode(pd.c);else if(pd.t==='partner')await acceptPartner(pd.c);
 }
@@ -1241,8 +1247,8 @@ function show(v){
   const signedOut=!me&&!guest;
   $('contactView').hidden=view!=='contact';$('aboutView').hidden=view!=='about';$('appView').hidden=view!=='aboutapp';$('readView').hidden=view!=='read';
   appHeader(!signedOut);
-  if(PAGEV.includes(view)){angelVisible();$('auth').hidden=true;$('tabs').hidden=signedOut;['builder','tracker','plansView','acctView','groupsView','adminView'].forEach(id=>$(id).hidden=true);if(view==='contact')renderContact();if(view==='read')initRead();if(view==='about')renderStory();markNav();syncUrl();return}
-  const out=signedOut;$('auth').hidden=!out;$('tabs').hidden=out;if(out){$('angel').hidden=true}
+  if(PAGEV.includes(view)){angelVisible();$('auth').hidden=true;$('topSignIn').hidden=true;$('tabs').hidden=signedOut;['builder','tracker','plansView','acctView','groupsView','adminView'].forEach(id=>$(id).hidden=true);if(view==='contact')renderContact();if(view==='read')initRead();if(view==='about')renderStory();markNav();syncUrl();return}
+  const out=signedOut;$('auth').hidden=!out;$('topSignIn').hidden=!out;$('tabs').hidden=out;if(out){$('angel').hidden=true}
   for(const p of Object.values(plans))if(p&&p.s&&p.s.wpm===200&&p.s.pace==='span'&&!p.s.wv){p.s.wpm=150;p.s.wv=2}
   plan=cur&&plans[cur]?plans[cur]:null;syncAutoPal();
   if(!out&&view==='plan'&&!plan)view=Object.keys(plans).length?'plans':'new';
@@ -1446,8 +1452,10 @@ function bind(){
       case 'csvBtn':{track('export_plan');const rows=[['Date','Day','Readings','Minutes','Done']].concat(plan.portions.map((p,i)=>[isoOf(p.d),i+1,p.r.map(r=>(plan.tracks.length>1?plan.tracks[r[0]]+': ':'')+readingLabel(r)).join(' | '),mins(p),done(p)?'yes':'']));
         const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
         const el=document.createElement('a');el.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));el.download=(plan.name.replace(/[^\w \-]+/g,'').trim().slice(0,60)||'bible-plan')+'.csv';document.body.appendChild(el);el.click();el.remove();break}
-      case 'seePlans':$('plansIntro').scrollIntoView({behavior:'smooth'});break;
-      case 'aGuest':guest=true;LS.set('brp.guest',1);plans=LS.get('brp.plans',{});cur=LS.get('brp.plans.cur',null);renderAcct();show('plan');window.scrollTo(0,0);break;
+      case 'seePlans':case 'seePlans2':$('plansIntro').scrollIntoView({behavior:'smooth'});break;
+      case 'aGuest':startGuest();break;
+      case 'aStart':startGuest();break;
+      case 'topSignIn':authTab('in');showSignIn();break;
       case 'toAuth':guest=false;LS.set('brp.guest',0);plan=null;renderAcct();show();window.scrollTo(0,0);break;
       case 'signOut':case 'amOut':sb.auth.signOut();break;
       case 'amAdmin':show('admin');window.scrollTo(0,0);break;

@@ -6,7 +6,7 @@ Every automated test for Theora, in plain words. Each line is one test in the `t
 
 All browser tests run on a fixed date (Monday 2 March 2026), never touch the real online database (they use the app as a guest, or a stand-in database for signed-in readers, groups, partners and the contact form), and fail if the page shows any JavaScript error. **Database** = a check of the privacy rules on a throw-away Postgres. **Live site** = read-only checks of theorabible.com, run only on request.
 
-**227 browser test cases** (7 of them read-only checks of the live site, run only on request) and **20 database checks** in all.
+**232 browser test cases** (7 of them read-only checks of the live site, run only on request) and **20 database checks** in all.
 
 ## Header, pages and footer
 `tests/header-and-pages.spec.mjs`
@@ -113,7 +113,7 @@ All browser tests run on a fixed date (Monday 2 March 2026), never touch the rea
 | ID | What is checked | Runs on |
 |---|---|---|
 | B-01 | Try it without an account opens the plan builder at /new | Computer + phone |
-| B-02 | Picking a plan on the start page keeps it for after you are in | Computer + phone |
+| B-02 | Picking a plan on the start page starts it straight away, without an account | Computer + phone |
 | B-03 | The sign-in form shows its fields and switches to Create account | Computer + phone |
 
 ### Plan gallery
@@ -285,6 +285,11 @@ All browser tests run on a fixed date (Monday 2 March 2026), never touch the rea
 | UX-11 | A message Theora starts herself folds away after a few seconds; one you open stays | Computer |
 | UX-12 | The app is called Theora everywhere: header, footer, tab title and public files | Computer + phone |
 | UX-13 | Today’s card and the More menu are in German, with no untranslated text | Computer + phone |
+| LP-01 | The start page leads with “Start reading for free”; signing in is a small header button and the form is not on the first screen | Computer + phone |
+| LP-02 | “Start reading for free” opens the plan builder as a guest | Computer + phone |
+| LP-03 | The three plan doors (Whole Bible, New believers, Kids & families) start that plan straight away | Computer + phone |
+| LP-04 | The header Sign in button takes you to the sign-in form | Computer + phone |
+| LP-05 | The start page is in German, with no untranslated text | Computer + phone |
 
 ## Plan engine
 `tests/engine.spec.mjs`
