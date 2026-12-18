@@ -199,3 +199,49 @@ test.describe('Start page in German', () => {
     expect(await page.evaluate(() => [...new Set(window.__i18nMiss || [])])).toEqual([]);
   });
 });
+
+test.describe('Plan builder in four steps', () => {
+  test('BS-01 the builder shows four steps, with the finer choices folded under Advanced', async ({ page }) => {
+    await startAsGuest(page);
+    await expect(page.locator('#builder h2:has(> i)')).toHaveText([/What would you like to read\?/, /How much time do you have\?/, /When would you like to read\?/, /Review and start/]);
+    await expect(page.locator('#advBox')).not.toHaveAttribute('open', '');
+    await expect(page.locator('#books')).toBeHidden();
+    await expect(page.locator('#styles')).toBeHidden();
+    await expect(page.locator('#ver')).toBeHidden();
+    await expect(page.locator('#start')).toBeVisible();
+    await expect(page.locator('#pname')).toBeVisible();
+    await page.locator('#advBox summary').click();
+    await expect(page.locator('#books')).toBeVisible();
+    await expect(page.locator('#styles')).toBeVisible();
+    await expect(page.locator('#ver')).toBeVisible();
+  });
+
+  test('BS-02 Build your own opens Advanced settings', async ({ page }) => {
+    await startAsGuest(page);
+    await page.locator('#quick .byo').click();
+    await expect(page.locator('#advBox')).toHaveAttribute('open', '');
+    await expect(page.locator('#books')).toBeVisible();
+  });
+
+  test('BS-03 “5, 10, 15 or 20 minutes” sets minutes a day', async ({ page }) => {
+    await startAsGuest(page);
+    await page.locator('#paceMin').click();
+    await page.locator('#minChips [data-mins="10"]').click();
+    await expect(page.locator('#minChips [data-mins="10"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#minWk')).toHaveValue('10');
+    await expect(page.locator('#minWe')).toHaveValue('10');
+    await page.locator('#createBtn').click();
+    await expect(page.locator('#tracker')).toBeVisible();
+  });
+});
+
+test.describe('Plan builder in German', () => {
+  test.use({ lang: 'de' });
+  test('BS-04 the four steps and Advanced settings are in German', async ({ page }) => {
+    await startAsGuest(page);
+    await expect(page.locator('#builder h2:has(> i)').first()).toContainText('Was möchtest du lesen?');
+    await expect(page.locator('#advBox summary')).toContainText('Erweiterte Einstellungen');
+    await page.locator('#advBox summary').click();
+    expect(await page.evaluate(() => [...new Set(window.__i18nMiss || [])])).toEqual([]);
+  });
+});

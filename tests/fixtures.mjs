@@ -91,3 +91,10 @@ export async function newDevice(browser, testInfo, lang = 'en') {
   }, lang);
   return { page, ctx, done: async () => { await ctx.close(); expect(errors, 'JavaScript errors on the second device').toEqual([]); } };
 }
+
+/** Opens "Advanced settings" in the plan builder (books, reading order, pace and translation). */
+export async function openAdvanced(page) {
+  const adv = page.locator('#advBox');
+  if (!(await adv.evaluate((d) => d.open))) await adv.locator('summary').click();
+  await expect(page.locator('#books')).toBeVisible();
+}

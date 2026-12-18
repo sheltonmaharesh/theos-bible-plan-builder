@@ -1,6 +1,6 @@
 // The How to read the Bible page, and the author/summary info for each book
 // (hover tooltip on computers, tap pop-up on phones).
-import { test, expect, open, startAsGuest, isPhone } from './fixtures.mjs';
+import { test, expect, open, startAsGuest, openAdvanced, isPhone } from './fixtures.mjs';
 
 /**
  * Rest the mouse on a book. The tooltip hides itself whenever the page scrolls (as it should),
@@ -94,6 +94,7 @@ test.describe('Book info on a computer (hover)', () => {
 
   test('BI-01 resting the pointer on a book chip shows its author and summary', async ({ page }) => {
     await startAsGuest(page);
+    await openAdvanced(page);
     await hoverBook(page, page.locator('#books .bk[data-book="42"]')); // John
     const tip = page.locator('#bookTip');
     await expect(tip).toBeVisible();
@@ -104,6 +105,7 @@ test.describe('Book info on a computer (hover)', () => {
 
   test('BI-02 moving the pointer away hides the tooltip', async ({ page }) => {
     await startAsGuest(page);
+    await openAdvanced(page);
     await hoverBook(page, page.locator('#books .bk[data-book="0"]'));
     await expect(page.locator('#bookTip')).toBeVisible();
     await page.locator('#bTitle').hover();
@@ -112,6 +114,7 @@ test.describe('Book info on a computer (hover)', () => {
 
   test('BI-03 hovering a book does not change the selection', async ({ page }) => {
     await startAsGuest(page);
+    await openAdvanced(page);
     await hoverBook(page, page.locator('#books .bk[data-book="0"]'));
     await expect(page.locator('#bookTip')).toBeVisible();
     await expect(page.locator('#bookCount')).toContainText('66 of 66 books');
@@ -119,6 +122,7 @@ test.describe('Book info on a computer (hover)', () => {
 
   test('BI-04 the tooltip stays inside the window, also for the last book', async ({ page }) => {
     await startAsGuest(page);
+    await openAdvanced(page);
     for (const b of ['0', '65']) {
       await hoverBook(page, page.locator(`#books .bk[data-book="${b}"]`));
       const tip = page.locator('#bookTip');
@@ -144,6 +148,7 @@ test.describe('Book info on a computer (hover)', () => {
 
   test('BI-06 the small i buttons are hidden on computers and clicking a book opens no pop-up', async ({ page }) => {
     await startAsGuest(page);
+    await openAdvanced(page);
     await expect(page.locator('#books .bki[data-binfo="42"]')).toBeHidden();
     await page.locator('#books .bk[data-book="42"]').click();
     await expect(page.locator('#books .bk[data-book="42"]')).toHaveAttribute('aria-pressed', 'false');
@@ -152,6 +157,7 @@ test.describe('Book info on a computer (hover)', () => {
 
   test('BI-07 keyboard focus on a book shows the tooltip', async ({ page }) => {
     await startAsGuest(page);
+    await openAdvanced(page);
     await page.locator('#books .bk[data-book="1"]').focus();
     await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Tab');
@@ -164,6 +170,7 @@ test.describe('Book info on a phone (tap)', () => {
 
   test('BI-08 tapping the i next to a book opens the pop-up; the close button closes it', async ({ page }) => {
     await startAsGuest(page);
+    await openAdvanced(page);
     await page.locator('#books .bki[data-binfo="42"]').tap();
     await expect(page.locator('#bookBox')).toBeVisible();
     await expect(page.locator('#bxT')).toHaveText('John');
@@ -175,6 +182,7 @@ test.describe('Book info on a phone (tap)', () => {
 
   test('BI-09 tapping a book name still selects or unselects it (no pop-up)', async ({ page }) => {
     await startAsGuest(page);
+    await openAdvanced(page);
     await page.locator('#books .bk[data-book="0"]').tap();
     await expect(page.locator('#books .bk[data-book="0"]')).toHaveAttribute('aria-pressed', 'false');
     await expect(page.locator('#bookBox')).toBeHidden();
@@ -192,6 +200,7 @@ test.describe('Book info on a phone (tap)', () => {
 
   test('BI-11 tapping outside the pop-up closes it', async ({ page }) => {
     await startAsGuest(page);
+    await openAdvanced(page);
     await page.locator('#books .bki[data-binfo="0"]').tap();
     await expect(page.locator('#bookBox')).toBeVisible();
     await page.locator('#bookBox').tap({ position: { x: 5, y: 5 } });
@@ -200,6 +209,7 @@ test.describe('Book info on a phone (tap)', () => {
 
   test('BI-12 no hover tooltip appears on a phone', async ({ page }) => {
     await startAsGuest(page);
+    await openAdvanced(page);
     await page.locator('#books .bk[data-book="0"]').tap();
     await expect(page.locator('#bookTip')).toBeHidden();
   });

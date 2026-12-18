@@ -1,5 +1,5 @@
 // English and German: the EN/DE switch, translated pages, German Bible links and no untranslated text.
-import { test, expect, open, startAsGuest } from './fixtures.mjs';
+import { test, expect, open, startAsGuest, openAdvanced } from './fixtures.mjs';
 
 const PAGES = ['/', '/story', '/about', '/how-to-read', '/contact'];
 
@@ -41,6 +41,7 @@ test.describe('German pages', () => {
 
   test('L-04 the plan builder and a new plan have no untranslated English text', async ({ page }) => {
     await startAsGuest(page);
+    await openAdvanced(page);
     await page.locator('#quick .pc').first().click();
     await page.locator('#createBtn').click();
     await expect(page.locator('#tracker')).toBeVisible();
@@ -73,6 +74,7 @@ test.describe('German pages', () => {
 
   test('L-07 German book names in the builder (1. Mose, Matthäus)', async ({ page }) => {
     await startAsGuest(page);
+    await openAdvanced(page);
     await expect(page.locator('#books .bk[data-book="0"]')).toHaveText('1. Mose');
     await expect(page.locator('#books .bk[data-book="39"]')).toHaveText('Matthäus');
   });
@@ -80,6 +82,7 @@ test.describe('German pages', () => {
   test('L-08 German book info tooltip says "Verfasser"', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === 'phone', 'computers only');
     await startAsGuest(page);
+    await openAdvanced(page);
     const john = page.locator('#books .bk[data-book="42"]');
     await john.scrollIntoViewIfNeeded();
     await page.waitForTimeout(400); // let the page stop scrolling; the tooltip hides on scroll
@@ -90,6 +93,7 @@ test.describe('German pages', () => {
 
   test('L-09 German readings use German references with a comma', async ({ page }) => {
     await startAsGuest(page);
+    await openAdvanced(page);
     await page.locator('#quick .pc').nth(4).click(); // Gospels in 30 days
     await page.locator('#createBtn').click();
     await expect(page.locator('#list .ref a').first()).toHaveText(/Matthäus/);
