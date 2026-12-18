@@ -6,18 +6,17 @@ import { test, expect, createQuickPlan, startAsGuest, isPhone } from './fixtures
 const root = new URL('..', import.meta.url).pathname;
 
 test.describe('Today first', () => {
-  test('UX-01 the plan page opens with today’s reading, above the progress numbers', async ({ page }) => {
+  test('UX-01 the plan page opens with the plan and its progress on top, and today’s reading right below', async ({ page }) => {
     await createQuickPlan(page, 'Gospels in 30 days');
     const card = page.locator('#todayBox .tcard');
     await expect(card).toContainText('Today’s reading');
     await expect(card).toContainText('Day 1 of 30');
     await expect(card).toContainText('Matthew 1');
     await expect(page.locator('#todayOpen')).toHaveAttribute('href', /biblegateway\.com.*Matthew/);
-    const todayY = (await page.locator('#todaySec').boundingBox()).y;
     const progY = (await page.locator('#progSec').boundingBox()).y;
-    expect(todayY).toBeLessThan(progY);
-    // the reading is on the first screen
-    expect((await page.locator('#todayBox .trd .ref').first().boundingBox()).y).toBeLessThan(page.viewportSize().height);
+    const todayY = (await page.locator('#todaySec').boundingBox()).y;
+    expect(progY).toBeLessThan(todayY);
+    expect(await page.evaluate(() => document.getElementById('progSec').nextElementSibling.id)).toBe('todaySec');
   });
 
   test('UX-02 “Mark as read” ticks today’s reading, and the streak says “Best: 1 day” (not “1 days”)', async ({ page }) => {
@@ -59,8 +58,10 @@ test.describe('Compact header', () => {
     await expect(page.locator('#moreBtn')).toBeVisible();
   });
 
-  test('UX-06 Progress jumps to the progress numbers', async ({ page }) => {
+  test('UX-06 Today jumps to today’s reading; Progress goes back to the top', async ({ page }) => {
     await createQuickPlan(page, 'Gospels in 30 days');
+    await page.locator('#tabs [data-nav="today"]').click();
+    await expect(page.locator('#todayBox .tcard')).toBeInViewport();
     await page.locator('#tabs [data-nav="progress"]').click();
     await expect(page.locator('#tabs [data-nav="progress"]')).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('#progSec')).toBeInViewport();
