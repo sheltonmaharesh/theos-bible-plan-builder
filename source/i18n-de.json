@@ -1265,12 +1265,13 @@
 "Best: 1 day": "Bestwert: 1 Tag",
 "Your journey": "Dein Weg",
 "Journey": "Weg",
-"You have read": "Gelesen",
-"Plan by today": "Plan bis heute",
 "Behind": "Im Rückstand",
 "Ahead": "Voraus",
 "Finish": "Ziel",
-"You": "Du"
+"You": "Du",
+"Target for today": "Soll für heute",
+"Target": "Soll",
+"You’ve read": "Gelesen"
 },
 "rx": [
 [
