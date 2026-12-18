@@ -10,7 +10,7 @@ Live at **https://theorabible.com**. All code paths below are in `source/` unles
 2. [Accounts](#2-accounts)
 3. [Building a plan](#3-building-a-plan)
 4. [The plan page](#4-the-plan-page)
-5. [Encouragement: Theora, lamp and progress pictures](#5-encouragement-theora-lamp-and-progress-pictures)
+5. [Encouragement: Theora, daily manna and progress pictures](#5-encouragement-theora-daily-manna-and-progress-pictures)
 6. [My plans, backups and export](#6-my-plans-backups-and-export)
 7. [Together: groups and accountability partners](#7-together-groups-and-accountability-partners)
 8. [Information pages](#8-information-pages)
@@ -74,12 +74,12 @@ Sign-in is Supabase Auth (email and password). Names, language, theme and other 
 | Delete plan | Two taps. | `app.js` `delBtn` | K-11, AC-11 |
 | Print or save as PDF | Printable plan with a tick box per reading, compact or roomy, titles, “Talk about it” lines, faint watermark. | `app.js` `openPrint`, `doPrint` | K-13 |
 
-## 5. Encouragement: Theora, lamp and progress pictures
+## 5. Encouragement: Theora, daily manna and progress pictures
 
 | Feature | How it works | Code | Tests |
 |---|---|---|---|
 | Theora the angel | Floats in the corner with 50 verses; greets once a day, cheers when today is done, is sad but encouraging after a skip. Tap for another verse; “Hide Theora” leaves a small halo to bring her back; also a switch on Account. | `app.js` `angelSay`, `angelDaily` | X-07 |
-| Your lamp | Days-in-a-row streak with grace days, growing flame, best streak. | `app.js` `lampHtml` | none yet |
+| Daily manna | Streak of reading days in a row (days off, skipped and pushed-back days don’t break it), basket of manna that fills up, best streak. | `app.js` `lampHtml` | ST-01 to ST-07 |
 | Progress pictures | Nehemiah’s wall, Noah’s ark, the tree by the water, the house on the rock; Theora carries each new piece in. Setting: animated, still or hidden. | `builds.js`, `app.js` `renderBuild`, `setProg` | X-08 |
 | Group temple | The group page builds a temple of living stones from the group’s overall progress. | `builds.js`, `app.js` `renderGroupBuild` | none yet |
 
@@ -153,7 +153,7 @@ Needs an account. Each reader publishes a numbers-only summary of one plan to `p
 
 ## 13. What has no automated test yet
 
-- The lamp (streak) and its grace days, and the group temple picture.
+- Daily manna (streak) and its rest days, and the group temple picture.
 - Theora’s daily greeting and cheering (only hiding and showing is tested).
 - The reading speed test itself (the builder speed setting is tested).
 - Print options (compact or roomy, titles, ticks) beyond opening the print view.
