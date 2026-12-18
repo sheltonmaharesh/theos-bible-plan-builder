@@ -452,7 +452,7 @@ function progressData(p){
   for(const q of p.portions)q.r.forEach((r,i)=>{const x=q.x[i];tw+=r[1];if(x){dw+=r[1];ticks.add(x);if(x>last)last=x}
     if(q.d<=t){due++;if(x)dueDone++}
     if(q.d>=from&&q.d<=to){const m=map.get(q.d)||[q.d,0,0];m[1]++;if(x)m[2]++;map.set(q.d,m)}});
-  let st=0,d=ticks.has(t)?t:t-1;while(ticks.has(d)){st++;d--}
+  const st=lampCalc(p).cur;
   return {v:1,start:p.s.start,end:p.portions.length?p.portions[p.portions.length-1].d:p.end,tw,dw,due,dueDone,last,streak:st,upd:t,series:[...map.values()].sort((a,b)=>a[0]-b[0])};
 }
 let lastPub='';
@@ -676,9 +676,7 @@ function stats(){
   for(const p of P){p.r.forEach((r,i)=>{tw+=r[1];if(p.x[i])dw+=r[1];else if(p.d<t)lateR++});if(!done(p)&&p.d<t)late++;if(done(p)&&p.d>t)ahead++}
   const curEnd=P.length?P[P.length-1].d:plan.end;
   const dayNo=P.filter(p=>p.d<=t).length;
-  // streak
-  const ds=new Set();P.forEach(p=>p.x.forEach(x=>{if(x)ds.add(x)}));
-  let st=0,d=ds.has(t)?t:t-1;while(ds.has(d)){st++;d--}
+  const st=lampCalc(plan).cur;
   const el=t-plan.s.start+1;let proj=null;
   if(dw>0&&el>3&&dw<tw)proj=t+Math.ceil((tw-dw)/(dw/el));
   return {t,dw,tw,late,lateR,ahead,curEnd,dayNo,st,proj};
@@ -705,16 +703,18 @@ function unskip(dn){
   if(k>=0)reflowUndone(k,dn);
   persist(plan);renderTracker();toast('Skip undone');if(angelOn())angelSay({msg:'Welcome back! Let’s keep reading together.',kind:'word'});
 }
+// days pushed back by a catch-up are rest days for the streak, like skipped days
+function restMissed(t){const L=lampCalc(),r=new Set(plan.rest||[]);for(const p of plan.portions)if(!done(p)&&p.d<t&&L.kind[p.d]==='miss')r.add(p.d);plan.rest=[...r].sort((a,b)=>a-b)}
 function restartToday(){
   track('catch_up');
   const t=T0(),k=plan.portions.findIndex(p=>!done(p)&&p.d<t);if(k<0)return;
-  reflowUndone(k,t);persist(plan);renderTracker();toast(`Open readings now start today. You finish ${fmtS(plan.portions[plan.portions.length-1].d)}.`);if(angelOn())angelSay({msg:'A fresh start today. You can do this!',kind:'grace'});
+  restMissed(t);reflowUndone(k,t);persist(plan);renderTracker();toast(`Open readings now start today. You finish ${fmtS(plan.portions[plan.portions.length-1].d)}.`);if(angelOn())angelSay({msg:'A fresh start today. You can do this!',kind:'grace'});
 }
 function spreadOut(){
   track('catch_up');
   const t=T0();
   if(plan.end<t){toast('Your planned finish date has passed, so use “Restart from today” instead.');return}
-  rebalance(plan,Math.max(t,plan.s.start),plan.end);persist(plan);renderTracker();toast(`Open readings spread over the days left. You still finish ${fmtS(plan.end)}.`);if(angelOn())angelSay({msg:'All spread out. A little each day and you’ll still finish on time!',kind:'strength'});
+  restMissed(t);rebalance(plan,Math.max(t,plan.s.start),plan.end);persist(plan);renderTracker();toast(`Open readings spread over the days left. You still finish ${fmtS(plan.end)}.`);if(angelOn())angelSay({msg:'All spread out. A little each day and you’ll still finish on time!',kind:'strength'});
 }
 function link(r){const v=plan.s.ver;if(VERS_DE.some(x=>x[0]===v)){const s=r.slice(2,5);return `https://www.bibleserver.com/${encodeURIComponent(v)}/${encodeURIComponent(BOOKS_DE[s[0]].replace('. ','.').replace('Psalmen','Psalm'))}${s[1]}${s[2]>1?'%2C'+s[2]:''}`}return `https://www.biblegateway.com/passage/?search=${encodeURIComponent(readingLinkQuery(r))}&version=${encodeURIComponent(v)}`}
 function readHtml(pi,ri){
@@ -897,31 +897,35 @@ function drawTimeline(S){
   {const tb=$('tlbar');tb.classList.toggle('still',tb.dataset.plan===plan.id);tb.dataset.plan=plan.id;tb.innerHTML=h}
   $('tlax').innerHTML=`<span>Start ${fmtS(x0)}</span><span>${S.dw?`Reading as far as ${fmtS(at)} in the plan`:''}</span><span>${S.curEnd>plan.end?`Planned ${fmtS(plan.end)} · now ${fmtS(S.curEnd)}`:`Finish ${fmtS(plan.end)}`}</span>`;
 }
-// ---------- the lamp: a gentle reading streak ----------
-// Days you read keep the lamp burning. Days off in your plan and days you skipped on purpose don't count against you,
-// and one missed day a week is a grace day. If it does go out, you simply light it again.
+// ---------- daily manna: a gentle reading streak (named "lamp" in the code from its first version) ----------
+// Each day you read gathers manna. Days off in your plan and days you skipped on purpose don't count against you,
+// and neither do days you pushed back with "Restart from today" or "Spread over the days left". Any other missed reading day puts it out; you simply light it again.
 function lampCalc(p=plan){
-  const t=T0(),R=new Set(),sk=new Set(p.skipped||[]);for(const q of p.portions)for(const x of q.x)if(x)R.add(x);
-  const st=p.s.start,rest=d=>sk.has(d)||!dayWeight(p.s,d);let cur=0,best=0,lastGrace=-99,kind={};
-  for(let d=st;d<t;d++){if(R.has(d)){cur++;kind[d]='read'}else if(rest(d))kind[d]='rest';else if(cur>0&&d-lastGrace>=7){lastGrace=d;kind[d]='grace'}else{cur=0;kind[d]='miss'}best=Math.max(best,cur)}
+  const t=T0(),R=new Set(),sk=new Set([...(p.skipped||[]),...(p.rest||[])]);for(const q of p.portions)for(const x of q.x)if(x)R.add(x);
+  const st=p.s.start,rest=d=>sk.has(d)||!dayWeight(p.s,d);let cur=0,best=0,kind={};
+  for(let d=st;d<t;d++){if(R.has(d)){cur++;kind[d]='read'}else if(rest(d))kind[d]='rest';else{cur=0;kind[d]='miss'}best=Math.max(best,cur)}
   if(R.has(t)){cur++;kind[t]='read'}else kind[t]=rest(t)?'rest':'open';best=Math.max(best,cur);
-  return {cur,best,kind,t,graceLeft:t-lastGrace>=7}
+  return {cur,best,kind,t}
 }
-const LAMP_MS=[[7,'A week in the Word! Your lamp is burning bright.'],[30,'30 days! “Your word is a lamp to my feet.”'],[100,'100 days of reading. What a faithful light!'],[365,'A whole year of days in the Word!']];
-function lampSvg(n){const lv=n<=0?0:n<3?1:n<7?2:n<14?3:n<30?4:5,f=[0,.55,.75,.9,1.05,1.2][lv];
-  return `<svg viewBox="0 0 120 90" aria-hidden="true">${lv>=3?`<circle cx="84" cy="30" r="${16+lv*5}" fill="#f2c14e" opacity="${.08+lv*.03}"/>`:''}
-  <path d="M18 62c0-12 18-18 42-18s44 6 50 12l-10 6c-6 6-24 10-40 10S18 70 18 62z" fill="#b5703f"/><path d="M28 58c8-4 20-6 32-6" stroke="#8a5230" stroke-width="3" stroke-linecap="round" fill="none"/>
-  <ellipse cx="54" cy="48" rx="12" ry="4" fill="#8a5230"/><path d="M100 56l-4-4" stroke="#8a5230" stroke-width="4" stroke-linecap="round"/>
-  ${lv?`<g transform="translate(100 50) scale(${f})"><path d="M0 0c-9-8-9-20 0-34c9 14 9 26 0 34z" fill="#f2a93b"/><path d="M0-2c-5-5-5-12 0-20c5 8 5 15 0 20z" fill="#ffe7a0"/></g>`:`<circle cx="100" cy="47" r="2.5" fill="#c2552d"/><path d="M100 40q-4-6 0-12" stroke="#bbb" stroke-width="1.5" fill="none" opacity=".7"/>`}
-  <rect x="34" y="70" width="52" height="6" rx="3" fill="#8a5230"/></svg>`}
+const LAMP_MS=[[7,'A week of daily manna! Keep gathering.'],[30,'30 days! “Give us this day our daily bread.”'],[100,'100 days of manna. He gives faithfully every morning.'],[365,'A whole year of days in the Word!']];
+// the streak picture: a basket that fills with manna as the streak grows; an empty basket with flakes on the ground when it's 0
+function lampSvg(n){const lv=n<=0?0:n<3?1:n<7?2:n<14?3:n<30?4:5,cnt=[0,3,6,10,15,21][lv];let w='',k=0;
+  for(let r=0;r<6&&k<cnt;r++){const c=6-r;for(let i=0;i<c&&k<cnt;i++,k++)w+=`<ellipse cx="${60+(i-(c-1)/2)*14}" cy="${55-r*6.5}" rx="7.6" ry="4" fill="#fbf5e3" stroke="#d3bd84" stroke-width="1.1"/>`}
+  const flakes=lv?'':[[8,84],[20,88],[102,86],[113,81],[90,89]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="3.4" ry="1.9" fill="#fbf5e3" stroke="#d3bd84" stroke-width=".9"/>`).join('');
+  return `<svg viewBox="0 0 120 92" aria-hidden="true">${flakes}${w}
+  <path d="M14 58h92l-10 30H24z" fill="#c9a77c"/><path d="M14 58h92" stroke="#a9875c" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M19 68h82M22 78h76" stroke="#a9875c" stroke-width="1.5" opacity=".7"/><path d="M36 60l-3 27M50 60l-1 27M64 60l1 27M78 60l3 27M92 60l-1 6" stroke="#a9875c" stroke-width="1.2" opacity=".5"/></svg>`}
 function lampHtml(){
-  const L=lampCalc(),t=L.t,w0=t-6;let wk='';
-  for(let d=w0;d<w0+7;d++){const k=d>t?'fut':(L.kind[d]||'fut');wk+=`<span class="ld ${k}"><i></i><b>${WDN[dow(d)].slice(0,2)}</b></span>`}
+  const L=lampCalc(),t=L.t;let wk='';
+  // one slot for each reading day in a week (5 on a Mon–Fri plan), the latest ending today; days off are left out
+  const n=[0,1,2,3,4,5,6].filter(i=>plan.s.dow[i]).length||7,ds=[];
+  for(let d=t;ds.length<n&&d>t-60;d--)if(dayWeight(plan.s,d)||n===7)ds.unshift(d);
+  for(const d of ds){const k=L.kind[d]||'fut';wk+=`<span class="ld ${k}"><i></i><b>${WDN[dow(d)].slice(0,2)}</b></span>`}
   const out=L.cur===0&&L.best>0;
-  return `<div class="lamp"><div class="lpic">${lampSvg(L.cur)}</div><div class="ltx"><p class="lk">${esc(T('Your lamp'))}</p>`+
-   `<h3>${L.cur?esc(T(`${L.cur}-day reading streak`)):esc(T(out?'Light your lamp again today':'Light your lamp today'))}</h3>`+
-   `<p class="small">${out?esc(T('“His compassions fail not. They are new every morning.” Lamentations 3:22–23')):esc(T('“Your word is a lamp to my feet.” Psalm 119:105'))}</p>`+
-   `<div class="lweek">${wk}</div><p class="small lnote">${L.best?`<span>${esc(T(L.best===1?'Best: 1 day':`Best: ${L.best} days`))}</span> · `:''}<span>${esc(T('Days off don’t count. One missed day a week is a grace day.'))}</span></p></div></div>`;
+  return `<div class="lamp"><div class="lpic">${lampSvg(L.cur)}</div><div class="ltx"><p class="lk">${esc(T('Daily manna'))}</p>`+
+   `<h3>${L.cur?esc(T(`${L.cur}-day reading streak`)):esc(T(out?'Gather your manna again today':'Gather today’s manna'))}</h3>`+
+   `<p class="small">${out?esc(T('“His compassions fail not. They are new every morning.” Lamentations 3:22–23')):esc(T('“Man does not live on bread alone, but on every word that comes from the mouth of the LORD.” Deuteronomy 8:3'))}</p>`+
+   `<div class="lweek">${wk}</div><p class="small lnote">${L.best?`<span>${esc(T(L.best===1?'Best: 1 day':`Best: ${L.best} days`))}</span> · `:''}<span>${esc(T('Days off and skipped days don’t break it.'))}</span></p></div></div>`;
 }
 function renderToday(){
   const S=stats(),t=S.t,P=plan.portions,box=$('todayBox');
