@@ -1026,7 +1026,7 @@ function navGo(k){
   if(k==='together'){openGroup=null;return show('together')}
   if(!plan&&!(cur&&plans[cur]))return show(Object.keys(plans).length?'plans':'new');
   show('plan');
-  const tgt=k==='readings'?$('readings'):k==='progress'?$('progSec'):null;
+  const tgt=k==='today'?$('todaySec'):k==='readings'?$('readings'):null;
   requestAnimationFrame(()=>{if(tgt)tgt.scrollIntoView({behavior:'smooth',block:'start'});else window.scrollTo({top:0,behavior:'smooth'})});
 }
 function renderPlans(){

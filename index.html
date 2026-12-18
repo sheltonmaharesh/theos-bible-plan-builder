@@ -575,15 +575,10 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--ox);flex:none;mar
 @media(max-width:600px){.tlax span:nth-child(2){display:none}}
 </style>
 <main id="tracker" hidden>
-  <section class="band tday" id="todaySec">
-    <div class="wrap">
-      <p class="greet tgreet"><span id="greetT" hidden></span> <button class="linkbtn" id="nameAsk" data-nav="account" hidden>Add your name so we can greet you</button></p>
-      <div class="today" id="todayBox"></div>
-    </div>
-  </section>
   <section class="th band" id="progSec">
     <div class="wrap grid">
       <div>
+        <p class="greet"><span id="greetT" hidden></span> <button class="linkbtn" id="nameAsk" data-nav="account" hidden style="color:var(--onox);padding:0">Add your name so we can greet you</button></p>
         <h1 class="name" id="tName" contenteditable="plaintext-only" spellcheck="false" aria-label="Plan name, tap to rename"></h1>
         <p class="meta" id="tMeta"></p>
         <div class="acts" style="margin-top:12px;align-items:center"><button class="btn ghost" id="editPlan" style="min-height:40px"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg>Edit plan</button><select id="switchPlan" class="swp" aria-label="Switch plan" hidden></select></div>
@@ -601,6 +596,12 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--ox);flex:none;mar
     <div class="wrap tl">
       <div class="tlbar" id="tlbar"></div>
       <div class="tlax" id="tlax"></div>
+    </div>
+  </section>
+
+  <section class="band tday" id="todaySec">
+    <div class="wrap">
+      <div class="today" id="todayBox"></div>
     </div>
   </section>
 
@@ -3783,7 +3784,7 @@ function navGo(k){
   if(k==='together'){openGroup=null;return show('together')}
   if(!plan&&!(cur&&plans[cur]))return show(Object.keys(plans).length?'plans':'new');
   show('plan');
-  const tgt=k==='readings'?$('readings'):k==='progress'?$('progSec'):null;
+  const tgt=k==='today'?$('todaySec'):k==='readings'?$('readings'):null;
   requestAnimationFrame(()=>{if(tgt)tgt.scrollIntoView({behavior:'smooth',block:'start'});else window.scrollTo({top:0,behavior:'smooth'})});
 }
 function renderPlans(){
@@ -4509,8 +4510,6 @@ details.mo>summary .mbar::after{content:"";position:absolute;inset:0;background:
 .mmenu a[role=menuitem]{text-decoration:none;color:inherit}
 /* today first: a calm card with the reading and the next step */
 .tday{padding-block:clamp(18px,3vw,32px) clamp(20px,3vw,36px)}
-.tgreet{color:var(--gink);margin:0 0 10px}.tgreet:has(#greetT[hidden]):has(#nameAsk[hidden]){display:none}
-#nameAsk{padding:0;min-height:0}
 .today{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:16px 24px;align-items:start}
 @media(max-width:860px){.today{grid-template-columns:minmax(0,1fr)}}
 .tside{display:grid;gap:16px;align-content:start}

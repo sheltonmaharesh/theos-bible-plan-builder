@@ -272,12 +272,12 @@ All browser tests run on a fixed date (Monday 2 March 2026), never touch the rea
 
 | ID | What is checked | Runs on |
 |---|---|---|
-| UX-01 | The plan page opens with today’s reading on the first screen, above the progress numbers, with a “Read today’s Scripture” link | Computer + phone |
+| UX-01 | The plan page opens with the plan and its progress on top, and today’s reading (with a “Read today’s Scripture” link) right below | Computer + phone |
 | UX-02 | “Mark as read” ticks today’s reading, and the streak says “Best: 1 day” (not “1 days”) | Computer + phone |
 | UX-03 | Ask Theora sits once in today’s card, as a button, and opens about today’s reading | Computer + phone |
 | UX-04 | The % says what it measures (the plan’s text, by length) | Computer + phone |
 | UX-05 | The main tabs are Today, My plans, Progress, Together and Account, on one row with the name | Computer + phone |
-| UX-06 | Progress jumps to the progress numbers | Computer + phone |
+| UX-06 | Today jumps to today’s reading; Progress goes back to the top | Computer + phone |
 | UX-07 | The More menu switches the language | Computer + phone |
 | UX-08 | The More menu works with the keyboard and closes with Escape | Computer + phone |
 | UX-09 | Only one pop-up is open at a time | Computer + phone |
