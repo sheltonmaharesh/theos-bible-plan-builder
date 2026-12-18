@@ -64,4 +64,28 @@ test.describe('Look of the plan page', () => {
     await startAsGuest(page);
     for (const k of ['bible', 'chrono', 'mix', 'mcheyne']) await expect(page.locator(`#styles [data-style=${k}] svg.opic`)).toHaveCount(1);
   });
+
+  test('VR-07 the Bible map fills each book as it is read and marks books outside the plan', async ({ page }) => {
+    await createQuickPlan(page, 'Gospels in 30 days');
+    await expect(page.locator('#bmap .bt')).toHaveCount(66);
+    await expect(page.locator('#bmap .bt.out')).toHaveCount(62);
+    await expect(page.locator('#bmap .bt.now')).toHaveCount(1);
+    await readShare(page, 0.3);
+    await expect(page.locator('#bmap .bt.done')).toHaveCount(1);
+    await expect(page.locator('#bmap .mh')).toContainText('1 of 4 books finished');
+  });
+
+  test('VR-08 the journey shows you, the milestones and the finish, and the Books tab is remembered', async ({ page }) => {
+    await createQuickPlan(page, 'Bible in a year');
+    await readShare(page, 0.3);
+    await expect(page.locator('#pjour')).toBeVisible();
+    await expect(page.locator('#pjour .you')).toHaveCount(1);
+    await expect(page.locator('#pjour .ms')).toHaveCount(4);
+    await expect(page.locator('#pjour .ms.on')).toHaveCount(1);
+    await page.locator('[data-pv-tab=map]').click();
+    await expect(page.locator('#bmap')).toBeVisible();
+    await expect(page.locator('#pjour')).toBeHidden();
+    await page.reload();
+    await expect(page.locator('#bmap')).toBeVisible();
+  });
 });

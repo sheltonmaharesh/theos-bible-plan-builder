@@ -485,6 +485,8 @@ All browser tests run on a fixed date (Monday 2 March 2026), never touch the rea
 | VR-04 | Footer links line up, each with an icon | Computer + phone |
 | VR-05 | The site has a tab icon, phone icon and web app manifest, all served | Computer + phone |
 | VR-06 | Each reading order (Bible order, chronological, daily mix, M’Cheyne) shows its own small picture | Computer + phone |
+| VR-07 | The Bible map shows all 66 books, marks those outside the plan, the book being read, and finished books | Computer + phone |
+| VR-08 | The journey view shows your marker, the 25/50/75% milestones and the finish; switching to Books is remembered after a reload | Computer + phone |
 
 ## Live site (only on request)
 `tests/live.spec.mjs` · read-only, runs only with `npm run test:live` (sets `LIVE_URL=https://theorabible.com`)
