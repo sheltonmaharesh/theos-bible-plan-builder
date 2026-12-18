@@ -21,6 +21,7 @@ All browser tests run on a fixed date (Monday 2 March 2026), never touch the rea
 | H-04 | Header buttons stay visible after signing in as a guest | Computer + phone |
 | H-05 | Header buttons fit the screen without sideways scrolling | Computer + phone |
 | H-06 | The name in the header also opens Why I built this | Computer + phone |
+| H-07 | The “Loading the Bible text” note stays hidden on a normal start (no flash) and only shows when loading takes over 2 seconds | Computer + phone |
 
 ### Page addresses
 

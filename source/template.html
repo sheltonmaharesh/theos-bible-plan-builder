@@ -9,7 +9,10 @@
 <script>/* the planner's address is theorabible.com: send visitors of the old pages.dev address there (keeps invite links) unless plans are saved only in this browser. Branch previews (<branch>.theos-bible-plan.pages.dev) are left alone. */
 try{if(location.hostname==='theos-bible-plan.pages.dev'){var g=localStorage.getItem('brp.guest')==='1',pl=JSON.parse(localStorage.getItem('brp.plans')||'{}');if(g&&Object.keys(pl).length)window.__moved=1;else location.replace('https://theorabible.com'+location.pathname+location.search+location.hash)}}catch(e){}</script>
 <script>try{var t=JSON.parse(localStorage.getItem('brp.theme')||'{}'),r=document.documentElement,p=t.pal||'auto';if(p==='auto')p=JSON.parse(localStorage.getItem('brp.theme.auto')||'"burgundy"');if(p&&p!=='burgundy')r.setAttribute('data-pal',p);if(t.mode==='light'||t.mode==='dark')r.setAttribute('data-theme',t.mode)}catch(e){}</script>
+<link rel="preload" href="/bible-data.json" as="fetch" crossorigin>
 <style>
+/* the loading note only shows if loading is slow, so a normal start has no flash */
+.slowonly{visibility:hidden}
 @font-face{font-family:Literata;font-weight:500;font-display:swap;src:url(/fonts/literata-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:Literata;font-weight:600 700;font-display:swap;src:url(/fonts/literata-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(/fonts/inter-latin-400-normal.woff2) format("woff2")}
@@ -218,7 +221,7 @@ h1 .ic,h2 .ic,h3 .ic{width:.9em;height:.9em;margin-right:.32em;color:var(--hic,v
   </div>
 </div>
 
-<main id="loading" class="band"><div class="wrap"><p id="loadMsg">Loading the Bible text index…</p></div></main>
+<main id="loading" class="band"><div class="wrap"><p id="loadMsg" class="slowonly">Loading the Bible text…</p></div></main>
 
 
 <!-- ================= SIGN IN ================= -->
