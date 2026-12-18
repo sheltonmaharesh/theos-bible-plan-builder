@@ -3,7 +3,7 @@
   "short_name": "Theora",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f7fafd",
+  "background_color": "#e2eefa",
   "theme_color": "#2c5f8f",
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
