@@ -1,5 +1,5 @@
 // The look of the plan page: milestones, month rows, reading rows and the footer (visual refresh, Dec 2026).
-import { test, expect, createQuickPlan, open } from './fixtures.mjs';
+import { test, expect, createQuickPlan, open, startAsGuest } from './fixtures.mjs';
 
 /** Marks the first `share` of the plan's reading days as read, straight in browser storage, then reloads. */
 async function readShare(page, share) {
@@ -47,5 +47,21 @@ test.describe('Look of the plan page', () => {
     const hs = new Set();
     for (let i = 0; i < n; i++) hs.add(Math.round((await links.nth(i).boundingBox()).height));
     expect(Math.max(...hs) - Math.min(...hs)).toBeLessThanOrEqual(24);
+  });
+
+  test('VR-05 the site has an icon for browser tabs and phones', async ({ page, request }) => {
+    await open(page, '/');
+    for (const sel of ['link[rel=icon]', 'link[rel=apple-touch-icon]', 'link[rel=manifest]']) {
+      const href = await page.locator(sel).first().getAttribute('href');
+      const r = await request.get(href);
+      expect(r.status(), href).toBe(200);
+    }
+    const ico = await request.get('/favicon.ico');
+    expect(ico.status()).toBe(200);
+  });
+
+  test('VR-06 each reading order shows its own small picture', async ({ page }) => {
+    await startAsGuest(page);
+    for (const k of ['bible', 'chrono', 'mix', 'mcheyne']) await expect(page.locator(`#styles [data-style=${k}] svg.opic`)).toHaveCount(1);
   });
 });
