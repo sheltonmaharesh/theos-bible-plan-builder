@@ -1482,20 +1482,19 @@ function bind(){
 }
 
 async function boot(){
+  setTimeout(()=>$('loadMsg').classList.remove('slowonly'),2000);
   try{
     const res=await fetch('/bible-data.json');
-    const rd=res.body&&res.body.getReader?res.body.getReader():null;let txt;
-    if(rd){const parts=[];let got=0;const dec=new TextDecoder();for(;;){const {done:dn,value}=await rd.read();if(dn)break;got+=value.length;parts.push(dec.decode(value,{stream:true}));$('loadMsg').textContent=`Loading the Bible text index… ${Math.round(got/1024)} KB`}parts.push(dec.decode());txt=parts.join('')}
-    else txt=await res.text();
+    if(!res.ok)throw new Error(res.status);const txt=await res.text();
     const D=JSON.parse(txt);BOOKS=D.BOOKS;VW=D.VW;HD=D.HD;PR=D.PR;MS=D.MS||[];
-  }catch(e){$('loadMsg').textContent='The Bible index could not be loaded. Please reload the page.';return}
+  }catch(e){$('loadMsg').classList.remove('slowonly');$('loadMsg').textContent='The Bible index could not be loaded. Please reload the page.';return}
   setEngineLang(LANG);initEngine();applyTheme(themeNow());
   $('langBtn').hidden=!I18N_READY;$('langBtn').innerHTML=`<span class="${DEL?'':'on'}">EN</span><span class="${DEL?'on':''}">DE</span>`;$('langBtn').setAttribute('role','switch');$('langBtn').setAttribute('aria-checked',String(DEL));$('langBtn').setAttribute('aria-label',DEL?'Sprache: Deutsch. Zu Englisch wechseln':'Language: English. Switch to German');$('langBtn').title=DEL?'Switch to English':'Auf Deutsch umschalten';startI18n();
   if(window.__moved){const n=document.createElement('div');n.className='moved';n.innerHTML='<b>This planner has moved to <a href="https://theorabible.com">theorabible.com</a>.</b> Your plans here are saved only in this browser. Go to Account → “Download all my plans”, then open the new address and use “Restore from a backup”.';document.body.prepend(n)}
   F=Object.assign(defaults(),LS.get('brp.form',{}));if(F.wpm===200&&!F.wv){F.wpm=150;F.wv=2}
   guest=!!LS.get('brp.guest',0);
   readLinkParams();buildForm();bind();authTab('in');
-  if(!window.supabase){$('loadMsg').textContent='The sign-in service could not be loaded. Please check your connection and reload.';return}
+  if(!window.supabase){$('loadMsg').classList.remove('slowonly');$('loadMsg').textContent='The sign-in service could not be loaded. Please check your connection and reload.';return}
   sb=window.supabase.createClient(SB_URL,SB_KEY);
   setTimeout(flushTrack,1500);
   sb.auth.onAuthStateChange((ev,session)=>{

@@ -197,3 +197,19 @@ test.describe('Phone layout', () => {
     }
   });
 });
+
+test.describe('Start-up', () => {
+  test('H-07 the "Loading the Bible text" note stays hidden on a normal start and only shows when loading is slow', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#loadMsg')).toBeHidden();
+    await expect(page.locator('#loading')).toBeHidden({ timeout: 20_000 });
+    await expect(page.locator('#loadMsg')).not.toContainText('KB');
+    // Slow connection: the Bible data takes 4 seconds, so the note appears after about 2 seconds.
+    await page.route('**/bible-data.json', async (route) => { await new Promise((r) => setTimeout(r, 4000)); await route.continue(); });
+    await page.goto('/');
+    await expect(page.locator('#loadMsg')).toBeHidden();
+    await expect(page.locator('#loadMsg')).toBeVisible({ timeout: 3500 });
+    await expect(page.locator('#loadMsg')).toHaveText('Loading the Bible text…');
+    await expect(page.locator('#loading')).toBeHidden({ timeout: 20_000 });
+  });
+});
