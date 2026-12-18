@@ -49,8 +49,9 @@ const SITE={
     link:'',                     // online giving page (e.g. PayPal, Stripe Payment Link, Ko-fi); '' hides it
     linkLabel:'Give online',
     holder:'',iban:'',bic:'',    // bank transfer details; '' hides them
-    reference:'Theo’s Bible plan builder',
-    askAfterReadings:7,          // first gentle ask after this many ticked readings
+    reference:'Theora',
+    autoAsk:false,               // the automatic "Support it" pop-up is off for now (owner, Dec 2026); Give stays in the footer
+    askAfterReadings:14,         // first gentle ask after this many ticked readings (never before someone has used it for a while)
     askEveryDays:30              // then at most once in this many days
   }
 };
@@ -284,9 +285,9 @@ function createPlan(){
   for(const p of P){c+=p.r.reduce((a,r)=>a+r[1],0);pc.push(p.d,c)}
   const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   plan={id,name:F.name.trim()||autoName(),s:JSON.parse(JSON.stringify(F)),tracks:last.tracks,portions:P,skipped:[],pc,end:P[P.length-1].d,total:last.total,created:T0(),u:Date.now()};
-  const firstAsk=!LS.get('brp.giveFirst',0)&&!LS.get('brp.giveNever',0);if(firstAsk)LS.set('brp.angelDay',T0());
+  // a brand-new plan opens quietly: no Theora bubble on top of the first reading
+  if(!LS.get('brp.angelDay',0))LS.set('brp.angelDay',T0());
   plans[id]=plan;cur=id;persist(plan);track('plan_create');if(quickMatch(F)>=0)track('plan_quick');if(isStory(F))track('plan_story');trackPlanChoice(F,P);navSel='today';show('plan');window.scrollTo(0,0);toast('Plan created');
-  if(firstAsk){LS.set('brp.giveFirst',1);setTimeout(()=>{if($('giveBox').hidden)openGive(true)},1800)}
 }
 
 // ---------- storage (online: Supabase) ----------
@@ -640,33 +641,38 @@ function pickVerse(kind){
   const i=opts[Math.floor(Math.random()*opts.length)];LS.set('brp.angelRecent',[i].concat(recent).slice(0,12));return VERSES[i];
 }
 function angelSay(o){
-  if(!angelOn())return;angelVisible();
+  if(!angelOn())return;if(o.auto&&anyOverlay())return;angelVisible();
   const v=o.verse||pickVerse(o.kind),a=$('angel');
   a.className='angel m-'+(o.mood||'happy');
   $('agMsg').textContent=o.msg||'';$('agMsg').hidden=!o.msg;{const g=DEL&&VERSES_DE[v[2]];$('agVerse').textContent=g?g[0]:v[1];$('agRef').textContent='— '+(g?g[1]+' (Luther 1912)':v[2])}$('agBub').hidden=false;
+  // a message Theora starts on her own folds away by itself after a few seconds (not while you are reading or using it)
+  clearTimeout(angelSay.t);if(o.auto)angelSay.t=setTimeout(angelFold,AUTO_FOLD);
   clearTimeout(angelT);if(o.mood&&o.mood!=='happy')angelT=setTimeout(()=>{a.className='angel m-happy'},o.mood==='sad'?9000:5000);
 }
+const AUTO_FOLD=9000;
+function angelFold(){const b=$('agBub');if(!b||b.hidden)return;if(b.matches(':hover')||b.contains(document.activeElement)){angelSay.t=setTimeout(angelFold,3000);return}b.hidden=true;$('angel').className='angel m-happy'}
+function anyOverlay(){return [...document.querySelectorAll('.ov')].some(o=>!o.hidden)}
 function angelDaily(){
   if(!angelOn()||!plan||LS.get('brp.angelDay',0)===T0())return;
   LS.set('brp.angelDay',T0());
   const S=stats(),n=firstName(),hi=n?`, ${n}`:'';
   const t=T0(),daily=VERSES[(t*7)%VERSES.length];
   setTimeout(()=>{
-    if(S.dw>=S.tw)angelSay({mood:'cheer',msg:`You finished the whole plan${hi}! What a journey.`,kind:'joy'});
-    else if(S.lateR>=2)angelSay({msg:`Hello${hi}! You’re ${S.lateR} readings behind, and that’s okay. One step today is enough.`,kind:'strength'});
-    else angelSay({msg:`Hello${hi}! Here’s a verse for today.`,verse:daily});
+    if(S.dw>=S.tw)angelSay({auto:1,mood:'cheer',msg:`You finished the whole plan${hi}! What a journey.`,kind:'joy'});
+    else if(S.lateR>=2)angelSay({auto:1,msg:`Hello${hi}! You’re ${S.lateR} readings behind, and that’s okay. One step today is enough.`,kind:'strength'});
+    else angelSay({auto:1,msg:`Hello${hi}! Here’s a verse for today.`,verse:daily});
   },1200);
 }
 function angelAfterTick(pi){
   if(!angelOn())return;
   const t=T0(),todays=plan.portions.filter(p=>p.d===t),p=plan.portions[pi];
   const S=stats();
-  if(S.dw>=S.tw){angelSay({mood:'cheer',msg:'You finished the whole plan! “I have finished the race.” Well done!',kind:'joy'});return}
-  if(p&&p.d===t&&todays.length&&todays.every(done)){angelSay({mood:'cheer',msg:ANGEL_DONE[Math.floor(Math.random()*ANGEL_DONE.length)]+(S.st>=7&&S.st%7===0?` That’s ${S.st} days in a row!`:''),kind:'joy'});return}
+  if(S.dw>=S.tw){angelSay({auto:1,mood:'cheer',msg:'You finished the whole plan! “I have finished the race.” Well done!',kind:'joy'});return}
+  if(p&&p.d===t&&todays.length&&todays.every(done)){angelSay({auto:1,mood:'cheer',msg:ANGEL_DONE[Math.floor(Math.random()*ANGEL_DONE.length)]+(S.st>=7&&S.st%7===0?` That’s ${S.st} days in a row!`:''),kind:'joy'});return}
   // any other tick: if the angel is sad or still showing a message, cheer it up straight away
-  if(/m-sad/.test($('angel').className)||!$('agBub').hidden)angelSay({mood:'cheer',msg:ANGEL_CATCH[Math.floor(Math.random()*ANGEL_CATCH.length)],kind:'strength'});
+  if(/m-sad/.test($('angel').className)||!$('agBub').hidden)angelSay({auto:1,mood:'cheer',msg:ANGEL_CATCH[Math.floor(Math.random()*ANGEL_CATCH.length)],kind:'strength'});
 }
-function angelAfterSkip(){angelSay({mood:'sad',msg:ANGEL_SKIP[Math.floor(Math.random()*ANGEL_SKIP.length)],kind:'grace'})}
+function angelAfterSkip(){angelSay({auto:1,mood:'sad',msg:ANGEL_SKIP[Math.floor(Math.random()*ANGEL_SKIP.length)],kind:'grace'})}
 
 // ---------- tracker helpers ----------
 const pw=p=>p.r.reduce((a,r)=>a+r[1],0);
@@ -717,9 +723,9 @@ function spreadOut(){
   rebalance(plan,Math.max(t,plan.s.start),plan.end);persist(plan);renderTracker();toast(`Open readings spread over the days left. You still finish ${fmtS(plan.end)}.`);if(angelOn())angelSay({msg:'All spread out. A little each day and you’ll still finish on time!',kind:'strength'});
 }
 function link(r){const v=plan.s.ver;if(VERS_DE.some(x=>x[0]===v)){const s=r.slice(2,5);return `https://www.bibleserver.com/${encodeURIComponent(v)}/${encodeURIComponent(BOOKS_DE[s[0]].replace('. ','.').replace('Psalmen','Psalm'))}${s[1]}${s[2]>1?'%2C'+s[2]:''}`}return `https://www.biblegateway.com/passage/?search=${encodeURIComponent(readingLinkQuery(r))}&version=${encodeURIComponent(v)}`}
-function readHtml(pi,ri){
+function readHtml(pi,ri,noAsk){
   const p=plan.portions[pi],r=p.r[ri],ok=!!p.x[ri],trk=plan.tracks.length>1?plan.tracks[r[0]]:'';const tk=/Psalm/.test(trk)?'ps':/Proverb/.test(trk)?'pr':/New Testament|NT/.test(trk)?'nt':'ot';
-  return `<label class="rd${ok?' ok':''}"><input type="checkbox" data-p="${pi}" data-r="${ri}"${ok?' checked':''}><span>${trk?`<span class="trk" data-k="${tk}">${esc(trk)}</span>`:''}<span class="ref"><a href="${esc(link(r))}" target="_blank" rel="noopener">${esc(readingLabel(r))}</a></span><button type="button" class="askq" data-askp="${pi}" data-askr="${ri}" title="Ask Theora about this reading">Ask Theora</button><small>${esc(headsFor(r,plan.s,2).filter(h=>!/^\+\d/.test(h)).join(' · '))}</small></span></label>`;
+  return `<label class="rd${ok?' ok':''}"><input type="checkbox" data-p="${pi}" data-r="${ri}"${ok?' checked':''}><span>${trk?`<span class="trk" data-k="${tk}">${esc(trk)}</span>`:''}<span class="ref"><a href="${esc(link(r))}" target="_blank" rel="noopener">${esc(readingLabel(r))}</a></span>${noAsk?'':`<button type="button" class="askq" data-askp="${pi}" data-askr="${ri}" title="Ask Theora about this reading">Ask Theora</button>`}<small>${esc(headsFor(r,plan.s,2).filter(h=>!/^\+\d/.test(h)).join(' · '))}</small></span></label>`;
 }
 const mins=p=>String(upMin(pw(p)/plan.s.wpm));
 // ---------- Ask Theora: short, Bible-only answers from an open model on Cloudflare (functions/api/ask.js) ----------
@@ -800,8 +806,8 @@ function buildPrint(o){
   const facts=[['Plan',SNAME[s.style]],['Reading',pn],['Bible version',s.ver],['Dates',`${fmtS(P[0]?P[0].d:s.start)} to ${fmtS(plan.end)}`],['Length',`${num(P.length)} reading days · about ${avg<1?'1':Math.round(avg)} min a day`],['Reading days',days.length===7?'Every day':days.join(', ')]];
   if(o.mine)facts.push(['Progress',`${num(nDone)} of ${num(P.length)} days ticked`]);
   facts.push(['Made with',`${location.host} · printed ${fmtS(T0())}`]);
-  let h=`<div class="wm">Theo’s Bible Plan Builder</div>
-  <header class="ph"><div class="brand"><i></i>Theo’s Bible Plan Builder</div><h1>${esc(plan.name)}</h1><div class="facts">${facts.map(([k,v])=>`<div><b>${k}</b>${esc(v)}</div>`).join('')}</div>${o.name?'<p class="owner">This plan belongs to:<span></span></p>':''}</header>`;
+  let h=`<div class="wm">Theora</div>
+  <header class="ph"><div class="brand"><i></i>Theora</div><h1>${esc(plan.name)}</h1><div class="facts">${facts.map(([k,v])=>`<div><b>${k}</b>${esc(v)}</div>`).join('')}</div>${o.name?'<p class="owner">This plan belongs to:<span></span></p>':''}</header>`;
   let curM=-1,open=false;
   P.forEach((p,i)=>{
     const [y,m]=ymd(p.d);const key=y*12+m;
@@ -819,7 +825,7 @@ function doPrint(){
   track('print');
   const o={mine:document.querySelector('input[name=pTick]:checked').value==='mine',roomy:document.querySelector('input[name=pLay]:checked').value==='roomy',heads:$('pHeads').checked,talk:$('pTalk').checked,name:$('pName').checked};
   buildPrint(o);$('printBox').hidden=true;
-  const t0=document.title;document.title=`${plan.name} · Theo’s Bible Plan Builder`;
+  const t0=document.title;document.title=`${plan.name} · Theora`;
   setTimeout(()=>{window.print();document.title=t0},60);
 }
 
@@ -834,7 +840,9 @@ function renderHero(){
    if(el.dataset.plan!==plan.id&&to>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches){el.dataset.plan=plan.id;const t0=performance.now(),run=now=>{const f=Math.min(1,(now-t0)/900),e=1-Math.pow(1-f,3);el.textContent=(f<1?Math.round(to*e):fin.replace('%',''))+'%';if(f<1&&el.dataset.plan===plan.id)requestAnimationFrame(run)};requestAnimationFrame(run)}
    else{el.dataset.plan=plan.id;el.textContent=fin}}
   const nDone=plan.portions.filter(done).length;
-  $('tPctSub').textContent=`read · ${num(nDone)} of ${num(plan.portions.length)} days ticked`;
+  // the % counts how much of the plan's Bible text is read (by length), so a long day counts for more than a short one
+  $('tPctSub').textContent=`of the plan’s text read · ${num(nDone)} of ${num(plan.portions.length)} days done`;
+  $('tPctSub').title=T('Measured by the length of the readings, so a long reading counts for more than a short one.');
   const status=S.late?[`${S.late} day${S.late>1?'s':''} behind`,`${S.lateR} open reading${S.lateR>1?'s':''} from earlier days`,'warn']:S.ahead?[`${S.ahead} day${S.ahead>1?'s':''} ahead`,'read ahead of schedule','']:[S.t<s.start?'Not started':'On track',S.t<s.start?`starts ${fmtD(s.start)}`:'all caught up','' ];
   const fin=[fmtS(S.curEnd),S.curEnd>plan.end?`finish now · ${S.curEnd-plan.end} day${S.curEnd-plan.end>1?'s':''} after the planned ${fmtS(plan.end)}`:'finish date'];
   if(S.proj&&S.late)fin[1]+=` · at your pace, ${fmtS(S.proj)}`;
@@ -923,19 +931,32 @@ function lampHtml(){
    `<p class="small">${out?esc(T('“His compassions fail not. They are new every morning.” Lamentations 3:22–23')):esc(T('“Your word is a lamp to my feet.” Psalm 119:105'))}</p>`+
    `<div class="lweek">${wk}</div><p class="small lnote">${L.best?`<span>${esc(T(L.best===1?'Best: 1 day':`Best: ${L.best} days`))}</span> · `:''}<span>${esc(T('Days off don’t count. One missed day a week is a grace day.'))}</span></p></div></div>`;
 }
+// ---------- today: the reading for today comes first; the numbers come after ----------
+function todayStats(S){
+  const pct=S.tw?S.dw/S.tw*100:0,L=lampCalc();
+  return `<div class="tstat"><button type="button" class="tsi" data-nav="progress"><b>${pct>0&&pct<1?'&lt;1':Math.round(pct)}%</b><span>${esc(T('of the plan read'))}</span></button>`+
+   `<button type="button" class="tsi" data-nav="progress"><b>${esc(T(L.cur===1?'1 day':`${L.cur} days`))}</b><span>${esc(T('reading streak'))}</span></button>`+
+   `<button type="button" class="tsi" data-nav="progress"><b>${esc(fmtS(Math.max(plan.end,S.curEnd)))}</b><span>${esc(T('finish date'))}</span></button></div>`;
+}
 function renderToday(){
-  const S=stats(),t=S.t,P=plan.portions,box=$('todayBox');
+  const S=stats(),t=S.t,P=plan.portions,box=$('todayBox'),N=P.length;
   const idx=P.map((p,i)=>i).filter(i=>P[i].d===t);
-  let h='<div>';
-  if(S.dw>=S.tw){h+=`<h2>${ic('flag')}Finished</h2><p>Every reading in this plan is ticked. Well done.</p>`}
-  else if(t<plan.s.start){const i0=0;h+=`<h2>${ic('cal')}Starts ${fmtD(plan.s.start,true)}</h2><p class="small">Your first reading:</p>${P[i0].r.map((r,ri)=>readHtml(i0,ri)).join('')}`}
-  else if(idx.length){h+=`<h2>${ic('sun')}Today · ${fmtD(t)}</h2>`+idx.map(i=>P[i].r.map((r,ri)=>readHtml(i,ri)).join('')).join('')+(isStory(plan.s)?`<p class="kidq"><b>Talk about it:</b> What happened in the story? What does it show you about God?</p>`:'')+`<div class="spd"><span>About ${upMin(idx.reduce((a,i)=>a+pw(P[i]),0)/plan.s.wpm)} min</span><label>Reading speed <select class="inp" id="planWpm">${wpmOpts(plan.s.wpm)}</select></label><button type="button" class="linkbtn" id="speedTestP">${ic('clock')}Test my speed</button></div>`}
-  else{const n=P.findIndex(p=>p.d>t&&!done(p));h+=`<h2>${ic('sun')}No reading today</h2>`+(n>=0?`<p class="small">Next: ${fmtD(P[n].d)}</p>${P[n].r.map((r,ri)=>readHtml(n,ri)).join('')}`:'')}
+  const head=(k,title,sub)=>`<p class="tk">${ic(k)}<span class="tkt">${title}</span></p>`+(sub?`<p class="tsub">${sub}</p>`:'');
+  const dayOf=i=>esc(T(`Day ${num(i+1)} of ${num(N)}`));
+  const actions=(is)=>{const open=is.flatMap(i=>P[i].r.map((r,ri)=>[i,ri]).filter(([i2,ri])=>!P[i2].x[ri]));const [i0,r0]=open[0]||[is[0],0];
+    return `<div class="tacts">`+(open.length?`<a class="btn pri" id="todayOpen" href="${esc(link(P[i0].r[r0]))}" target="_blank" rel="noopener">${ic('book')}${esc(T('Read today’s Scripture'))}</a><button type="button" class="btn" id="todayDone" data-pis="${is.join(',')}">${ic('check')}${esc(T('Mark as read'))}</button>`:`<span class="tdone">${ic('check')}${esc(T('All read for today. Well done!'))}</span>`)+
+     `<button type="button" class="btn askq" data-askp="${i0}" data-askr="${r0}" id="todayAsk" title="${esc(T('Ask Theora about this reading'))}">${esc(T('Ask Theora'))}</button></div>`};
+  let h='<div class="tcard">';
+  if(S.dw>=S.tw){h+=head('flag',esc(T('Finished')))+`<p>${esc(T('Every reading in this plan is ticked. Well done.'))}</p>`}
+  else if(t<plan.s.start){h+=head('cal',esc(T(`Starts ${fmtD(plan.s.start,true)}`)),`<span>${dayOf(0)}</span> · <span>${esc(T('Your first reading:'))}</span>`)+`<div class="trd">${P[0].r.map((r,ri)=>readHtml(0,ri)).join('')}</div>`}
+  else if(idx.length){const mn=upMin(idx.reduce((a,i)=>a+pw(P[i]),0)/plan.s.wpm);
+    h+=head('sun',`<span>${esc(T('Today’s reading'))}</span> · <span>${esc(fmtD(t))}</span>`,`<span>${dayOf(idx[0])}</span> · <span>${esc(T(`about ${mn} min`))}</span> · <span data-noi18n>${esc(plan.name)}</span>`)+
+     `<div class="trd">${idx.map(i=>P[i].r.map((r,ri)=>readHtml(i,ri,1)).join('')).join('')}</div>`+(isStory(plan.s)?`<p class="kidq"><b>Talk about it:</b> What happened in the story? What does it show you about God?</p>`:'')+actions(idx)}
+  else{const n=P.findIndex(p=>p.d>t&&!done(p));h+=head('sun',esc(T('No reading today')),n>=0?`<span>${esc(T(`Next: ${fmtD(P[n].d)}`))}</span> · <span>${dayOf(n)}</span>`:'')+(n>=0?`<div class="trd">${P[n].r.map((r,ri)=>readHtml(n,ri)).join('')}</div>`:'')}
   if(S.late)h+=`<div class="notice"><p style="margin:0 0 10px"><b>${S.lateR} reading${S.lateR>1?'s':''}</b> from earlier days ${S.lateR>1?'are':'is'} still open.</p><div class="acts"><button class="btn" id="restartBtn">${ic('sun')}Restart from today</button>${plan.end>=t?`<button class="btn" id="spreadBtn">${ic('route')}Spread over the days left</button>`:''}<button class="btn" id="showOpen">${ic('list')}Show them</button></div></div>`;
-  h+='</div><div class="acts">';
   const skippable=idx.filter(i=>!done(P[i]));
-  if(skippable.length)h+=`<button class="btn" data-skip="${skippable[0]}">${ic('flag')}Skip today</button>`;
-  h+='</div>'+lampHtml();box.innerHTML=h;
+  h+=`<div class="spd">`+(skippable.length?`<button type="button" class="linkbtn" data-skip="${skippable[0]}">${ic('flag')}${esc(T('Skip today'))}</button>`:'<span></span>')+`<label>Reading speed <select class="inp" id="planWpm">${wpmOpts(plan.s.wpm)}</select></label><button type="button" class="linkbtn" id="speedTestP">${ic('clock')}Test my speed</button></div>`;
+  h+='</div><div class="tside">'+todayStats(S)+lampHtml()+'</div>';box.innerHTML=h;
 }
 function monthKey(dn){const [y,m]=ymd(dn);return y*12+m}
 function listItems(){
@@ -986,7 +1007,7 @@ function renderSel(){}
 // ---------- views & navigation ----------
 let view='plan',navSel='today';
 const NAV_OF={plan:null,new:'plans',plans:'plans',account:'account',together:'together',contact:null};
-function markNav(){[['topRead','read'],['topStory','about']].forEach(([id,v])=>{const e=$(id);if(e)e.setAttribute('aria-current',view===v?'page':'false')});const k=view==='plan'?navSel:NAV_OF[view];document.querySelectorAll('[data-nav]').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===k?'page':'false'))}
+function markNav(){[['topRead','read'],['topStory','about']].forEach(([id,v])=>{const e=$(id);if(e)e.setAttribute('aria-current',view===v?'page':'false')});const k=view==='plan'?navSel:NAV_OF[view];document.querySelectorAll('#tabs [data-nav]').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===k?'page':'false'))}
 function firstName(){return me&&me.user_metadata&&String(me.user_metadata.first_name||'').trim()}
 function renderGreet(){
   const h=new Date().getHours(),g=h<12?'Good morning':h<18?'Good afternoon':'Good evening',n=firstName();
@@ -1001,7 +1022,7 @@ function navGo(k){
   if(k==='together'){openGroup=null;return show('together')}
   if(!plan&&!(cur&&plans[cur]))return show(Object.keys(plans).length?'plans':'new');
   show('plan');
-  const tgt=k==='today'?$('todayBox'):k==='readings'?$('readings'):k==='progress'&&progMode()!=='off'?$('buildSec'):null;
+  const tgt=k==='readings'?$('readings'):k==='progress'?$('progSec'):null;
   requestAnimationFrame(()=>{if(tgt)tgt.scrollIntoView({behavior:'smooth',block:'start'});else window.scrollTo({top:0,behavior:'smooth'})});
 }
 function renderPlans(){
@@ -1015,8 +1036,8 @@ function renderPlans(){
 }
 async function shareApp(){
   track('share_app');
-  const url=location.origin+'/',text='Theo’s Bible plan builder: a free Bible reading plan that fits your life and adapts when you miss a day.';
-  try{if(navigator.share){await navigator.share({title:'Theo’s Bible plan builder',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const url=location.origin+'/',text='Theora: a free Bible reading plan that fits your life and adapts when you miss a day.';
+  try{if(navigator.share){await navigator.share({title:'Theora',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text+' '+url);toast('Link copied. Paste it into WhatsApp, email or anywhere.')}catch(e){toast(url)}
 }
 function renderContact(){
@@ -1066,6 +1087,7 @@ async function sendFeedback(e){
 }
 let giveAmt=10;
 function openGive(auto){
+  if(auto&&anyOverlay())return;
   const g=SITE.give;$('gSoon').hidden=payOn();
   $('gLink').hidden=!g.link;if(g.link){$('gLink').href=g.link;$('gLink').textContent=g.linkLabel}
   $('gBank').hidden=!g.iban;
@@ -1081,11 +1103,12 @@ function drawQR(){
   document.querySelectorAll('[data-amt]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.amt===giveAmt)));
 }
 function maybeAskGive(){
+  if(!SITE.give.autoAsk)return;
   if(LS.get('brp.giveNever',0))return;
   if(Date.now()-LS.get('brp.giveLast',0)<SITE.give.askEveryDays*864e5)return;
   let n=0;for(const p of Object.values(plans))for(const q of p.portions)for(const x of q.x)if(x)n++;
   if(n<SITE.give.askAfterReadings)return;
-  setTimeout(()=>{if($('giveBox').hidden&&$('restoreBox').hidden)openGive(true)},1500);
+  setTimeout(()=>{if(!anyOverlay())openGive(true)},1500);
 }
 
 // ---------- Themes: colour palette + light / dark / automatic ----------
@@ -1204,7 +1227,7 @@ const PAGEV=['contact','about','aboutapp','read'];
 const ROUTES={'/':'plan','/new':'new','/plans':'plans','/together':'together','/account':'account','/story':'about','/about':'aboutapp','/contact':'contact','/how-to-read':'read','/admin':'admin'};
 const PATHS={plan:'/',new:'/new',plans:'/plans',together:'/together',account:'/account',about:'/story',aboutapp:'/about',contact:'/contact',read:'/how-to-read',admin:'/admin'};
 let bootView=ROUTES[location.pathname.replace(/\/+$/,'')||'/']||'plan',popping=false;
-function syncUrl(){if(popping)return;const p=PATHS[view]||'/';if(location.pathname!==p){try{history.pushState(null,'',p+(p==='/'?location.search:''))}catch(e){}}const T_=T({plan:'',new:'New plan',plans:'My plans',together:'Together',account:'Account',about:'Why I built this',aboutapp:'About the app',contact:'Contact & feedback',read:'How to read the Bible',admin:'Dashboard'}[view]||'');document.title=(T_?T_+' · ':'')+'Theo’s Bible plan builder'}
+function syncUrl(){if(popping)return;const p=PATHS[view]||'/';if(location.pathname!==p){try{history.pushState(null,'',p+(p==='/'?location.search:''))}catch(e){}}const T_=T({plan:'',new:'New plan',plans:'My plans',together:'Together',account:'Account',about:'Why I built this',aboutapp:'About the app',contact:'Contact & feedback',read:'How to read the Bible',admin:'Dashboard'}[view]||'');document.title=(T_?T_+' · ':'')+'Theora'}
 document.addEventListener('click',e=>{const l=e.target.closest('a[data-route]');if(!l||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();show(ROUTES[l.getAttribute('href')]||'plan');window.scrollTo(0,0)});
 window.addEventListener('popstate',()=>{popping=true;try{show(ROUTES[location.pathname.replace(/\/+$/,'')||'/']||'plan')}finally{popping=false}window.scrollTo(0,0)});
 function show(v){
@@ -1213,6 +1236,7 @@ function show(v){
   $('loading').hidden=true;$('siteFoot').hidden=false;$('footGive').hidden=!giveOn();
   const signedOut=!me&&!guest;
   $('contactView').hidden=view!=='contact';$('aboutView').hidden=view!=='about';$('appView').hidden=view!=='aboutapp';$('readView').hidden=view!=='read';
+  appHeader(!signedOut);
   if(PAGEV.includes(view)){angelVisible();$('auth').hidden=true;$('tabs').hidden=signedOut;['builder','tracker','plansView','acctView','groupsView','adminView'].forEach(id=>$(id).hidden=true);if(view==='contact')renderContact();if(view==='read')initRead();if(view==='about')renderStory();markNav();syncUrl();return}
   const out=signedOut;$('auth').hidden=!out;$('tabs').hidden=out;if(out){$('angel').hidden=true}
   for(const p of Object.values(plans))if(p&&p.s&&p.s.wpm===200&&p.s.pace==='span'&&!p.s.wv){p.s.wpm=150;p.s.wv=2}
@@ -1224,6 +1248,16 @@ function show(v){
   if(view==='plan'){calM=null;renderTracker()}else if(view==='new'){setBuilderMode();syncForm();preview();usePick()}else if(view==='plans')renderPlans();else if(view==='together'){renderTogether();loadTogether()}else if(view==='admin')renderAdmin();else renderAccount();
   markNav();renderGreet();angelVisible();if(view==='plan')angelDaily();syncUrl();
 }
+// ---------- the header "More" menu: How to read, About, Contact and the language, out of the main row ----------
+function appHeader(on){document.querySelector('header.top').classList.toggle('app',on);$('moreBtn').hidden=!on;if(!on)mmHide();$('mmLang').textContent=DEL?'English':'Deutsch';$('mmLang').setAttribute('lang',DEL?'en':'de')}
+const mmIsOpen=()=>!$('moreMenu').hidden;
+const mmItems=()=>[...document.querySelectorAll('#moreList [role=menuitem]')];
+function mmPlace(){const m=$('moreMenu'),r=$('moreBtn').getBoundingClientRect(),vw=document.documentElement.clientWidth;m.style.right=Math.max(8,vw-r.right)+'px';m.style.top=(r.bottom+window.scrollY+6)+'px'}
+function mmShow(focus=0){amHide();$('moreMenu').hidden=false;$('moreBtn').setAttribute('aria-expanded','true');mmPlace();const it=mmItems();if(focus!=null&&it.length)it[(focus+it.length)%it.length].focus()}
+function mmHide(back){const m=$('moreMenu');if(!m||m.hidden)return;m.hidden=true;$('moreBtn').setAttribute('aria-expanded','false');if(back)$('moreBtn').focus()}
+function mmKeys(e){const it=mmItems(),i=it.indexOf(document.activeElement),go=n=>{e.preventDefault();it[(n+it.length)%it.length].focus()};
+  if(e.key==='ArrowDown')go(i+1);else if(e.key==='ArrowUp')go(i-1);else if(e.key==='Home')go(0);else if(e.key==='End')go(it.length-1);
+  else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();mmHide(true)}else if(e.key==='Tab')mmHide()}
 function renderSwitch(){
   const s=$('switchPlan'),ps=Object.values(plans).sort((a,b)=>(b.u||0)-(a.u||0));
   s.hidden=ps.length<2;if(ps.length<2)return;
@@ -1330,10 +1364,13 @@ function planText(){return plan.portions.map((p,i)=>`${isoOf(p.d)}\tDay ${i+1}\t
 
 // ---------- events ----------
 function bind(){
+  // only one pop-up at a time: when one opens, any other closes, and Theora's speech bubble steps aside
+  {const ovs=[...document.querySelectorAll('.ov')];const mo=new MutationObserver(ms=>{for(const m of ms){const el=m.target;if(el.hidden)continue;ovs.forEach(o=>{if(o!==el&&!o.hidden)o.hidden=true});const b=$('agBub');if(b)b.hidden=true}});ovs.forEach(o=>mo.observe(o,{attributes:true,attributeFilter:['hidden']}))}
   bindBookTips();
   $('gLink').addEventListener('click',()=>{track('give_link');flushTrack()});
   document.addEventListener('click',e=>{
     if(amIsOpen()&&!e.target.closest('#navAcct'))amHide();
+    if(mmIsOpen()&&!e.target.closest('#moreBtn'))mmHide();
     const b=e.target.closest('button');if(!b)return;const ds=b.dataset;trackButton(b);
     if(ds.binfo!=null){if(HOVER.matches&&b.closest('.shelf'))return;track('book_info');bookInfo(+ds.binfo);return}
     if(b.id==='bxX'){bookInfoClose();return}
@@ -1354,7 +1391,7 @@ function bind(){
     if(ds.gback!=null){openGroup=null;tgTab='groups';renderTogether();return}
     if(ds.copy){try{navigator.clipboard.writeText(ds.copy).then(()=>toast('Code copied'))}catch(_){}return}
     if(ds.copylink){try{navigator.clipboard.writeText(appUrl()+'?join='+ds.copylink).then(()=>toast('Invite link copied'))}catch(_){}return}
-    if(ds.sharelink){navigator.share&&navigator.share({title:'Join my Bible reading group',text:'Join my group on Theo’s Bible plan builder',url:appUrl()+'?join='+ds.sharelink}).catch(()=>{});return}
+    if(ds.sharelink){navigator.share&&navigator.share({title:'Join my Bible reading group',text:'Join my group on Theora',url:appUrl()+'?join='+ds.sharelink}).catch(()=>{});return}
     if(ds.ginvite){const g=G.groups.find(x=>x.id===ds.ginvite);if(g)showLink(`Invite people to “${g.name}”`,'Share this link, or the code, with the people you want in the group. Anyone with it can join, so share it only with them.',appUrl()+'?join='+g.code,g.code);return}
     if(ds.pinv){showLink('Invite an accountability partner','Send this link to one person you trust. It works once.',appUrl()+'?partner='+ds.pinv,'');return}
     if(ds.pcancel){sb.from('partner_invites').delete().eq('code',ds.pcancel).then(loadTogether);return}
@@ -1365,7 +1402,9 @@ function bind(){
         :ds.kick?sb.from('group_members').delete().eq('group_id',ds.kick.split('|')[0]).eq('user_id',ds.kick.split('|')[1])
         :sb.from('partners').delete().eq('a',me.id<ds.unpartner?me.id:ds.unpartner).eq('b',me.id<ds.unpartner?ds.unpartner:me.id);
       q.then(({error})=>{if(error)toast('That didn’t work. Please try again.');if(ds.leave||ds.gdel)openGroup=null;loadTogether()});return}
-    if(b.id==='navAcct'&&me){amIsOpen()?amHide():amShow(0);return}
+    if(b.id==='navAcct'&&me){mmHide();amIsOpen()?amHide():amShow(0);return}
+    if(b.id==='moreBtn'){mmIsOpen()?mmHide():mmShow(null);return}
+    if(b.id==='mmLang'){setLang(DEL?'en':'de');return}
     if(ds.nav){if(editing&&ds.nav!=='plans')editing=null;navGo(ds.nav);return}
     if(ds.edit){startEdit(ds.edit);return}
     if(ds.del){
@@ -1394,6 +1433,7 @@ function bind(){
       case 'newBtn':editing=null;F=Object.assign(defaults(),LS.get('brp.form',{}));F.name='';show('new');window.scrollTo(0,0);break;
       case 'editBtn':editing=null;F=JSON.parse(JSON.stringify(plan.s));F.name='';F.start=T0();show('new');window.scrollTo(0,0);toast('Settings copied. Adjust them and create a new plan.');break;
       case 'restartBtn':restartToday();break;
+      case 'todayDone':{const pis=String(b.dataset.pis||'').split(',').filter(Boolean).map(Number);for(const pi of pis){const p=plan.portions[pi];if(p)p.r.forEach((r,ri)=>{if(!p.x[ri])tick(pi,ri,true)})}break}
       case 'spreadBtn':spreadOut();break;
       case 'showOpen':$('filter').value='open';$('view').value='list';renderList();$('list').scrollIntoView({behavior:'smooth'});break;
       case 'calPrev':calM--;renderCal();break;
@@ -1412,7 +1452,7 @@ function bind(){
       case 'newGroup':newGroup();break;
       case 'joinCode':ask({title:'Join a group',text:'Type the 8-letter code you were sent.',input:true,placeholder:'e.g. WK5C3PBW',max:12,yes:'Continue'}).then(c=>{c=String(c||'').toUpperCase().replace(/[^A-Z2-9]/g,'');if(c.length===8)joinByCode(c);else if(c)toast('A group code has 8 letters and numbers.')});break;
       case 'lnkCopy':track('invite_send');try{navigator.clipboard.writeText($('lnkUrl').value).then(()=>toast('Link copied'))}catch(_){$('lnkUrl').select()}break;
-      case 'lnkShare':track('invite_send');navigator.share&&navigator.share({title:'Theo’s Bible plan builder',text:$('lnkT').textContent,url:$('lnkUrl').value}).catch(()=>{});break;
+      case 'lnkShare':track('invite_send');navigator.share&&navigator.share({title:'Theora',text:$('lnkT').textContent,url:$('lnkUrl').value}).catch(()=>{});break;
       case 'lnkClose':$('linkBox').hidden=true;break;
       case 'toContact':case 'amContact':case 'footContact':show('contact');window.scrollTo(0,0);break;
       case 'footAbout':case 'authAbout':case 'acctAbout':show('about');window.scrollTo(0,0);break;
@@ -1460,9 +1500,9 @@ function bind(){
       case 'restoreOpen':case 'restoreOpen2':case 'restoreOpen3':$('restoreTxt').value='';$('restoreErr').hidden=true;$('restoreBox').hidden=false;break;
       case 'restoreCancel':$('restoreBox').hidden=true;break;
       case 'restoreGo':restoreFrom($('restoreTxt').value);break;
-      case 'dlBackup':download(`${fileSafe(plan.name)} backup ${isoOf(T0())}.json`,JSON.stringify({brp:1,app:'Theo’s Bible plan builder',saved:new Date().toISOString(),plan}),'application/json');toast('Backup downloaded. Keep the file somewhere safe.');break;
+      case 'dlBackup':download(`${fileSafe(plan.name)} backup ${isoOf(T0())}.json`,JSON.stringify({brp:1,app:'Theora',saved:new Date().toISOString(),plan}),'application/json');toast('Backup downloaded. Keep the file somewhere safe.');break;
       case 'exportAll':case 'amExport':{track('backup_download');const md=me&&me.user_metadata||{};
-        download(`Theos Bible plans ${isoOf(T0())}.json`,JSON.stringify({brp:1,app:'Theo’s Bible plan builder',saved:new Date().toISOString(),account:me?{email:me.email,first_name:md.first_name||'',last_name:md.last_name||''}:null,plans:Object.values(plans)},null,1),'application/json');
+        download(`Theora Bible plans ${isoOf(T0())}.json`,JSON.stringify({brp:1,app:'Theora',saved:new Date().toISOString(),account:me?{email:me.email,first_name:md.first_name||'',last_name:md.last_name||''}:null,plans:Object.values(plans)},null,1),'application/json');
         toast('All your data downloaded.');break}
       case 'editPlan':startEdit(plan.id);break;
       case 'editCancel':{const id=editing&&editing.id;editing=null;if(id){cur=id;show('plan')}else show('plans');window.scrollTo(0,0);break}
@@ -1496,7 +1536,9 @@ function bind(){
       case 'view':case 'filter':renderList();break;
     }
   });
-  $('acctMenu').addEventListener('keydown',amKeys);
+  $('acctMenu').addEventListener('keydown',amKeys);$('moreMenu').addEventListener('keydown',mmKeys);
+  $('moreBtn').addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();mmShow(e.key==='ArrowUp'?-1:0)}else if(e.key==='Escape'&&mmIsOpen()){e.preventDefault();mmHide(true)}});
+  window.addEventListener('resize',()=>{if(mmIsOpen())mmPlace()});
   $('navAcct').addEventListener('keydown',e=>{if(!me)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();amShow(e.key==='ArrowUp'?-1:0)}else if(e.key==='Escape'&&amIsOpen()){e.preventDefault();amHide(true)}});
   window.addEventListener('resize',()=>{if(amIsOpen())amPlace()});NARROW.addEventListener('change',()=>amHide());
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){bookInfoClose();qaClose();$('restoreBox').hidden=true;$('giveBox').hidden=true;$('linkBox').hidden=true;if(!$('askBox').hidden)$('askNo').click()}});

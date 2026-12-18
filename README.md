@@ -1,4 +1,4 @@
-# Theo’s Bible plan builder
+# Theora (theorabible.com)
 
 Build a Bible reading plan that fits your life, then tick it off day by day.
 

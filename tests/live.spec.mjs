@@ -16,7 +16,7 @@ test.describe('Live site', () => {
     for (const p of ['/', '/story', '/about', '/how-to-read', '/contact', '/new', '/plans', '/together', '/account']) {
       const r = await request.get(p);
       expect(r.status(), p).toBe(200);
-      expect(await r.text(), p).toContain('Theo’s Bible plan builder');
+      expect(await r.text(), p).toContain('Theora');
     }
     expect((await request.get('/privacy.html')).status()).toBe(200);
     expect((await request.get('/bible-data.json')).headers()['cache-control']).toContain('max-age=86400');
