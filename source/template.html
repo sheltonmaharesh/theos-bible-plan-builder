@@ -467,28 +467,22 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--ox);flex:none;mar
       <p class="greet" id="greetB" hidden></p>
       <h1 id="bTitle">Build your Bible reading plan</h1>
       <p class="editnote" id="editNote" hidden></p>
-      <p class="lede">Set your timeline, pick your books and choose an order. Readings are cut at chapter ends and section breaks, never mid-story when it can be helped.</p>
+      <p class="lede">Four short steps. Readings end where the passage ends, and the plan adapts when you miss a day.</p>
       <div class="sum" id="sum"></div>
     </div>
   </section>
 
   <section class="band">
     <div class="wrap steps">
-      <div class="quick" id="quickBox">
-        <h2 class="qh"><svg class="ic" aria-hidden="true"><use href="#i-flame"/></svg>Choose a plan</h2>
-        <p class="hint">Pick a ready-made plan, or build your own. You can change any detail below.</p>
+      <div class="quick bstep" id="quickBox">
+        <h2><i>1</i><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>What would you like to read?</h2>
+        <p class="hint">The whole Bible, the New Testament, the Gospels, a plan for children, or your own choice of books.</p>
         <div id="quick"></div>
       </div>
-      <div class="mky" id="stepsTop"><h2>Make it yours</h2><p class="hint">Your start date, the days you read, your pace, and anything else you want to change.</p></div>
-      <!-- step 1 -->
-      <div class="step">
-        <h2><i>1</i><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Timeline</h2>
-        <p class="hint">When you start, how fast you go, and which days you read.</p>
-        <div class="fld">
-          <label for="start" id="startL">Start date</label>
-          <input class="inp" type="date" id="start">
-          <div class="chips" style="margin-top:8px"><button class="chip" data-start="today">Today</button><button class="chip" data-start="monday">Next Monday</button><button class="chip" data-start="jan1">1 January</button></div>
-        </div>
+      <!-- step 2 -->
+      <div class="step bstep" id="stepsTop">
+        <h2><i>2</i><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>How much time do you have?</h2>
+        <p class="hint">Finish by a date, or read for a few minutes a day.</p>
         <div class="seg" role="group" aria-label="Pace"><button id="paceSpan" aria-pressed="true">Finish within</button><button id="paceMin" aria-pressed="false">Minutes a day</button></div>
         <div id="spanBox">
           <div class="fld"><div class="chips" id="spanChips"></div></div>
@@ -498,50 +492,65 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--ox);flex:none;mar
           </div>
         </div>
         <div id="minBox" hidden>
+          <div class="fld"><div class="chips" id="minChips"><button class="chip" data-mins="5">5 min</button><button class="chip" data-mins="10">10 min</button><button class="chip" data-mins="15">15 min</button><button class="chip" data-mins="20">20 min</button></div></div>
           <div class="fld row2">
             <div><label for="minWk">Weekdays (min)</label><input class="inp" type="number" min="0" max="600" id="minWk"></div>
             <div><label for="minWe">Weekends (min)</label><input class="inp" type="number" min="0" max="600" id="minWe"></div>
           </div>
         </div>
+      </div>
+      <!-- step 3 -->
+      <div class="step bstep" id="stepWhen">
+        <h2><i>3</i><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>When would you like to read?</h2>
+        <p class="hint">Your start date and the days of the week you read.</p>
+        <div class="fld">
+          <label for="start" id="startL">Start date</label>
+          <input class="inp" type="date" id="start">
+          <div class="chips" style="margin-top:8px"><button class="chip" data-start="today">Today</button><button class="chip" data-start="monday">Next Monday</button><button class="chip" data-start="jan1">1 January</button></div>
+        </div>
         <div class="fld"><div class="lbl">Reading days</div><div class="dows" id="dows"></div></div>
+      </div>
+      <!-- advanced -->
+      <details class="adv" id="advBox">
+        <summary><span class="advt"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>Advanced settings</span><span class="advs">Reading order, individual books, weekend amount, reading speed and translation</span></summary>
+        <div class="advg">
+          <div class="advc">
+            <h3>Books</h3>
+            <p class="hint">Choose a set, or tap books to add or skip them.</p>
+            <div class="fld"><div class="chips" id="presets"></div></div>
+            <div class="books" id="books"></div>
+            <p class="small" id="bookCount"></p>
+            <p class="note" id="storyNote" hidden></p>
+          </div>
+          <div class="advc">
+            <h3>Reading order</h3>
+        <p class="note" id="orderNote" hidden>This plan comes with its own order, so there is nothing to choose here.</p>
+        <div class="styles fld" id="styles"></div>
+        <div class="fld" id="dailyBox"><div class="lbl">Every day, alongside</div><div class="subopts"><label><input type="checkbox" id="mixPs"> Psalm each day</label><label><input type="checkbox" id="mixPr"> Proverbs each day</label></div><select class="inp" id="prMode" aria-label="How much Proverbs each day" style="margin-top:8px" hidden><option value="verses">Proverbs: a few verses a day (once through the plan)</option><option value="chapter">Proverbs: a chapter a day (matches the date)</option></select><p class="small" id="dailyNote" style="margin:6px 0 0"></p></div>
+          </div>
+          <div class="advc">
+            <h3>Pace and translation</h3>
         <div class="fld" id="weBox"><label for="weLoad">Weekend portion</label>
           <select class="inp" id="weLoad"><option value="0.5">Lighter: half a weekday</option><option value="1">Same as weekdays</option><option value="1.5">Heavier: one and a half</option><option value="2">Double: catch up on weekends</option></select></div>
         <div class="fld"><label for="wpm">Your reading pace</label>
           <select class="inp" id="wpm"></select>
           <button type="button" class="linkbtn" id="speedTestB" style="margin-top:8px"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>Not sure? Test your reading speed</button></div>
-      </div>
-      <!-- step 2 -->
-      <div class="step">
-        <h2><i>2</i><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Books</h2>
-        <p class="hint">Choose a set, or tap books to add or skip them.</p>
-        <div class="fld"><div class="chips" id="presets"></div></div>
-        <div class="books" id="books"></div>
-        <p class="small" id="bookCount"></p>
-        <p class="note" id="storyNote" hidden></p>
-      </div>
-      <!-- step 3 -->
-      <div class="step step3">
-        <h2><i>3</i><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>Order</h2>
-        <p class="hint">The order you read in, and where the links open.</p>
-        <p class="note" id="orderNote" hidden>This plan comes with its own order, so there is nothing to choose here.</p>
-        <div class="styles fld" id="styles"></div>
-        <div class="s3opts">
-        <div class="fld" id="dailyBox"><div class="lbl">Every day, alongside</div><div class="subopts"><label><input type="checkbox" id="mixPs"> Psalm each day</label><label><input type="checkbox" id="mixPr"> Proverbs each day</label></div><select class="inp" id="prMode" aria-label="How much Proverbs each day" style="margin-top:8px" hidden><option value="verses">Proverbs: a few verses a day (once through the plan)</option><option value="chapter">Proverbs: a chapter a day (matches the date)</option></select><p class="small" id="dailyNote" style="margin:6px 0 0"></p></div>
         <div class="fld"><label for="ver">Bible version (for reading links)</label><select class="inp" id="ver"></select></div>
-        <div class="fld"><label for="pname">Plan name</label><input class="inp" id="pname" maxlength="80" placeholder="Named for you if left empty"></div>
+          </div>
         </div>
-      </div>
+      </details>
     </div>
   </section>
 
   <section class="band" style="background:var(--panel)">
     <div class="wrap preview">
       <div>
-        <h2><svg class="ic" aria-hidden="true"><use href="#i-bars"/></svg>How it will go</h2>
+        <h2><i class="stn">4</i>Review and start</h2>
         <p class="small" style="margin:6px 0 0" id="loadNote"></p>
         <div class="loadbar" id="loadbar" aria-hidden="true"></div>
         <p class="small" id="loadLegend"></p>
         <p id="warn" class="err" hidden></p>
+        <div class="fld"><label for="pname">Plan name</label><input class="inp" id="pname" maxlength="80" placeholder="Named for you if left empty"></div>
         <div class="create"><button class="btn pri" id="createBtn"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Create my plan</button><button class="btn" id="editCancel" hidden>Cancel</button><span class="small" id="createNote"></span></div>
         <p class="small" style="margin-top:18px">Started a plan on another device? <button class="btn" id="restoreOpen2" style="min-height:40px;margin-left:6px"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Restore from a backup</button></p>
       </div>
@@ -1746,6 +1755,24 @@ details.mo>summary .mbar::after{content:"";position:absolute;inset:0;background:
 @media(max-width:860px){.asign .wrap{grid-template-columns:minmax(0,1fr)}}
 .asign h2{font-size:clamp(24px,3vw,32px);margin:0 0 6px}.asign .hint{color:var(--mute);max-width:46ch}
 .asign .card{box-shadow:0 10px 30px #0000001a;border:1px solid var(--line)}
+/* plan builder in four steps, with the finer choices under Advanced settings */
+@media(min-width:1001px){.steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.bstep h2,.preview h2{font-size:26px;display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.bstep h2 i,.preview h2 i.stn{font-style:normal;font-family:Inter,sans-serif;font-size:14px;font-weight:600;color:#fff;background:var(--ox);border-radius:999px;width:28px;height:28px;display:inline-grid;place-items:center;flex:none;transform:translateY(-3px)}
+.bstep .hint{color:var(--mute);font-size:14px;margin:0 0 14px}
+.step.bstep{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,24px)}
+.adv{grid-column:1/-1;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.adv>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:16px 20px}
+.adv>summary::-webkit-details-marker{display:none}
+.adv>summary::after{content:"+";margin-left:auto;font-size:22px;line-height:1;color:var(--gink)}
+.adv[open]>summary::after{content:"−"}
+.adv .advt{font-weight:650;font-size:18px;display:inline-flex;align-items:center;gap:8px}
+.adv .advs{color:var(--mute);font-size:14px}
+.advg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.9fr);gap:clamp(16px,2.4vw,28px);padding:0 20px 20px;align-items:start}
+@media(max-width:1000px){.advg{grid-template-columns:minmax(0,1fr)}}
+.advc h3{font-size:18px;margin:0 0 6px}
+.advc .hint{color:var(--mute);font-size:14px;margin:0 0 10px}
+.advc .styles{grid-template-columns:minmax(0,1fr)}
 </style>
 </body>
 </html>

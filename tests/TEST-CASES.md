@@ -6,7 +6,7 @@ Every automated test for Theora, in plain words. Each line is one test in the `t
 
 All browser tests run on a fixed date (Monday 2 March 2026), never touch the real online database (they use the app as a guest, or a stand-in database for signed-in readers, groups, partners and the contact form), and fail if the page shows any JavaScript error. **Database** = a check of the privacy rules on a throw-away Postgres. **Live site** = read-only checks of theorabible.com, run only on request.
 
-**232 browser test cases** (7 of them read-only checks of the live site, run only on request) and **20 database checks** in all.
+**236 browser test cases** (7 of them read-only checks of the live site, run only on request) and **20 database checks** in all.
 
 ## Header, pages and footer
 `tests/header-and-pages.spec.mjs`
@@ -290,6 +290,10 @@ All browser tests run on a fixed date (Monday 2 March 2026), never touch the rea
 | LP-03 | The three plan doors (Whole Bible, New believers, Kids & families) start that plan straight away | Computer + phone |
 | LP-04 | The header Sign in button takes you to the sign-in form | Computer + phone |
 | LP-05 | The start page is in German, with no untranslated text | Computer + phone |
+| BS-01 | The builder shows four steps (what, how much time, when, review), with books, order, pace and translation folded under Advanced | Computer + phone |
+| BS-02 | Build your own opens Advanced settings | Computer + phone |
+| BS-03 | The 5/10/15/20 minute buttons set minutes a day | Computer + phone |
+| BS-04 | The four steps and Advanced settings are in German, with no untranslated text | Computer + phone |
 
 ## Plan engine
 `tests/engine.spec.mjs`

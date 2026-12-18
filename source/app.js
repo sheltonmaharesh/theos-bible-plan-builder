@@ -122,7 +122,7 @@ function syncForm(){
   $('spanBox').hidden=!isSpan;$('minBox').hidden=isSpan;$('weBox').hidden=!isSpan;
   document.querySelectorAll('[data-span]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.span===F.span));
   $('spanDays').value=F.span;$('endDate').value=isoOf(F.start+F.span-1);
-  $('minWk').value=F.minWk;$('minWe').value=F.minWe;$('weLoad').value=String(F.weLoad);if(!(F.wpm>=60&&F.wpm<=450))F.wpm=150;$('wpm').innerHTML=wpmOpts(F.wpm);
+  $('minWk').value=F.minWk;$('minWe').value=F.minWe;document.querySelectorAll('[data-mins]').forEach(b=>b.setAttribute('aria-pressed',String(!isSpan&&+b.dataset.mins===F.minWk&&F.minWk===F.minWe)));$('weLoad').value=String(F.weLoad);if(!(F.wpm>=60&&F.wpm<=450))F.wpm=150;$('wpm').innerHTML=wpmOpts(F.wpm);
   document.querySelectorAll('[data-dow]').forEach(b=>b.setAttribute('aria-pressed',!!F.dow[+b.dataset.dow]));
   const sel=new Set(F.books);
   document.querySelectorAll('[data-book]').forEach(b=>b.setAttribute('aria-pressed',sel.has(+b.dataset.book)));
@@ -256,6 +256,8 @@ function startEdit(id){
   editing={id,read:s,n,tot,started};
   show('new');window.scrollTo(0,0);
 }
+// Advanced settings start folded for a ready-made plan, and open for your own or an edited custom plan
+function advSync(){const a=$('advBox');if(a)a.open=quickMatch(F)<0}
 function setBuilderMode(){if($('quickBox'))$('quickBox').hidden=!!editing;
   const ed=!!editing;
   $('bTitle').textContent=ed?'Edit your plan':'Build your Bible reading plan';
@@ -1255,7 +1257,7 @@ function show(v){
   if(!out&&LS.get('brp.pick',null)!==null)view='new';
   $('builder').hidden=out||view!=='new';$('tracker').hidden=out||view!=='plan';$('plansView').hidden=out||view!=='plans';$('acctView').hidden=out||view!=='account';$('groupsView').hidden=out||view!=='together';$('adminView').hidden=out||view!=='admin';
   if(out){syncUrl();return}
-  if(view==='plan'){calM=null;renderTracker()}else if(view==='new'){setBuilderMode();syncForm();preview();usePick()}else if(view==='plans')renderPlans();else if(view==='together'){renderTogether();loadTogether()}else if(view==='admin')renderAdmin();else renderAccount();
+  if(view==='plan'){calM=null;renderTracker()}else if(view==='new'){setBuilderMode();syncForm();advSync();preview();usePick()}else if(view==='plans')renderPlans();else if(view==='together'){renderTogether();loadTogether()}else if(view==='admin')renderAdmin();else renderAccount();
   markNav();renderGreet();angelVisible();if(view==='plan')angelDaily();syncUrl();
 }
 // ---------- the header "More" menu: How to read, About, Contact and the language, out of the main row ----------
@@ -1424,6 +1426,7 @@ function bind(){
     if(ds.open){cur=ds.open;saveLocal();navSel='today';show('plan');window.scrollTo(0,0);return}
     if(ds.span){F.span=+ds.span;F.pace='span';changed()}
     else if(ds.dow){const i=+ds.dow;F.dow[i]=F.dow[i]?0:1;changed()}
+    else if(ds.mins){F.pace='minutes';F.minWk=F.minWe=+ds.mins;changed()}
     else if(ds.preset){F.books=PRESETS[+ds.preset][1]();changed()}
     else if(ds.book){const k=+ds.book,s=new Set(F.books);s.has(k)?s.delete(k):s.add(k);F.books=[...s].sort((a,b)=>a-b);changed()}
     else if(ds.cat){const c=CATS[+ds.cat].b,s=new Set(F.books),all=c.every(x=>s.has(x));c.forEach(x=>all?s.delete(x):s.add(x));F.books=[...s].sort((a,b)=>a-b);changed()}
@@ -1431,7 +1434,7 @@ function bind(){
     else if(ds.pvTab){setPview(ds.pvTab)}
     else if(ds.lane){const r=b.closest('.lane').querySelector('.lrow');r.scrollBy({left:+ds.lane*r.clientWidth*.8,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
     else if(ds.quick!==undefined){if(b.closest('#auth'))pickPlan(+ds.quick);else applyQuick(+ds.quick)}
-    else if(ds.custom){if(b.closest('#auth'))pickPlan('custom');else{leaveStory();const s=$('stepsTop');if(s)s.scrollIntoView({behavior:'smooth'});toast('Set your timeline, books and order below.')}}
+    else if(ds.custom){if(b.closest('#auth'))pickPlan('custom');else{leaveStory();$('advBox').open=true;const s=$('stepsTop');if(s)s.scrollIntoView({behavior:'smooth'});toast('Set your timeline, books and order below.')}}
     else if(ds.style){const was=isStory(F);F.style=ds.style;if(isStory(F)){F.pace='span';F.span=spanForDays(STORYN[F.style]);F.wpm=110}else if(was&&F.wpm===110)F.wpm=150;changed()}
     else if(ds.start){const t=T0(),[y]=ymd(t);F.start=ds.start==='today'?t:ds.start==='monday'?t+((8-dow(t))%7||7):dnOf(ymd(t)[1]===0&&ymd(t)[2]===1?y:y+1,0,1);changed()}
     else if(ds.skip!=null){skipDay(+ds.skip)}
