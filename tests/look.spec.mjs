@@ -1,0 +1,51 @@
+// The look of the plan page: milestones, month rows, reading rows and the footer (visual refresh, Dec 2026).
+import { test, expect, createQuickPlan, open } from './fixtures.mjs';
+
+/** Marks the first `share` of the plan's reading days as read, straight in browser storage, then reloads. */
+async function readShare(page, share) {
+  await page.evaluate((f) => {
+    const ps = JSON.parse(localStorage.getItem('brp.plans'));
+    for (const id in ps) { const p = ps[id]; const n = Math.floor(p.portions.length * f); p.portions.forEach((q, i) => { if (i < n) q.x = q.r.map(() => q.d); }); }
+    localStorage.setItem('brp.plans', JSON.stringify(ps));
+  }, share);
+  await page.reload();
+  await expect(page.locator('#tracker')).toBeVisible();
+}
+
+test.describe('Look of the plan page', () => {
+  test('VR-01 reached milestones are marked "Reached" and the next one is set apart', async ({ page }) => {
+    await createQuickPlan(page, 'Bible in a year');
+    await readShare(page, 0.3);
+    const ms = page.locator('#buildBox .bmsl li');
+    await expect(ms.nth(0)).toHaveClass(/\bon\b/);
+    await expect(ms.nth(0)).toContainText('Reached');
+    await expect(ms.nth(1)).toHaveClass(/\bnx\b/);
+    await expect(ms.nth(2)).not.toHaveClass(/\b(on|nx)\b/);
+  });
+
+  test('VR-02 this month\'s row is marked as the current month, a finished month as done', async ({ page }) => {
+    await createQuickPlan(page, 'Bible in a year');
+    await expect(page.locator('details.mo').first().locator('.mbar')).toHaveAttribute('data-st', 'now');
+    await readShare(page, 0.2);
+    await expect(page.locator('details.mo').first().locator('.mbar')).toHaveAttribute('data-st', 'done');
+  });
+
+  test('VR-03 readings show at most two section titles and a coloured stream label', async ({ page }) => {
+    await createQuickPlan(page, 'Daily mix in a year');
+    const titles = await page.locator('#list .rd small').allInnerTexts();
+    expect(titles.length).toBeGreaterThan(0);
+    for (const t of titles) { expect(t).not.toMatch(/\+\d+ more/); expect(t.split(' · ').length).toBeLessThanOrEqual(2); }
+    await expect(page.locator('#list .rd .trk[data-k=ps]').first()).toBeVisible();
+  });
+
+  test('VR-04 footer links line up, each with an icon', async ({ page }) => {
+    await open(page, '/about');
+    const links = page.locator('#siteFoot .flink:visible');
+    const n = await links.count();
+    expect(n).toBeGreaterThanOrEqual(5);
+    await expect(page.locator('#siteFoot .flink:visible .fic')).toHaveCount(n);
+    const hs = new Set();
+    for (let i = 0; i < n; i++) hs.add(Math.round((await links.nth(i).boundingBox()).height));
+    expect(Math.max(...hs) - Math.min(...hs)).toBeLessThanOrEqual(24);
+  });
+});

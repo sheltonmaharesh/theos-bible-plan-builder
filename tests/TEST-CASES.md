@@ -473,6 +473,17 @@ All browser tests run on a fixed date (Monday 2 March 2026), never touch the rea
 | X-07 | Theora can be hidden to a small halo and brought back | Computer + phone |
 | X-08 | Progress pictures can be switched off | Computer + phone |
 
+## Look of the plan page
+
+`tests/look.spec.mjs`
+
+| ID | What is checked | Runs on |
+|---|---|---|
+| VR-01 | Reached progress-picture milestones are marked "Reached"; the next one is set apart | Computer + phone |
+| VR-02 | This month's row is marked as the current month, a finished month as done | Computer + phone |
+| VR-03 | Readings show at most two section titles (no "+N more") and a coloured stream label | Computer + phone |
+| VR-04 | Footer links line up, each with an icon | Computer + phone |
+
 ## Live site (only on request)
 `tests/live.spec.mjs` · read-only, runs only with `npm run test:live` (sets `LIVE_URL=https://theorabible.com`)
 
