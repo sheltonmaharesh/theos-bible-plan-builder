@@ -1,12 +1,12 @@
 # Test cases
 
-Every automated test for Theo’s Bible plan builder, in plain words. Each line is one test in the `tests/` folder; the ID is at the start of the test’s name, so a failing test in the report can be found here.
+Every automated test for Theora, in plain words. Each line is one test in the `tests/` folder; the ID is at the start of the test’s name, so a failing test in the report can be found here.
 
 **Computer** = Chrome at 1280×900 with a mouse. **Phone** = Pixel 7 phone screen with touch. **Logic** = the plan engine checked without a browser.
 
 All browser tests run on a fixed date (Monday 2 March 2026), never touch the real online database (they use the app as a guest, or a stand-in database for signed-in readers, groups, partners and the contact form), and fail if the page shows any JavaScript error. **Database** = a check of the privacy rules on a throw-away Postgres. **Live site** = read-only checks of theorabible.com, run only on request.
 
-**214 browser test cases** (7 of them read-only checks of the live site, run only on request) and **20 database checks** in all.
+**227 browser test cases** (7 of them read-only checks of the live site, run only on request) and **20 database checks** in all.
 
 ## Header, pages and footer
 `tests/header-and-pages.spec.mjs`
@@ -18,7 +18,7 @@ All browser tests run on a fixed date (Monday 2 March 2026), never touch the rea
 | H-01 | Shows the name, About us, How to read the Bible and EN/DE on the start page | Computer + phone |
 | H-02 | About us opens the About me page and turns gold | Computer + phone |
 | H-03 | How to read the Bible opens its page and only that button is marked | Computer + phone |
-| H-04 | Header buttons stay visible after signing in as a guest | Computer + phone |
+| H-04 | In the app, About us, How to read and the language move into the More menu | Computer + phone |
 | H-05 | Header buttons fit the screen without sideways scrolling | Computer + phone |
 | H-06 | The name in the header also opens Why I built this | Computer + phone |
 | H-07 | The “Loading the Bible text” note stays hidden on a normal start (no flash) and only shows when loading takes over 2 seconds | Computer + phone |
@@ -267,6 +267,25 @@ All browser tests run on a fixed date (Monday 2 March 2026), never touch the rea
 | L-08 | German book info tooltip says "Verfasser" | Computer |
 | L-09 | German readings use German references with a comma | Computer + phone |
 
+## Today first, compact header, pop-ups and one name
+`tests/daily-ux.spec.mjs`
+
+| ID | What is checked | Runs on |
+|---|---|---|
+| UX-01 | The plan page opens with today’s reading on the first screen, above the progress numbers, with a “Read today’s Scripture” link | Computer + phone |
+| UX-02 | “Mark as read” ticks today’s reading, and the streak says “Best: 1 day” (not “1 days”) | Computer + phone |
+| UX-03 | Ask Theora sits once in today’s card, as a button, and opens about today’s reading | Computer + phone |
+| UX-04 | The % says what it measures (the plan’s text, by length) | Computer + phone |
+| UX-05 | The main tabs are Today, My plans, Progress, Together and Account, on one row with the name | Computer + phone |
+| UX-06 | Progress jumps to the progress numbers | Computer + phone |
+| UX-07 | The More menu switches the language | Computer + phone |
+| UX-08 | The More menu works with the keyboard and closes with Escape | Computer + phone |
+| UX-09 | Only one pop-up is open at a time | Computer + phone |
+| UX-10 | Theora does not speak up over an open pop-up, and steps aside when one opens | Computer + phone |
+| UX-11 | A message Theora starts herself folds away after a few seconds; one you open stays | Computer |
+| UX-12 | The app is called Theora everywhere: header, footer, tab title and public files | Computer + phone |
+| UX-13 | Today’s card and the More menu are in German, with no untranslated text | Computer + phone |
+
 ## Plan engine
 `tests/engine.spec.mjs`
 
@@ -444,7 +463,7 @@ All browser tests run on a fixed date (Monday 2 March 2026), never touch the rea
 
 | ID | What is checked | Runs on |
 |---|---|---|
-| GV-01 | After the first plan a gentle giving pop-up appears once, and can be turned off for good | Computer + phone |
+| GV-01 | The giving pop-up never opens by itself (turned off for now), not after a new plan or 15 readings | Computer + phone |
 | GV-02 | Give in the footer can be clicked with Theora showing and opens the pop-up without “don’t ask again” | Computer + phone |
 
 ## Plan tools and settings
