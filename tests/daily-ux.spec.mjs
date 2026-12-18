@@ -1,7 +1,7 @@
 // The daily-reading layout and the quick fixes from the December 2026 UX review:
 // today's reading first, a compact header, one pop-up at a time, a quieter Theora, one name.
 import { readFileSync } from 'node:fs';
-import { test, expect, createQuickPlan, startAsGuest, isPhone } from './fixtures.mjs';
+import { test, expect, open, createQuickPlan, startAsGuest, isPhone } from './fixtures.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
 
@@ -149,6 +149,53 @@ test.describe('German', () => {
     await expect(page.locator('#todayOpen')).toHaveText('Heutigen Bibeltext lesen');
     await page.locator('#moreBtn').click();
     await expect(page.locator('#mmLang')).toHaveText('English');
+    expect(await page.evaluate(() => [...new Set(window.__i18nMiss || [])])).toEqual([]);
+  });
+});
+
+test.describe('Start page', () => {
+  test('LP-01 the start page leads with “Start reading for free”; signing in is a small header button', async ({ page }) => {
+    await open(page, '/');
+    await expect(page.locator('#auth h1')).toHaveText('Deeper in Scripture. Closer to God.');
+    await expect(page.locator('#aStart')).toHaveText('Start reading for free');
+    await expect(page.locator('#aStart')).toBeInViewport();
+    await expect(page.locator('#auth .noacct')).toContainText('No account needed');
+    await expect(page.locator('#topSignIn')).toBeVisible();
+    await expect(page.locator('#authForm')).not.toBeInViewport(); // the form is further down, not on the first screen
+  });
+
+  test('LP-02 “Start reading for free” opens the plan builder as a guest', async ({ page }) => {
+    await open(page, '/');
+    await page.locator('#aStart').click();
+    await expect(page.locator('#builder')).toBeVisible();
+    await expect(page.locator('#topSignIn')).toBeHidden();
+    expect(await page.evaluate(() => localStorage.getItem('brp.guest'))).toBe('1');
+  });
+
+  test('LP-03 the three plan doors start that plan straight away', async ({ page }) => {
+    await open(page, '/');
+    await expect(page.locator('#fTiles .ftile')).toHaveCount(3);
+    await page.locator('#fTiles .ftile', { hasText: 'New believers' }).click();
+    await expect(page.locator('#builder')).toBeVisible();
+    await expect(page.locator('#quick .pc[aria-pressed=true]').first()).toContainText('Gospels in 30 days');
+  });
+
+  test('LP-04 the header Sign in button takes you to the sign-in form', async ({ page }) => {
+    await open(page, '/');
+    await page.locator('#topSignIn').click();
+    await expect(page.locator('#aEmail')).toBeFocused();
+    await expect(page.locator('#authForm')).toBeInViewport();
+    await expect(page.locator('#aH')).toHaveText('Welcome back');
+  });
+});
+
+test.describe('Start page in German', () => {
+  test.use({ lang: 'de' });
+  test('LP-05 the start page is in German, with no untranslated text', async ({ page }) => {
+    await open(page, '/');
+    await expect(page.locator('#aStart')).toHaveText('Kostenlos mit dem Lesen beginnen');
+    await expect(page.locator('#topSignIn')).toHaveText('Anmelden');
+    await page.locator('#topSignIn').click();
     expect(await page.evaluate(() => [...new Set(window.__i18nMiss || [])])).toEqual([]);
   });
 });
