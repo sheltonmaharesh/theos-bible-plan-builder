@@ -6,6 +6,10 @@
 <title>Theo’s Bible plan builder</title>
 <meta name="description" content="Theo’s Bible plan builder. Build your own Bible reading plan: choose your timeline, books and order, then tick off each day's reading and watch your progress.">
 <meta name="theme-color" content="#2c5f8f">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <script>/* the planner's address is theorabible.com: send visitors of the old pages.dev address there (keeps invite links) unless plans are saved only in this browser. Branch previews (<branch>.theos-bible-plan.pages.dev) are left alone. */
 try{if(location.hostname==='theos-bible-plan.pages.dev'){var g=localStorage.getItem('brp.guest')==='1',pl=JSON.parse(localStorage.getItem('brp.plans')||'{}');if(g&&Object.keys(pl).length)window.__moved=1;else location.replace('https://theorabible.com'+location.pathname+location.search+location.hash)}}catch(e){}</script>
 <script>try{var t=JSON.parse(localStorage.getItem('brp.theme')||'{}'),r=document.documentElement,p=t.pal||'calm';if(p==='auto')p=JSON.parse(localStorage.getItem('brp.theme.auto')||'"burgundy"');if(p&&p!=='burgundy')r.setAttribute('data-pal',p);if(t.mode==='light'||t.mode==='dark')r.setAttribute('data-theme',t.mode)}catch(e){}</script>
@@ -1579,6 +1583,23 @@ details.mo:has(.mbar[data-st=done])>summary h3{color:var(--ok)}
 h1,h2,h3,.figs b,.bnum b,.sitefoot .fbrand,.brand,.byo .pt b,.lh h4,.pc .pt b,.how b,.sum b,.big b,.lamp h3,.pcard .pn,.tc-h b,.tstats b,.kpis b,.about .nm .nmt,.about .nm2 b,.vcore b,.spres{font-family:Inter,system-ui,sans-serif;font-weight:700;letter-spacing:-.02em}
 .gh,.byo .pt small,.pc .pt small,.lamp .lk,.binfo .bk,.about .nm .nmk,.abubble .aname,.rd .trk,.bmsl em,.swgrp,.fivew .hub b{text-transform:none;letter-spacing:0;font-size:13.5px}
 .rd .trk{font-size:12.5px}
+
+/* order pictures in step 3 */
+.sty .opic{display:block;width:100%;height:56px;padding:8px 12px;background:var(--panel);border-radius:10px;margin:0 0 10px}
+
+/* progress bars: a little thicker, a marker where you are, and they fill in when a page opens */
+@keyframes barfill{from{width:0}}
+.tlbar{height:18px}
+.tlbar .dn{border-radius:999px;animation:barfill 1s cubic-bezier(.2,.7,.2,1) both}
+.tlbar .dn::after{content:"";position:absolute;right:3px;top:3px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004}
+.tlbar .el{border-radius:999px}
+details.mo>summary .mbar{position:relative;height:10px}
+details.mo>summary .mbar i{animation:barfill .9s cubic-bezier(.2,.7,.2,1) both}
+details.mo>summary .mbar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(100% / var(--n,30) - 2px),var(--bg) 0 calc(100% / var(--n,30)));pointer-events:none}
+.pcard .pb{height:10px}
+.pcard .pb i{background:var(--ok);border-radius:9px;animation:barfill 1s cubic-bezier(.2,.7,.2,1) both}
+.wb i{animation:barfill .9s cubic-bezier(.2,.7,.2,1) both}
+.still i,.still .dn{animation:none!important}
 </style>
 </body>
 </html>

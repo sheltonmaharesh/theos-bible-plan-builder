@@ -17,7 +17,20 @@ const fmtS=dn=>{const [y,m,d]=ymd(dn);return DEL?`${d}. ${MON[m]} ${y}`:`${MON[m
 const num=n=>Math.round(n).toLocaleString(DEL?'de-DE':'en-US');
 const VERS=[['NKJV','New King James Version'],['NIV','New International Version'],['ESV','English Standard Version'],['KJV','King James Version'],['NLT','New Living Translation'],['NASB','New American Standard Bible'],['CSB','Christian Standard Bible'],['AMP','Amplified Bible'],['MSG','The Message']];
 const VERS_DE=[['LUT','Lutherbibel 2017'],['ELB','Elberfelder Bibel'],['SLT','Schlachter 2000'],['HFA','Hoffnung für alle'],['NGÜ','Neue Genfer Übersetzung']];
-const STYLES=[['bible','Bible order','Genesis to Revelation, in the order of your Bible.'],['chrono','Chronological','Events in the order they happened: Psalms beside David’s life, prophets beside the kings they spoke to. The Gospels follow a harmony of the four accounts.'],['mix','Daily mix','Old Testament, New Testament, a Psalm and a few verses of Proverbs every day.'],['mcheyne','M’Cheyne-style','Four readings a day in four streams: the Old Testament once, the New Testament and Psalms twice.'],['kids','Bible stories','95 favourite Bible stories, one a day, from Creation to the new heaven and earth. Each story is kept whole and has a child-friendly title. Lovely to read together.'],['kidjesus','Jesus stories','40 stories from the life of Jesus, from the angel’s visit to Mary to Jesus going up to heaven. Short readings, perfect for bedtime.'],['preteen','The big story','164 key readings that walk through the whole Bible story, from Genesis to Revelation, with titles that show where each part fits.'],['preluke','Luke & Acts: Jesus and His church','The life of Jesus in Luke, then the adventure of the early church in Acts. About a chapter a day.'],['preprov','Proverbs for growing up','Wisdom for friends, words, work and choices: one chapter of Proverbs a day for a month.']];
+// a small picture for each reading order: how the readings run through the Bible
+const ORDER_PIC=(()=>{const W=b=>`<svg class="opic" viewBox="0 0 120 44" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${b}</svg>`,
+  L=(y,x1,x2,c)=>`<path d="M${x1} ${y}H${x2}" style="stroke:var(${c})" stroke-width="5" stroke-linecap="round"/>`;
+ return {
+  // a shelf of books read left to right
+  bible:W([[8,14],[17,20],[26,12],[35,18],[44,22],[53,14],[62,19],[71,16],[80,21]].map(([x,h],i)=>`<rect x="${x}" y="${36-h}" width="7" height="${h}" rx="1.5" style="fill:var(${i%3===0?'--sky':i%3===1?'--ox2':'--teal'})"/>`).join('')+`<path d="M94 26h16m-6-6 6 6-6 6" fill="none" style="stroke:var(--mute)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`),
+  // a timeline with events along it
+  chrono:W(`<path d="M8 24H112" style="stroke:var(--mute)" stroke-width="2.5" stroke-linecap="round"/>${[[16,'--amber'],[36,'--sky'],[56,'--violet'],[76,'--ok'],[96,'--rose']].map(([x,c],i)=>`<circle cx="${x}" cy="24" r="${i===2?7:5.5}" style="fill:var(${c})"/>`).join('')}`),
+  // four streams side by side every day
+  mix:W(`${L(9,10,110,'--amber')}${L(18,10,110,'--ok')}${L(27,10,110,'--sky')}${L(36,10,110,'--violet')}`),
+  // four streams; New Testament and Psalms go round twice
+  mcheyne:W(`${L(9,10,110,'--amber')}${L(18,10,57,'--ok')}${L(18,63,110,'--ok')}${L(27,10,57,'--sky')}${L(27,63,110,'--sky')}${L(36,10,110,'--violet')}`)
+ }})();
+const STYLES=[['bible','Bible order','Genesis to Revelation, as printed.'],['chrono','Chronological','Events in the order they happened.'],['mix','Daily mix','Old and New Testament, Psalms and Proverbs, every day.'],['mcheyne','M’Cheyne-style','Four streams a day; New Testament and Psalms twice.'],['kids','Bible stories','95 favourite Bible stories, one a day, from Creation to the new heaven and earth. Each story is kept whole and has a child-friendly title. Lovely to read together.'],['kidjesus','Jesus stories','40 stories from the life of Jesus, from the angel’s visit to Mary to Jesus going up to heaven. Short readings, perfect for bedtime.'],['preteen','The big story','164 key readings that walk through the whole Bible story, from Genesis to Revelation, with titles that show where each part fits.'],['preluke','Luke & Acts: Jesus and His church','The life of Jesus in Luke, then the adventure of the early church in Acts. About a chapter a day.'],['preprov','Proverbs for growing up','Wisdom for friends, words, work and choices: one chapter of Proverbs a day for a month.']];
 const WPMS=[[110,'Reading with a child'],[130,'Careful, with time to reflect'],[150,'Unhurried (recommended)'],[200,'Average'],[250,'Quick']];
 const wpmOpts=v=>(WPMS.some(x=>x[0]===v)?'':`<option value="${v}" selected>Your measured speed (${v} words/min)</option>`)+WPMS.map(([w,l])=>`<option value="${w}"${w===v?' selected':''}>${l} (${w} words/min)</option>`).join('');
 const upMin=w=>Math.max(1,Math.ceil(w));
@@ -98,7 +111,7 @@ function buildForm(){
   $('books').innerHTML=CATS.map((c,ci)=>`<div class="bgrp"><header><span>${esc(c.n)}</span><button data-cat="${ci}">All / none</button></header><div class="chips">${c.b.map(b=>`<span class="bkw"><button class="chip bk" data-book="${b}">${esc(BOOKS[b][1])}</button><button type="button" class="bki" data-binfo="${b}" data-noi18n aria-label="${esc(binfoLabel(b))}" title="${esc(binfoLabel(b))}">i</button></span>`).join('')}</div></div>`).join('');
   document.querySelectorAll('.shelf .sp button').forEach((x,i)=>{x.dataset.binfo=i;x.setAttribute('aria-label',binfoLabel(i));x.title=bkLocal(i)});
   renderQuick();
-  $('styles').innerHTML=STYLES.filter(([k])=>!STORY_SRC[k]).map(([k,n,d])=>`<button class="sty" data-style="${k}"><b>${n}</b><span>${d}</span></button>`).join('');
+  $('styles').innerHTML=STYLES.filter(([k])=>!STORY_SRC[k]).map(([k,n,d])=>`<button class="sty" data-style="${k}">${ORDER_PIC[k]||''}<b>${n}</b><span>${d}</span></button>`).join('');
   {const g=(lab,L)=>`<optgroup label="${lab}">`+L.map(([c,n])=>`<option value="${c}">${esc(n)} (${c})</option>`).join('')+'</optgroup>';const en=g('English · BibleGateway',VERS),de=g('Deutsch · bibleserver.com',VERS_DE);$('ver').innerHTML=DEL?de+en:en+de;if(![...VERS,...VERS_DE].some(x=>x[0]===F.ver))$('ver').insertAdjacentHTML('afterbegin',`<option value="${esc(F.ver)}">${esc(F.ver)}</option>`)}
 }
 function syncForm(){
@@ -816,7 +829,10 @@ function renderHero(){
   if(document.activeElement!==$('tName'))$('tName').textContent=plan.name;
   const pn=isStory(s)?`${STORYN[s.style]} readings`:presetName(s.books)||`${s.books.length} books`;
   $('tMeta').textContent=`${SNAME[s.style]} · ${pn} · ${s.ver} · ${fmtS(s.start)} to ${fmtS(plan.end)}`;
-  $('tPct').textContent=(pct>0&&pct<1?'<1':Math.round(pct))+'%';
+  {const el=$('tPct'),fin=(pct>0&&pct<1?'<1':Math.round(pct))+'%',to=Math.round(pct);
+   // the big percentage counts up once when a plan opens (not after every tick, and not with reduced motion)
+   if(el.dataset.plan!==plan.id&&to>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches){el.dataset.plan=plan.id;const t0=performance.now(),run=now=>{const f=Math.min(1,(now-t0)/900),e=1-Math.pow(1-f,3);el.textContent=(f<1?Math.round(to*e):fin.replace('%',''))+'%';if(f<1&&el.dataset.plan===plan.id)requestAnimationFrame(run)};requestAnimationFrame(run)}
+   else{el.dataset.plan=plan.id;el.textContent=fin}}
   const nDone=plan.portions.filter(done).length;
   $('tPctSub').textContent=`read · ${num(nDone)} of ${num(plan.portions.length)} days ticked`;
   const status=S.late?[`${S.late} day${S.late>1?'s':''} behind`,`${S.lateR} open reading${S.lateR>1?'s':''} from earlier days`,'warn']:S.ahead?[`${S.ahead} day${S.ahead>1?'s':''} ahead`,'read ahead of schedule','']:[S.t<s.start?'Not started':'On track',S.t<s.start?`starts ${fmtD(s.start)}`:'all caught up','' ];
@@ -864,7 +880,7 @@ function drawTimeline(S){
   if(S.curEnd>plan.end)h+=`<i class="ext" style="left:${P(plan.end+1)}%;width:${P(S.curEnd+1)-P(plan.end+1)}%"></i>`;
   for(const d of plan.skipped)h+=`<i class="sk" style="left:${P(d)}%"></i>`;
   if(S.t>=x0&&S.t<x1)h+=`<i class="nowm" style="left:${P(S.t)}%"></i>`;
-  $('tlbar').innerHTML=h;
+  {const tb=$('tlbar');tb.classList.toggle('still',tb.dataset.plan===plan.id);tb.dataset.plan=plan.id;tb.innerHTML=h}
   $('tlax').innerHTML=`<span>Start ${fmtS(x0)}</span><span>${S.dw?`Reading as far as ${fmtS(at)} in the plan`:''}</span><span>${S.curEnd>plan.end?`Planned ${fmtS(plan.end)} · now ${fmtS(S.curEnd)}`:`Finish ${fmtS(plan.end)}`}</span>`;
 }
 // ---------- the lamp: a gentle reading streak ----------
@@ -923,7 +939,7 @@ function rowHtml(it){
 function monthHead(k,its){
   const ps=its.filter(x=>!x.sk).map(x=>plan.portions[x.i]),dn=ps.filter(done).length;
   const pc=ps.length?Math.round(dn/ps.length*100):0;
-  return `<h3>${MONL[k%12]} ${Math.floor(k/12)}</h3><span class="mcount">${dn} of ${ps.length} days read</span><span class="mbar" data-st="${pc>=100?'done':k===monthKey(T0())?'now':pc>0?'part':''}"><i style="width:${pc}%"></i></span><span class="mpct">${pc}%</span>`;
+  return `<h3>${MONL[k%12]} ${Math.floor(k/12)}</h3><span class="mcount">${dn} of ${ps.length} days read</span><span class="mbar" style="--n:${Math.max(1,ps.length)}" data-st="${pc>=100?'done':k===monthKey(T0())?'now':pc>0?'part':''}"><i style="width:${pc}%"></i></span><span class="mpct">${pc}%</span>`;
 }
 function renderList(){
   if($('view').value==='cal'){track('calendar');$('list').hidden=true;$('calBox').hidden=false;renderCal();return}
@@ -1263,7 +1279,7 @@ function tick(pi,ri,on){
   if($('view').value==='cal'){renderCal();return}
   const row=$('row'+pi);if(row){const it={d:p.d,i:pi};row.outerHTML=rowHtml(it)}
   const k=monthKey(p.d),det=document.querySelector(`details.mo[data-k="${k}"]`);
-  if(det&&renderList.groups)det.querySelector('summary').innerHTML=monthHead(k,renderList.groups.get(k)||[]);
+  if(det&&renderList.groups){const sm=det.querySelector('summary');sm.innerHTML=monthHead(k,renderList.groups.get(k)||[]);sm.querySelector('.mbar')?.classList.add('still')}
 }
 function parseBackups(txt){
   let o;try{o=JSON.parse(String(txt).trim())}catch(e){return null}
