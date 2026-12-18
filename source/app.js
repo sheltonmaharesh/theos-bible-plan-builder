@@ -42,7 +42,7 @@ const SITE={
   }
 };
 const payOn=()=>!!(SITE.give.link||SITE.give.iban),giveOn=()=>true;
-const SAVE_TXT={browser:'You are using the planner without an account, so your plans are saved only in this browser. Use “Download backup” now and then to keep a copy on your device, or create a free account to keep them safe and use them on every device.',
+const SAVE_TXT={browser:'Your plans are saved only in this browser. Download a backup now and then, or create a free account to keep them safe on every device.',
   account:'Saved to your account. Every tick, skip and plan is stored online, so you can sign in on any phone or computer and carry on.',
   saving:'Saving to your account…',
   offline:'Can’t reach the server right now. Your changes are kept on this device and will be saved to your account as soon as you’re back online.'};
@@ -705,8 +705,8 @@ function spreadOut(){
 }
 function link(r){const v=plan.s.ver;if(VERS_DE.some(x=>x[0]===v)){const s=r.slice(2,5);return `https://www.bibleserver.com/${encodeURIComponent(v)}/${encodeURIComponent(BOOKS_DE[s[0]].replace('. ','.').replace('Psalmen','Psalm'))}${s[1]}${s[2]>1?'%2C'+s[2]:''}`}return `https://www.biblegateway.com/passage/?search=${encodeURIComponent(readingLinkQuery(r))}&version=${encodeURIComponent(v)}`}
 function readHtml(pi,ri){
-  const p=plan.portions[pi],r=p.r[ri],ok=!!p.x[ri],trk=plan.tracks.length>1?plan.tracks[r[0]]:'';
-  return `<label class="rd${ok?' ok':''}"><input type="checkbox" data-p="${pi}" data-r="${ri}"${ok?' checked':''}><span>${trk?`<span class="trk">${esc(trk)}</span>`:''}<span class="ref"><a href="${esc(link(r))}" target="_blank" rel="noopener">${esc(readingLabel(r))}</a></span><button type="button" class="askq" data-askp="${pi}" data-askr="${ri}" title="Ask Theora about this reading">Ask Theora</button><small>${esc(headsFor(r,plan.s,3).join(' · '))}</small></span></label>`;
+  const p=plan.portions[pi],r=p.r[ri],ok=!!p.x[ri],trk=plan.tracks.length>1?plan.tracks[r[0]]:'';const tk=/Psalm/.test(trk)?'ps':/Proverb/.test(trk)?'pr':/New Testament|NT/.test(trk)?'nt':'ot';
+  return `<label class="rd${ok?' ok':''}"><input type="checkbox" data-p="${pi}" data-r="${ri}"${ok?' checked':''}><span>${trk?`<span class="trk" data-k="${tk}">${esc(trk)}</span>`:''}<span class="ref"><a href="${esc(link(r))}" target="_blank" rel="noopener">${esc(readingLabel(r))}</a></span><button type="button" class="askq" data-askp="${pi}" data-askr="${ri}" title="Ask Theora about this reading">Ask Theora</button><small>${esc(headsFor(r,plan.s,2).filter(h=>!/^\+\d/.test(h)).join(' · '))}</small></span></label>`;
 }
 const mins=p=>String(upMin(pw(p)/plan.s.wpm));
 // ---------- Ask Theora: short, Bible-only answers from an open model on Cloudflare (functions/api/ask.js) ----------
@@ -891,7 +891,7 @@ function lampHtml(){
   return `<div class="lamp"><div class="lpic">${lampSvg(L.cur)}</div><div class="ltx"><p class="lk">${esc(T('Your lamp'))}</p>`+
    `<h3>${L.cur?esc(T(`${L.cur}-day reading streak`)):esc(T(out?'Light your lamp again today':'Light your lamp today'))}</h3>`+
    `<p class="small">${out?esc(T('“His compassions fail not. They are new every morning.” Lamentations 3:22–23')):esc(T('“Your word is a lamp to my feet.” Psalm 119:105'))}</p>`+
-   `<div class="lweek">${wk}</div><p class="small lnote">${L.best?esc(T(`Best: ${L.best} days`))+' · ':''}${esc(T('Days off and skipped days don’t count, and one missed day a week is a grace day.'))}</p></div></div>`;
+   `<div class="lweek">${wk}</div><p class="small lnote">${L.best?esc(T(`Best: ${L.best} days`))+' · ':''}${esc(T('Days off don’t count. One missed day a week is a grace day.'))}</p></div></div>`;
 }
 function renderToday(){
   const S=stats(),t=S.t,P=plan.portions,box=$('todayBox');
@@ -923,7 +923,7 @@ function rowHtml(it){
 function monthHead(k,its){
   const ps=its.filter(x=>!x.sk).map(x=>plan.portions[x.i]),dn=ps.filter(done).length;
   const pc=ps.length?Math.round(dn/ps.length*100):0;
-  return `<h3>${MONL[k%12]} ${Math.floor(k/12)}</h3><span class="mcount">${dn} of ${ps.length} days read</span><span class="mbar"><i style="width:${pc}%"></i></span><span class="mpct">${pc}%</span>`;
+  return `<h3>${MONL[k%12]} ${Math.floor(k/12)}</h3><span class="mcount">${dn} of ${ps.length} days read</span><span class="mbar" data-st="${pc>=100?'done':k===monthKey(T0())?'now':pc>0?'part':''}"><i style="width:${pc}%"></i></span><span class="mpct">${pc}%</span>`;
 }
 function renderList(){
   if($('view').value==='cal'){track('calendar');$('list').hidden=true;$('calBox').hidden=false;renderCal();return}
@@ -1224,6 +1224,9 @@ function deliver(k,key,n,box=$('buildBox')){
     setTimeout(()=>{items.forEach(e=>e.classList.remove('bhold'));LS.set(key,n);
       setTimeout(()=>{const B0=T_();tween(1200,(e,p)=>put(bez(B0,S,e),8*Math.sin(p*Math.PI)),()=>{fl.remove();$('angel').classList.remove('away');bFly=false;if(bAgain){bAgain=false;renderBuild();if(openGroup)renderGroupBuild()}})},250)},220)});
 }
+// milestone list: reached ones are filled in green with a tick, the next one shows how close it is
+function msList(b,frac){let prev=0,nxt=false;return `<ul class="bmsl">${b.ms.map(([f,name,r])=>{const on=frac+1e-9>=f,nx=!on&&!nxt;if(nx)nxt=true;const tw=nx?Math.max(0,Math.min(1,(frac-prev)/(f-prev))):0;prev=f;
+  return `<li class="${on?'on':nx?'nx':''}"${nx?` style="--tw:${Math.round(tw*100)}%"`:''}><i>${on?'✓ ':''}${Math.round(f*100)}%</i><span><b>${esc(T(name))}</b><small>${esc(bref(r))}</small></span>${on?`<em>${esc(T('Reached'))}</em>`:''}</li>`}).join('')}</ul>`}
 function renderBuild(){const box=$('buildBox');if(!box||!plan)return;applyProg();if(progMode()==='off')return;if(bFly){bAgain=true;return}
   const k=buildKind(),b=BUILDS[k],frac=buildFrac(),n=Math.floor(frac*b.N+1e-9),key='brp.built2.'+plan.id+'.'+k,seen=LS.get(key,null);
   const pending=seen!=null&&frac>seen+1e-9,fly=pending&&flyOK();if(!fly)LS.set(key,frac);
@@ -1231,7 +1234,7 @@ function renderBuild(){const box=$('buildBox');if(!box||!plan)return;applyProg()
   box.innerHTML=`<div class="bpic">${buildSvg(k,frac,pending?seen:null,fly)}</div><div class="binfo"><p class="bk">${esc(T('Your progress picture'))}</p><h2>${esc(T(b.title))}</h2><p class="bref">${esc(bref(b.ref))}</p>`+
    `<p class="bnum"><b>${pct}%</b><span>${esc(T(`${n} of ${b.N} ${b.unit}`))}</span></p>`+
    `<p class="bnext">${nx?esc(T(`Next: ${nx[1]} at ${Math.round(nx[0]*100)}%`)):esc(T('Finished! “Well done, good and faithful servant.” Matthew 25:21'))}</p>`+
-   `<ul class="bmsl">${b.ms.map(([f,name,r])=>{const on=frac+1e-9>=f;return `<li class="${on?'on':''}"><i>${on?'✓':Math.round(f*100)+'%'}</i><span><b>${esc(T(name))}</b><small>${esc(bref(r))}</small></span></li>`}).join('')}</ul>`+
+   msList(b,frac)+
    `<label class="bsel"><span>${esc(T('Picture'))}</span><select id="buildPick">${['auto',...BUILD_ORDER].map(x=>`<option value="${x}"${(BUILDS[plan.build]?plan.build:'auto')===x?' selected':''}>${esc(T(x==='auto'?'Match my plan':BUILDS[x].title))}</option>`).join('')}</select></label></div>`;
   if(fly)whenSeen(box,()=>deliver(k,key,frac));
 }
@@ -1245,7 +1248,7 @@ function renderGroupBuild(){const box=$('gBuild');if(!box||!openGroup)return;app
    `<p class="bnum"><b>${Math.round(frac*100)}%</b><span>${esc(T(`${n} of ${b.N} ${b.unit}`))}</span></p>`+
    `<p class="small" style="margin:4px 0 6px">${esc(T('Every reading by anyone in the group lays a stone. It shows the group’s total, not who laid which stone.'))}</p>`+
    `<p class="bnext">${nx?esc(T(`Next: ${nx[1]} at ${Math.round(nx[0]*100)}%`)):esc(T('Finished! “Well done, good and faithful servant.” Matthew 25:21'))}</p>`+
-   `<ul class="bmsl">${b.ms.map(([f,name,r])=>{const on=frac+1e-9>=f;return `<li class="${on?'on':''}"><i>${on?'✓':Math.round(f*100)+'%'}</i><span><b>${esc(T(name))}</b><small>${esc(bref(r))}</small></span></li>`}).join('')}</ul></div>`;
+   msList(b,frac)+`</div>`;
   if(fly)whenSeen(box,()=>deliver(k,key,frac,box));
 }
 function renderTracker(){renderHero();renderToday();renderBuild();renderList();renderSel();renderSwitch();setSave(me?saveMode:'browser')}

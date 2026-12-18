@@ -714,7 +714,7 @@ details.mo>summary .mbar i{display:block;height:100%;background:var(--gold)}
         <button class="btn" id="delBtn"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Delete this plan</button>
       </div>
       <div class="savebox"><p class="foot" id="saveNote" style="margin:0;color:var(--ink)"></p></div>
-      <p class="foot">Reading times are estimates from Berean Standard Bible word counts; section titles come from the same text. The chronological order is an approximation, as in most chronological plans. <a href="/privacy.html">Privacy notice</a></p>
+      <p class="foot">Reading times are estimates. The chronological order is approximate. <a href="/privacy.html">Privacy notice</a></p>
     </div>
   </section>
 </main>
@@ -1318,17 +1318,23 @@ h2.sec{font-size:24px;margin:30px 0 6px}
 
 <!-- ================= FOOTER ================= -->
 <style>
-.sitefoot{border-top:1px solid var(--line);color:var(--mute);font-size:15px;padding-block:22px}
-.sitefoot .wrap{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center}
-.sitefoot .linkbtn,.sitefoot a{color:var(--ink);font-size:15px}
-.sitefoot .linkbtn{text-decoration:none}
-.sitefoot .linkbtn:hover,.sitefoot a:hover{text-decoration:underline}
-.sitefoot span{margin-right:auto;font-family:var(--serif);font-weight:600;color:var(--ink)}
-.sitefoot .dev{font-family:Inter,system-ui,sans-serif;font-weight:400;color:var(--mute);font-size:14px;margin-left:8px}
+.sitefoot{border-top:1px solid var(--line);color:var(--mute);font-size:15px;padding-block:28px 32px;background:var(--panel)}
+.sitefoot .wrap{display:grid;gap:16px}
+.sitefoot .fbrand{margin:0;font-family:var(--serif);font-weight:600;font-size:17px;color:var(--ink)}
+.sitefoot .dev{display:block;font-family:Inter,system-ui,sans-serif;font-weight:400;color:var(--mute);font-size:13.5px;margin:2px 0 0}
+.flinks{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+@media(max-width:520px){.flinks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sitefoot .flink{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px 6px 6px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:500 14.5px/1.25 Inter,system-ui,sans-serif;text-decoration:none;text-align:left;cursor:pointer;transition:border-color .15s,transform .15s}
+.sitefoot .flink[hidden]{display:none}
+.sitefoot .flink:hover{border-color:var(--gink);text-decoration:none;transform:translateY(-1px)}
+.fic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-style:normal}
+.sitefoot .fic .ic{width:18px;height:18px;margin:0;vertical-align:0}
+.fic.c1{background:var(--sky-s);color:var(--sky)}.fic.c2{background:var(--ama-s);color:var(--amber)}.fic.c3{background:var(--rose-s);color:var(--rose)}
+.fic.c4{background:var(--vio-s);color:var(--violet)}.fic.c5{background:var(--ok-s);color:var(--ok)}.fic.c6{background:var(--teal-s);color:var(--teal)}
 /* keep the footer links clear of Theora the angel, who floats in the bottom-right corner */
 body:has(#angel:not([hidden])) .sitefoot{padding-bottom:150px}
 </style>
-<footer class="sitefoot band" id="siteFoot" hidden><div class="wrap"><span>Theo’s Bible plan builder <small class="dev">Developed by Shelly</small></span><button class="linkbtn" id="footRead"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg>How to read the Bible</button><button class="linkbtn" id="footApp"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>About the app</button><button class="linkbtn" id="footAbout"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg>Why I built this</button><button class="linkbtn" id="footContact"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Contact & feedback</button><button class="linkbtn" id="footGive" hidden><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Give</button><a href="/privacy.html"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>Privacy notice</a></div></footer>
+<footer class="sitefoot band" id="siteFoot" hidden><div class="wrap"><p class="fbrand">Theo’s Bible plan builder <small class="dev">Developed by Shelly</small></p><nav class="flinks" aria-label="More"><button class="linkbtn flink" id="footRead"><i class="fic c1"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg></i><span>How to read the Bible</span></button><button class="linkbtn flink" id="footApp"><i class="fic c2"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></i><span>About the app</span></button><button class="linkbtn flink" id="footAbout"><i class="fic c3"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg></i><span>Why I built this</span></button><button class="linkbtn flink" id="footContact"><i class="fic c4"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg></i><span>Contact & feedback</span></button><button class="linkbtn flink" id="footGive" hidden><i class="fic c5"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg></i><span>Give</span></button><a class="flink" href="/privacy.html"><i class="fic c6"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg></i><span>Privacy notice</span></a></nav></div></footer>
 
 <!-- ================= GIVE ================= -->
 <style>
@@ -1456,7 +1462,7 @@ body:has(#angel:not([hidden])) .sitefoot{padding-bottom:150px}
     <div class="acts"><button class="btn pri" id="qaGo" type="submit">Ask</button><button class="btn" type="button" id="qaX">Close</button><span class="small" id="qaLeft" hidden></span></div>
   </form>
   <div id="qaOut" class="qaout" hidden aria-live="polite"><p class="qaq" id="qaQ" data-noi18n></p><p class="qaa" id="qaA" data-noi18n></p></div>
-  <p class="small qanote">Theora is an AI and can make mistakes. Check what it says against the Bible, and talk with your pastor or church about big questions. Theora only answers questions about the Bible and living it out.</p>
+  <p class="small qanote">Theora is an AI and can make mistakes. Check answers against the Bible, and talk with your church about big questions.</p>
 </div></div>
 <div class="btip" id="bookTip" role="tooltip" hidden data-noi18n></div>
 <div class="ov" id="bookBox" hidden onclick="if(event.target===this)bookInfoClose()"><div class="dlg binf" role="dialog" aria-modal="true" aria-labelledby="bxT" data-noi18n>
@@ -1500,5 +1506,77 @@ let BOOKS,VW,HD,PR,MS;
 /*APP*/
 }
 </script>
+<style id="refresh">
+/* ===== Visual refresh (tester feedback, Dec 2026) =====
+   A small set of accent colours used only for highlighting, on top of whichever theme is chosen:
+   green = done / reached, amber = next / today, sky, violet, rose, teal for labels and icons.
+   Each has a light and a dark version, and a soft tint (-s) for backgrounds. */
+:root{--ok:light-dark(#1b7f48,#4fd18a);--amber:light-dark(#9a5b00,#f5b544);--sky:light-dark(#1d64a8,#79bdff);--violet:light-dark(#6141b0,#bba6ff);--rose:light-dark(#b02a5a,#ff93b8);--teal:light-dark(#0f766e,#5fd4c6);
+  --ok-s:color-mix(in srgb,var(--ok) 15%,transparent);--ama-s:color-mix(in srgb,var(--amber) 15%,transparent);--sky-s:color-mix(in srgb,var(--sky) 15%,transparent);--vio-s:color-mix(in srgb,var(--violet) 15%,transparent);--rose-s:color-mix(in srgb,var(--rose) 15%,transparent);--teal-s:color-mix(in srgb,var(--teal) 15%,transparent)}
+body{line-height:1.6}
+.band{padding-block:clamp(30px,5vw,60px)}
+
+/* plan header figures: a coloured top rule and icon for each */
+.figs{gap:18px 16px}
+.figs div{border-top-width:3px;padding-top:10px}
+.figs div:nth-child(1){border-top-color:#79bdff}.figs div:nth-child(1) .ic{color:#79bdff}
+.figs div:nth-child(2){border-top-color:#4fd18a}.figs div:nth-child(2) .ic{color:#4fd18a}
+.figs div:nth-child(3){border-top-color:#bba6ff}.figs div:nth-child(3) .ic{color:#bba6ff}
+.figs div:nth-child(4){border-top-color:#f5b544}.figs div:nth-child(4) .ic{color:#f5b544}
+.figs .warn b{color:#ffb39e}
+
+/* readings: more air, coloured stream labels, green ticks */
+.rd{gap:14px;padding:12px 0}
+.rd input{accent-color:var(--ok)}
+.rd small{margin-top:4px;line-height:1.45}
+.rd .trk{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px;color:var(--amber)}
+.rd .trk::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px}
+.rd .trk[data-k=nt]{color:var(--ok)}.rd .trk[data-k=ps]{color:var(--sky)}.rd .trk[data-k=pr]{color:var(--violet)}
+.rd.ok .ref a{text-decoration-color:var(--ok)}
+.rd .askq{border:0;background:var(--vio-s);color:var(--violet);padding:3px 11px}
+.rd .askq::before{content:"✦ ";font-size:10px}
+.rd .askq:hover{background:color-mix(in srgb,var(--violet) 26%,transparent)}
+
+/* month rows: green bar; this month stands out */
+details.mo>summary{padding:18px 0}
+details.mo>summary .mbar{height:8px;background:color-mix(in srgb,var(--ok) 14%,var(--line))}
+details.mo>summary .mbar i{background:linear-gradient(90deg,var(--ok),color-mix(in srgb,var(--ok) 60%,#b8f5cf));border-radius:9px}
+details.mo:has(.mbar[data-st=now])>summary{background:var(--ok-s);border-left:4px solid var(--ok);border-radius:14px;padding:16px 14px;margin:10px 0}
+details.mo:has(.mbar[data-st=now])>summary .mcount{color:var(--ink);font-weight:500}
+details.mo:has(.mbar[data-st=now],.mbar[data-st=done])>summary .mpct{color:var(--ok)}
+details.mo:has(.mbar[data-st=done])>summary .mpct::before{content:"✓ "}
+details.mo:has(.mbar[data-st=done])>summary h3{color:var(--ok)}
+
+/* progress-picture milestones: reached ones are green, the next one shows how close it is */
+.bnext{color:var(--amber);font-weight:600}
+.bmsl{gap:8px}
+.bmsl li{position:relative;overflow:hidden;padding:10px 12px;border:1px solid var(--line);border-radius:14px}
+.bmsl i{width:auto;min-width:44px;padding:0 9px;height:26px}
+.bmsl li.on{background:var(--ok-s);border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+.bmsl li.on i{background:var(--ok);border-color:var(--ok);color:light-dark(#fff,#06210f)}
+.bmsl li.on b{color:var(--ink)}
+.bmsl em{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ok)}
+.bmsl li.nx{border-style:dashed;border-color:color-mix(in srgb,var(--amber) 70%,transparent)}
+.bmsl li.nx i{border-color:var(--amber);color:var(--amber)}
+.bmsl li.nx::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--tw,0%);background:var(--amber);border-radius:0 3px 3px 0}
+
+/* Theora's speech bubble */
+.abubble{border-radius:20px;padding:18px 18px 14px;box-shadow:0 18px 50px #0004;background-image:linear-gradient(90deg,var(--amber),var(--rose),var(--violet));background-size:100% 4px;background-repeat:no-repeat;background-color:var(--bg)}
+.abubble .aname{display:flex;align-items:center;gap:6px;color:var(--amber)}
+.abubble .aname::before{content:"";width:14px;height:6px;border:2px solid var(--amber);border-radius:50%}
+.abubble blockquote{border-left:3px solid var(--amber);padding:2px 0 2px 12px;margin:8px 0 0}
+.abubble cite{padding-left:15px;color:var(--amber)}
+.aacts{flex-wrap:wrap;justify-content:flex-start;gap:6px;margin-top:14px}
+.aacts .linkbtn{min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink);font-weight:500}
+.aacts #agAsk{background:var(--vio-s);border-color:transparent;color:var(--violet);font-weight:600}
+.aacts #agAsk::before{content:"✦ ";font-size:11px}
+.aacts .linkbtn:hover{border-color:var(--gink)}
+
+/* Ask Theora window */
+.dlg.qa{background-image:linear-gradient(90deg,var(--amber),var(--rose),var(--violet));background-size:100% 5px;background-repeat:no-repeat}
+.dlg.qa h2{display:flex;align-items:center;gap:10px}
+.qaout{border-left-color:var(--violet);background:var(--vio-s)}
+.qanote{font-size:13px}
+</style>
 </body>
 </html>
