@@ -43,7 +43,8 @@ test.describe('About me for visitors', () => {
 
   test('S-03 a guest (no account) also gets only the short version', async ({ page }) => {
     await startAsGuest(page);
-    await page.locator('#topStory').click();
+    await page.locator('#moreBtn').click();
+    await page.locator('#mmStory').click();
     await expect(page.locator('#aboutView h1')).toHaveText('About me');
     await expect(page.locator('#aboutView img')).toHaveCount(0);
     await page.locator('#abJoin').click();

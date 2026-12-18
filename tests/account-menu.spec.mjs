@@ -58,7 +58,7 @@ test.describe('Account quick menu', () => {
     await expect(page.locator('#acctMenu')).toBeHidden();
     await page.locator('#navAcct').click();
     const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#amExport').click()]);
-    expect(dl.suggestedFilename()).toBe('Theos Bible plans 2026-03-02.json');
+    expect(dl.suggestedFilename()).toBe('Theora Bible plans 2026-03-02.json');
     await page.locator('#navAcct').click();
     await page.locator('#amContact').click();
     await expect(page.locator('#contactView')).toBeVisible();

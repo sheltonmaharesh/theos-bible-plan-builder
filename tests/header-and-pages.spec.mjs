@@ -11,7 +11,7 @@ const PAGES = [
 test.describe('Header', () => {
   test('H-01 shows the name, About us, How to read the Bible and EN/DE on the start page', async ({ page }) => {
     await open(page, '/');
-    await expect(page.locator('header.top .brand')).toHaveText(/Theo’s Bible plan builder/);
+    await expect(page.locator('header.top .brand')).toHaveText(/Theora/);
     await expect(page.locator('#topStory')).toBeVisible();
     await expect(page.locator('#topStory')).toHaveText('About us');
     await expect(page.locator('#topStory')).toHaveAttribute('href', '/story');
@@ -37,12 +37,18 @@ test.describe('Header', () => {
     await expect(page.locator('#topStory')).toHaveAttribute('aria-current', 'false');
   });
 
-  test('H-04 header buttons stay visible after signing in as a guest', async ({ page }) => {
+  test('H-04 in the app, About us, How to read and the language move into the More menu', async ({ page }) => {
     await startAsGuest(page);
-    await expect(page.locator('#topStory')).toBeVisible();
-    await expect(page.locator('#topRead')).toBeVisible();
-    await page.locator('#topStory').click();
+    await expect(page.locator('#topStory')).toBeHidden();
+    await expect(page.locator('#topRead')).toBeHidden();
+    await expect(page.locator('#langBtn')).toBeHidden();
+    await page.locator('#moreBtn').click();
+    await expect(page.locator('#moreBtn')).toHaveAttribute('aria-expanded', 'true');
+    for (const id of ['#mmRead', '#mmApp', '#mmStory', '#mmContact', '#mmLang']) await expect(page.locator(id)).toBeVisible();
+    await expect(page.locator('#mmLang')).toHaveText('Deutsch');
+    await page.locator('#mmStory').click();
     await expect(page.locator('#aboutView')).toBeVisible();
+    await expect(page.locator('#moreMenu')).toBeHidden();
   });
 
   test('H-05 header buttons fit the screen without sideways scrolling', async ({ page }) => {
@@ -118,7 +124,8 @@ test.describe('About me page (Why I built this)', () => {
 
   test('P-02 Back on Why I built this returns to where you were', async ({ page }) => {
     await startAsGuest(page);
-    await page.locator('#topStory').click();
+    await page.locator('#moreBtn').click();
+    await page.locator('#mmStory').click();
     await page.locator('#abBack').click();
     await expect(page.locator('#builder')).toBeVisible();
   });

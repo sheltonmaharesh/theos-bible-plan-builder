@@ -275,7 +275,7 @@ test.describe('Account page', () => {
     await page.locator('#navAcct').click();
     await page.locator('#amSettings').click();
     const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#exportAll').click()]);
-    expect(dl.suggestedFilename()).toBe('Theos Bible plans 2026-03-02.json');
+    expect(dl.suggestedFilename()).toBe('Theora Bible plans 2026-03-02.json');
     const data = JSON.parse(await (await dl.createReadStream()).toArray().then((b) => Buffer.concat(b).toString()));
     expect(data.account).toEqual({ email: 'jo@example.com', first_name: 'Jo', last_name: 'Reader' });
     expect(data.plans.map((p) => p.name)).toEqual(['Gospels in 30 days']);

@@ -126,17 +126,17 @@ test.describe('Contact & feedback', () => {
 });
 
 test.describe('Giving pop-up', () => {
-  test('GV-01 after the first plan a gentle giving pop-up appears once, and can be turned off for good', async ({ browser }, testInfo) => {
+  test('GV-01 the giving pop-up never opens by itself (turned off for now), not after a new plan or many readings', async ({ browser }, testInfo) => {
     // a fresh device without the test set-up that normally hides this pop-up
     const d = await newDevice(browser, testInfo);
-    await d.page.addInitScript(() => { if (!sessionStorage.getItem('kept')) { localStorage.removeItem('brp.giveNever'); sessionStorage.setItem('kept', 1); } });
+    await d.page.addInitScript(() => localStorage.removeItem('brp.giveNever'));
     await createQuickPlan(d.page, 'Gospels in 30 days');
-    await expect(d.page.locator('#giveBox')).toBeVisible({ timeout: 5000 });
-    await expect(d.page.locator('#gSoon')).toBeVisible(); // no bank or online giving set up yet
-    await expect(d.page.locator('#gNever')).toBeVisible();
-    await d.page.locator('#gNever').click();
+    await d.page.waitForTimeout(2500);
     await expect(d.page.locator('#giveBox')).toBeHidden();
-    expect(await d.page.evaluate(() => localStorage.getItem('brp.giveNever'))).toBe('1');
+    const boxes = d.page.locator('#list input[type=checkbox]');
+    for (let i = 0; i < 15; i++) await boxes.nth(i).check();
+    await d.page.waitForTimeout(2500);
+    await expect(d.page.locator('#giveBox')).toBeHidden();
     await d.done();
   });
 
