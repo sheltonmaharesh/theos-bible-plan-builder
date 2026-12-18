@@ -1256,7 +1256,21 @@
 "Genesis to Revelation, as printed.": "1. Mose bis Offenbarung, wie gedruckt.",
 "Events in the order they happened.": "Die Ereignisse in der Reihenfolge, in der sie geschahen.",
 "Old and New Testament, Psalms and Proverbs, every day.": "Altes und Neues Testament, Psalmen und Sprüche, jeden Tag.",
-"Four streams a day; New Testament and Psalms twice.": "Vier Lesungen am Tag; Neues Testament und Psalmen zweimal."
+"Four streams a day; New Testament and Psalms twice.": "Vier Lesungen am Tag; Neues Testament und Psalmen zweimal.",
+"Your Bible map": "Deine Bibelkarte",
+"Reading now:": "Jetzt:",
+"Being read": "Wird gelesen",
+"Not in this plan": "Nicht in diesem Plan",
+"read ahead of schedule": "vor dem Plan gelesen",
+"Best: 1 day": "Bestwert: 1 Tag",
+"Your journey": "Dein Weg",
+"Journey": "Weg",
+"You have read": "Gelesen",
+"Plan by today": "Plan bis heute",
+"Behind": "Im Rückstand",
+"Ahead": "Voraus",
+"Finish": "Ziel",
+"You": "Du"
 },
 "rx": [
 [
@@ -1738,6 +1752,14 @@
 [
 "^(\\d+) questions left today$",
 "Heute noch $1 Fragen"
+],
+[
+"^(\\d+) of (\\d+) books finished$",
+"$1 von $2 Büchern fertig"
+],
+[
+"^Hello! You’re (\\d+) readings behind, and that’s okay\\. One step today is enough\\.$",
+"Hallo! Du bist $1 Lesungen im Rückstand, und das ist okay. Ein Schritt heute genügt."
 ]
 ]
 }

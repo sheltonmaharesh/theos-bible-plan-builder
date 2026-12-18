@@ -840,37 +840,51 @@ function renderHero(){
   if(S.proj&&S.late)fin[1]+=` · at your pace, ${fmtS(S.proj)}`;
   const left=(S.tw-S.dw)/s.wpm/60;
   const FI=['cal','flag','target','flame'];$('tFigs').innerHTML=[S.t<s.start?[`${num(plan.portions.length)} days`,'of readings in this plan']:[`Day ${num(Math.min(S.dayNo,plan.portions.length))} of ${num(plan.portions.length)}`,'reading days'],status,fin,[S.st?`${S.st} day${S.st>1?'s':''}`:`${left<1?Math.round(left*60)+' min':num(left)+' h'}`,S.st?'reading streak':'of reading left']].map(([b,sp,c],i)=>`<div class="${c||''}"><b>${b}</b><span>${ic(i===3&&!S.st?'clock':FI[i])} ${sp}</span></div>`).join('');
-  drawChart(S);drawTimeline(S);
+  drawMap();drawJourney(S);drawTimeline(S);
 }
-function drawChart(S){
-  const svg=$('chart'),W=svg.clientWidth||600,H=svg.clientHeight||300,L=42,R=12,Tp=12,B=28;
-  const x0=plan.s.start,x1=Math.max(plan.end,S.curEnd,S.t)+1;
-  const X=d=>L+(d-x0)/(x1-x0)*(W-L-R),Y=f=>Tp+(1-f)*(H-Tp-B),tw=S.tw||1;
-  let g='';
-  for(const f of [0,.25,.5,.75,1])g+=`<line x1="${L}" x2="${W-R}" y1="${Y(f)}" y2="${Y(f)}" stroke="#ffffff22"/><text x="${L-8}" y="${Y(f)+4}" text-anchor="end" font-size="12" style="fill:var(--onox)">${f*100}%</text>`;
-  // month ticks
-  const span=x1-x0,stepM=span>800?6:span>400?3:span>120?1:0;
-  const ticks=[];
-  if(stepM){let [y,m]=ymd(x0);m++;if(m>11){m=0;y++}for(;;){const d=dnOf(y,m,1);if(d>=x1)break;if(m%stepM===0)ticks.push([d,m===0?String(y):MON[m]]);m++;if(m>11){m=0;y++}}}
-  else{for(let d=x0;d<x1;d+=Math.max(7,Math.round(span/6)))ticks.push([d,DEL?`${ymd(d)[2]}. ${MON[ymd(d)[1]]}`:`${MON[ymd(d)[1]]} ${ymd(d)[2]}`])}
-  let lastX=-99;for(const [d,l] of ticks){const x=X(d);if(x-lastX<44)continue;lastX=x;g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="12" style="fill:var(--onox)">${l}</text>`}
-  // planned
-  let pd=`M${X(x0)},${Y(0)}`;for(let i=0;i<plan.pc.length;i+=2)pd+=`L${X(plan.pc[i]+1)},${Y(plan.pc[i+1]/tw)}`;
-  g+=`<path d="${pd}" fill="none" stroke="#ffffff99" stroke-width="2" stroke-dasharray="6 5"/>`;
-  // actual
-  const ev={};plan.portions.forEach(p=>p.x.forEach((x,i)=>{if(x){const d=Math.max(x0,Math.min(x,S.t));ev[d]=(ev[d]||0)+p.r[i][1]}}));
-  let c=0,ad=`M${X(x0)},${Y(0)}`;for(const d of Object.keys(ev).map(Number).sort((a,b)=>a-b)){c+=ev[d];ad+=`L${X(d+1)},${Y(c/tw)}`}
-  const tx=Math.max(x0,Math.min(S.t+1,x1));if(S.t>=x0)ad+=`L${X(tx)},${Y(c/tw)}`;
-  // current schedule
-  const fut={};let carry=0;plan.portions.forEach(p=>p.x.forEach((x,i)=>{if(!x){if(p.d<S.t)carry+=p.r[i][1];else fut[p.d]=(fut[p.d]||0)+p.r[i][1]}}));
-  let cs=S.dw,cd=`M${X(Math.max(x0,S.t))},${Y(cs/tw)}`;
-  if(carry){cs+=carry;cd+=`L${X(Math.max(x0,S.t)+1)},${Y(cs/tw)}`}
-  for(const d of Object.keys(fut).map(Number).sort((a,b)=>a-b)){cs+=fut[d];cd+=`L${X(d+1)},${Y(cs/tw)}`}
-  g+=`<path d="${cd}" fill="none" stroke="var(--gold)" stroke-width="2" stroke-dasharray="2 4" stroke-linecap="round"/>`;
-  g+=`<path d="${ad}" fill="none" stroke="var(--gold)" stroke-width="3.5" stroke-linejoin="round"/>`;
-  if(S.t>=x0&&S.t<=x1){const x=X(S.t+.5);g+=`<line x1="${x}" x2="${x}" y1="${Tp}" y2="${H-B}" stroke="#ffffff" stroke-width="1.5"/><circle cx="${X(tx)}" cy="${Y(S.dw/tw)}" r="5" fill="var(--gold)" stroke="#fff" stroke-width="2"/><text x="${x+6}" y="${Tp+12}" font-size="12" fill="#fff" ${x>W-80?'text-anchor="end" dx="-12"':''}>Today</text>`}
-  const ex=X(S.curEnd+1);g+=`<circle cx="${ex}" cy="${Y(1)}" r="4" fill="var(--gold)"/>`;
-  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+// ---------- the journey: a winding road from start to finish, with you and the plan on it ----------
+const JPATH='M24 196C110 196 120 120 200 120S300 168 380 132 470 52 576 48';
+let jRO=null;
+function pview(){return LS.get('brp.pview','jour')==='map'?'map':'jour'}
+function setPview(v){LS.set('brp.pview',v);document.querySelectorAll('[data-pv-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.pvTab===v)));$('pjour').hidden=v!=='jour';$('bmap').hidden=v!=='map';$('pvT').textContent=T(v==='map'?'Your Bible map':'Your journey')}
+function drawJourney(S){
+  const box=$('pjour');if(!box||!plan)return;setPview(pview());
+  if(!jRO&&window.ResizeObserver){let lw=box.clientWidth;jRO=new ResizeObserver(()=>{if(Math.abs(box.clientWidth-lw)>20&&plan&&!$('tracker').hidden){lw=box.clientWidth;box.dataset.plan=plan.id;drawJourney(stats())}});jRO.observe(box)}
+  const tw=S.tw||1,f=Math.min(1,S.dw/tw);let due=0;for(const p of plan.portions)if(p.d<=S.t)due+=pw(p);const g=Math.min(1,due/tw);
+  // the planned day for each milestone (25, 50, 75%)
+  const mday=q=>{let c=0;for(const p of plan.portions){c+=pw(p);if(c>=q*tw-1e-6)return p.d}return plan.end};
+  const still=box.dataset.plan===plan.id;box.classList.toggle('still',still);box.dataset.plan=plan.id;
+  const diff=Math.round((f-g)*100),chip=f>=.999?'':S.late?`<span class="jchip late">${esc(T('Behind'))}</span>`:`<span class="jchip ok">${esc(T(diff>0?'Ahead':'On track'))}</span>`;
+  const W=Math.round(Math.max(330,Math.min(600,box.clientWidth||600))),sx=W/600,ns=' vector-effect="non-scaling-stroke"';
+  box.innerHTML=`<svg viewBox="0 0 ${W} 236" role="img" aria-label="${esc(T('Your journey'))}"><g transform="scale(${sx} 1)"><path class="hill"${ns} d="M0 236V170C80 120 150 150 230 110S380 40 460 70 560 60 600 40V236z"/><path class="road"${ns} d="${JPATH}"/><path class="jlane"${ns} d="${JPATH}"/><path class="done"${ns} id="jDone" d="${JPATH}" pathLength="100" style="stroke-dasharray:${still?(f*100).toFixed(2):0} 100"/></g><g id="jMarks"></g></svg>`+
+    `<div class="jstats"><div class="y"><span>${esc(T('You have read'))}${chip}</span><b>${Math.round(f*100)}%</b><em><i style="width:${(f*100).toFixed(1)}%"></i></em></div><div><span>${esc(T('Plan by today'))}</span><b>${Math.round(g*100)}%</b><em><i style="width:${(g*100).toFixed(1)}%"></i></em></div></div>`;
+  const path=box.querySelector('.road'),L=path.getTotalLength(),pt=q=>{const p=path.getPointAtLength(L*Math.max(0,Math.min(1,q)));return {x:p.x*sx,y:p.y}};
+  let m='';const a=pt(0),z=pt(1);
+  m+=`<text x="${a.x}" y="${a.y+30}" text-anchor="start" class="p">${esc(T('Start'))}</text><text x="${a.x}" y="${a.y+46}" text-anchor="start">${esc(fmtS(plan.s.start))}</text>`;
+  for(const q of [.25,.5,.75]){const p=pt(q),on=f+1e-9>=q;m+=`<g class="ms${on?' on':''}"><circle cx="${p.x}" cy="${p.y}" r="8"/><text x="${p.x}" y="${p.y-34}" text-anchor="middle">${esc(fmtS(mday(q)))}</text><text class="p" x="${p.x}" y="${p.y-17}" text-anchor="middle">${q*100}%</text></g>`}
+  m+=`<g class="ms${f>=.999?' on':''}"><path d="M${z.x-2} ${z.y}V${z.y-30}" stroke="#fff" stroke-width="2.5"/><path d="M${z.x-1} ${z.y-30}h16l-4 6 4 6h-16z" fill="var(--gold)"/><text class="p" x="${z.x+4}" y="${z.y+28}" text-anchor="end">${esc(T('Finish'))}</text><text x="${z.x+4}" y="${z.y+44}" text-anchor="end">${esc(fmtS(Math.max(plan.end,S.curEnd)))}</text></g>`;
+  if(f<.999&&g>.03&&Math.abs(f-g)>.02){const p=pt(g);m+=`<g class="plan"><circle cx="${p.x}" cy="${p.y}" r="10"/><text class="tag" x="${p.x}" y="${p.y+(Math.abs(f-g)<.08?-20:32)}" text-anchor="middle">${esc(T('Plan'))}</text></g>`}
+  const y=pt(f);m+=`<g class="you"><circle class="h" cx="${y.x}" cy="${y.y}" r="12"/><circle class="o" cx="${y.x}" cy="${y.y}" r="9"/><text class="tag" x="${y.x}" y="${y.y+(f<.07?-20:32)}" text-anchor="middle">${esc(T('You'))}</text></g>`;
+  box.querySelector('#jMarks').innerHTML=m;
+  if(!still)requestAnimationFrame(()=>requestAnimationFrame(()=>{const d=$('jDone');if(d)d.style.strokeDasharray=`${(f*100).toFixed(2)} 100`}));
+}
+// ---------- the Bible map: every book as a tile that fills as you read it ----------
+const bkShort=b=>{const n=bkLocal(b).replace(/\.\s*/g,' ');const m=n.match(/^(\d)\s*(.*)$/);return m?m[1]+m[2].slice(0,2):n.slice(0,3)};
+function bookWords(){const tot=new Float64Array(66),rd=new Float64Array(66);
+  plan.portions.forEach(p=>p.r.forEach((r,ri)=>{for(const [b,c1,v1,c2,v2] of segsOf(r)){let w=0;for(let c=c1;c<=c2;c++){const vs=VW[b][c-1];if(!vs)continue;const a=c===c1?v1:1,z=c===c2?Math.min(v2,vs.length):vs.length;for(let v=a;v<=z;v++)w+=vs[v-1]||0}tot[b]+=w;if(p.x[ri])rd[b]+=w}}));
+  return {tot,rd}}
+function drawMap(){
+  const box=$('bmap');if(!box||!plan)return;
+  const {tot,rd}=bookWords(),inPlan=b=>tot[b]>0,f=b=>tot[b]?rd[b]/tot[b]:0;
+  const np=plan.portions.find(p=>p.x.some(x=>!x)),nr=np&&np.r[np.x.findIndex(x=>!x)],nowB=nr?segsOf(nr)[0][0]:-1;
+  const books=[...Array(66).keys()],planned=books.filter(inPlan),fin=planned.filter(b=>f(b)>=.999).length;
+  const tile=b=>{const k=f(b),cls=!inPlan(b)?'out':k>=.999?'done':'';const pc=Math.round(k*100);
+    return `<span class="bt ${cls}${b===nowB?' now':''}" style="--f:${(k*100).toFixed(1)}%;--k:${b}" title="${esc(bkLocal(b))}${inPlan(b)?` · ${pc}%`:''}" data-noi18n><i></i><b>${esc(bkShort(b))}</b></span>`};
+  const part=(lab,from,to)=>{const bs=books.slice(from,to),pl=bs.filter(inPlan);return `<p class="tt"><span>${esc(T(lab))}</span><span>${pl.filter(b=>f(b)>=.999).length} / ${pl.length}</span></p><div class="tiles">${bs.map(tile).join('')}</div>`};
+  box.classList.toggle('still',box.dataset.plan===plan.id);box.dataset.plan=plan.id;
+  box.innerHTML=`<div class="mh"><span><span>${esc(T(`${fin} of ${planned.length} books finished`))}</span>${nowB>=0?` · <span>${esc(T('Reading now:'))}</span> <span data-noi18n>${esc(bkLocal(nowB))}</span>`:''}</span></div>`+
+    part('Old Testament',0,39)+part('New Testament',39,66)+
+    `<div class="lg"><span><i class="l1"></i>${esc(T('Finished'))}</span><span><i class="l2"></i>${esc(T('Being read'))}</span><span><i class="l3"></i>${esc(T('Not in this plan'))}</span></div>`;
 }
 function drawTimeline(S){
   const x0=plan.s.start,x1=Math.max(plan.end,S.curEnd,S.t)+1,P=d=>Math.max(0,Math.min(100,(d-x0)/(x1-x0)*100));
@@ -907,7 +921,7 @@ function lampHtml(){
   return `<div class="lamp"><div class="lpic">${lampSvg(L.cur)}</div><div class="ltx"><p class="lk">${esc(T('Your lamp'))}</p>`+
    `<h3>${L.cur?esc(T(`${L.cur}-day reading streak`)):esc(T(out?'Light your lamp again today':'Light your lamp today'))}</h3>`+
    `<p class="small">${out?esc(T('“His compassions fail not. They are new every morning.” Lamentations 3:22–23')):esc(T('“Your word is a lamp to my feet.” Psalm 119:105'))}</p>`+
-   `<div class="lweek">${wk}</div><p class="small lnote">${L.best?esc(T(`Best: ${L.best} days`))+' · ':''}${esc(T('Days off don’t count. One missed day a week is a grace day.'))}</p></div></div>`;
+   `<div class="lweek">${wk}</div><p class="small lnote">${L.best?`<span>${esc(T(L.best===1?'Best: 1 day':`Best: ${L.best} days`))}</span> · `:''}<span>${esc(T('Days off don’t count. One missed day a week is a grace day.'))}</span></p></div></div>`;
 }
 function renderToday(){
   const S=stats(),t=S.t,P=plan.portions,box=$('todayBox');
@@ -1365,6 +1379,7 @@ function bind(){
     else if(ds.book){const k=+ds.book,s=new Set(F.books);s.has(k)?s.delete(k):s.add(k);F.books=[...s].sort((a,b)=>a-b);changed()}
     else if(ds.cat){const c=CATS[+ds.cat].b,s=new Set(F.books),all=c.every(x=>s.has(x));c.forEach(x=>all?s.delete(x):s.add(x));F.books=[...s].sort((a,b)=>a-b);changed()}
     else if(ds.sp){spPick=ds.sp;renderSpPick()}
+    else if(ds.pvTab){setPview(ds.pvTab)}
     else if(ds.lane){const r=b.closest('.lane').querySelector('.lrow');r.scrollBy({left:+ds.lane*r.clientWidth*.8,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
     else if(ds.quick!==undefined){if(b.closest('#auth'))pickPlan(+ds.quick);else applyQuick(+ds.quick)}
     else if(ds.custom){if(b.closest('#auth'))pickPlan('custom');else{leaveStory();const s=$('stepsTop');if(s)s.scrollIntoView({behavior:'smooth'});toast('Set your timeline, books and order below.')}}
@@ -1499,7 +1514,7 @@ function bind(){
     const d=e.target;if(!d.classList||!d.classList.contains('mo')||!d.open)return;
     const mb=d.querySelector('.mb');if(mb&&!mb.innerHTML&&renderList.groups)mb.innerHTML=(renderList.groups.get(+d.dataset.k)||[]).map(rowHtml).join('');
   },true);
-  const ro=new ResizeObserver(()=>{if(plan&&!$('tracker').hidden)drawChart(stats())});ro.observe($('chart'));
+  
 }
 
 async function boot(){

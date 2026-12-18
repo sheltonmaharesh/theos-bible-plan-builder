@@ -551,7 +551,6 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--ox);flex:none;mar
 .figs b{display:block;font-family:var(--serif);font-size:24px;line-height:1.15}
 .figs span{font-size:14px;color:var(--onox)}
 .figs .warn b{color:#ffb39e}
-#chart{width:100%;height:300px;display:block}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--onox);margin-top:6px}
 .legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
 .tl{margin-top:26px}
@@ -577,8 +576,11 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--ox);flex:none;mar
         <div class="figs" id="tFigs"></div>
       </div>
       <div>
-        <svg id="chart" role="img" aria-label="Progress chart"></svg>
-        <div class="legend"><span><i style="border-color:#ffffff88;border-top-style:dashed"></i>Planned</span><span><i style="border-color:var(--gold)"></i>Read so far</span><span><i style="border-color:var(--gold);border-top-style:dotted"></i>Current schedule</span></div>
+        <div class="pview">
+          <div class="pvh"><h2 id="pvT">Your journey</h2><div class="pvtabs" role="tablist"><button type="button" role="tab" data-pv-tab="jour" aria-selected="true">Journey</button><button type="button" role="tab" data-pv-tab="map" aria-selected="false">Books</button></div></div>
+          <div class="pjour" id="pjour"></div>
+          <div class="bmap" id="bmap" hidden></div>
+        </div>
       </div>
     </div>
     <div class="wrap tl">
@@ -1600,6 +1602,62 @@ details.mo>summary .mbar::after{content:"";position:absolute;inset:0;background:
 .pcard .pb i{background:var(--ok);border-radius:9px;animation:barfill 1s cubic-bezier(.2,.7,.2,1) both}
 .wb i{animation:barfill .9s cubic-bezier(.2,.7,.2,1) both}
 .still i,.still .dn{animation:none!important}
+
+/* the Bible map: every book of the Bible as a tile that fills as you read it */
+.bmap{color:#fff}
+.bmap .mh span{font-size:14px;color:var(--onox)}
+.bmap .tt{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--onox);margin:14px 0 6px}
+.bmap .tt:first-of-type{margin-top:0}
+.bmap .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:4px}
+.bmap .bt{position:relative;height:34px;border-radius:7px;background:#ffffff1a;overflow:hidden;display:grid;place-items:center;font:600 11.5px/1 Inter,system-ui,sans-serif;color:#ffffffd9;cursor:default}
+.bmap .bt i{position:absolute;left:0;right:0;bottom:0;height:var(--f);background:var(--gold);opacity:.9;animation:bmfill .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--k) * 12ms)}
+.bmap .bt b{position:relative;font-weight:600}
+.bmap .bt.done{background:var(--gold);color:#2a1a00}.bmap .bt.done i{display:none}
+.bmap .bt.out{background:transparent;box-shadow:inset 0 0 0 1px #ffffff2e;color:#ffffff5c}
+.bmap .bt.now{box-shadow:inset 0 0 0 2px #fff}
+.bmap .bt.now::after{content:"";position:absolute;inset:0;border-radius:7px;box-shadow:0 0 0 0 #ffffff80;animation:bmnow 2.4s ease-out infinite}
+@keyframes bmfill{from{height:0}}
+@keyframes bmnow{0%{box-shadow:inset 0 0 0 0 #ffffff66}70%,100%{box-shadow:inset 0 0 0 10px #ffffff00}}
+.bmap.still .bt i{animation:none}
+.bmap .lg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--onox);margin-top:12px}
+.bmap .lg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.bmap .lg .l1{background:var(--gold)}.bmap .lg .l2{background:linear-gradient(0deg,var(--gold) 45%,#ffffff1a 45%)}.bmap .lg .l3{box-shadow:inset 0 0 0 1px #ffffff55}
+
+/* progress views on the plan page: Journey (a winding road) and Books (the Bible map) */
+.pview{color:#fff}
+.pvh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px}
+.pvh h2{font-size:22px;color:#fff}
+.pvtabs{display:flex;padding:3px;border-radius:999px;background:#ffffff1a}
+.pvtabs button{border:0;background:none;color:var(--onox);font:600 13.5px/1 Inter,system-ui,sans-serif;padding:8px 14px;border-radius:999px;cursor:pointer;min-height:34px}
+.pvtabs button[aria-selected=true]{background:#fff;color:var(--ox)}
+.bmap .mh{display:block;margin:0 0 10px}
+.pjour svg{display:block;width:100%;height:auto;overflow:visible}
+.pjour .road{fill:none;stroke:#ffffff24;stroke-width:12;stroke-linecap:round}
+.pjour .jlane{fill:none;stroke:#ffffff40;stroke-width:1.5;stroke-dasharray:2 9;stroke-linecap:round}
+.pjour .done{fill:none;stroke:var(--gold);stroke-width:12;stroke-linecap:round;transition:stroke-dasharray 1.2s cubic-bezier(.2,.7,.2,1)}
+.pjour .hill{fill:#ffffff0b}
+.pjour .ms circle{fill:var(--ox);stroke:#ffffff66;stroke-width:2.5}
+.pjour .ms.on circle{fill:var(--gold);stroke:var(--gold)}
+.pjour text{fill:var(--onox);font:500 12.5px Inter,system-ui,sans-serif}
+.pjour .ms.on text.p{fill:var(--gold);font-weight:700}
+.pjour text.p{font-weight:600;fill:#fff}
+.pjour .you circle.o{fill:#fff;stroke:var(--gold);stroke-width:4}
+.pjour .you circle.h{fill:none;stroke:#ffffff;stroke-opacity:.5;stroke-width:2;animation:jpulse 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.pjour .plan circle{fill:none;stroke:#fff;stroke-width:2.5;stroke-dasharray:3 3}
+.pjour .tag{font:700 12px Inter,system-ui,sans-serif}
+.pjour .you .tag{fill:var(--gold)}.pjour .plan .tag{fill:#fff}
+@keyframes jpulse{0%{transform:scale(.6);opacity:1}80%,100%{transform:scale(1.9);opacity:0}}
+.jstats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.jstats div{background:#ffffff12;border-radius:12px;padding:10px 12px}
+.jstats div>span{display:block;font-size:13px;color:var(--onox)}
+.jstats b{display:block;font-size:20px;margin:2px 0 6px}
+.jstats .y b{color:var(--gold)}
+.jstats em{display:block;height:6px;border-radius:9px;background:#ffffff22;overflow:hidden}
+.jstats em i{display:block;height:100%;border-radius:9px;background:#fff;animation:barfill 1s cubic-bezier(.2,.7,.2,1) both}
+.jstats .y em i{background:var(--gold)}
+.jchip{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;vertical-align:2px}
+.jchip.ok{background:#4fd18a33;color:#8df0b6}.jchip.late{background:#ff9e8033;color:#ffc2ae}
+.pjour.still .done{transition:none}.pjour.still .jstats em i{animation:none}
 </style>
 </body>
 </html>
