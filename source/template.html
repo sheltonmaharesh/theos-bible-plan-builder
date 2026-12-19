@@ -628,8 +628,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--ox);flex:none;mar
 .today{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 24px;align-items:start}
 @media(max-width:700px){.today{grid-template-columns:minmax(0,1fr)}}
 .today h2{font-size:30px;margin-bottom:12px}
-.lamp{grid-column:1/-1;display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 18px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 18px;margin-top:6px}
-@media(max-width:520px){.lamp{grid-template-columns:64px minmax(0,1fr);gap:6px 12px;padding:10px 12px}.lweek{gap:3px}.ld{width:26px}.ld i{width:20px;height:20px}.lamp h3{font-size:19px}}
+.lamp{grid-column:1/-1;display:grid;grid-template-columns:140px minmax(0,1fr);gap:8px 18px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 18px;margin-top:6px}
+@media(max-width:520px){.lamp{grid-template-columns:76px minmax(0,1fr);gap:6px 12px;padding:10px 12px}.lweek{gap:3px}.ld{width:26px}.ld i{width:20px;height:20px}.lamp h3{font-size:19px}}
 .lamp .lpic svg{display:block;width:100%;height:auto}
 .lamp .lk{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--gink);margin:0}
 .lamp h3{font-family:var(--serif);font-size:22px;margin:2px 0 2px}
@@ -1668,11 +1668,10 @@ details.mo>summary .mbar::after{content:"";position:absolute;inset:0;background:
 .pjour .hill{fill:#ffffff0b}
 .pjour .ms circle{fill:var(--ox);stroke:#ffffff66;stroke-width:2.5}
 .pjour .ms.on circle{fill:var(--gold);stroke:var(--gold)}
-.pjour text{fill:var(--onox);font:500 12.5px Inter,system-ui,sans-serif}
-.pjour .ms.on text.p{fill:var(--gold);font-weight:700}
+.pjour text{fill:var(--onox);font:500 12.5px Inter,system-ui,sans-serif;paint-order:stroke;stroke:#00000026;stroke-width:3px;stroke-linejoin:round}
+.pjour .ms.on text.p,.pjour .fin.on text.p{fill:var(--gold);font-weight:700}
 .pjour text.p{font-weight:600;fill:#fff}
-.pjour .you circle.o{fill:#fff;stroke:var(--gold);stroke-width:4}
-.pjour .you circle.h{fill:none;stroke:#ffffff;stroke-opacity:.5;stroke-width:2;animation:jpulse 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.pjour .you .h{fill:none;stroke:#ffffff;stroke-opacity:.5;stroke-width:2;animation:jpulse 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
 .pjour .plan circle{fill:none;stroke:#fff;stroke-width:2.5;stroke-dasharray:3 3}
 .pjour .tag{font:700 12px Inter,system-ui,sans-serif}
 .pjour .you .tag{fill:var(--gold)}.pjour .plan .tag{fill:#fff}

@@ -72,9 +72,11 @@ test.describe('Reading streak', () => {
     await setUp(page, {});
     await expect(page.locator('.lamp .lk')).toHaveText('Daily manna');
     await expect(lamp(page)).toHaveText('Gather today’s manna');
-    await expect(page.locator('.lamp .lpic ellipse[cx="60"]')).toHaveCount(0);
+    await expect(page.locator('.lamp .lpic ellipse.mn')).toHaveCount(0);
     await setUp(page, { ticked: [1, 2, 3, 4, 5, 6, 7] });
-    expect(await page.locator('.lamp .lpic ellipse').count()).toBe(10);
+    expect(await page.locator('.lamp .lpic ellipse.mn').count()).toBe(10);
+    // a boy gathers the manna
+    await expect(page.locator('.lamp .lpic .boy')).toHaveCount(1);
   });
 
   test('ST-06 several readings on one day count as one day', async ({ page }) => {
