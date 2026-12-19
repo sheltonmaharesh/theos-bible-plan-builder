@@ -892,6 +892,17 @@ const BOY=`<g class="boy" transform="translate(-4 -26) scale(1.3)"><path d="M6 8
 <path d="M21 42Q20 33 29 33Q37 33 37 40Q33 37 28 38Q24 39 23 45Z" fill="#4a3020"/>
 <circle cx="33.2" cy="44" r="1" fill="#2a1a10"/>
 <path d="M32 47.5q2 1 3.4-.4" fill="none" stroke="#7a4a2a" stroke-width="1" stroke-linecap="round"/></g>`;
+// Landmarks of the Exodus along the road; each drawn around its point on the road (0,0)
+const SEA=`<path d="M-32 -2V-24q4-7 8-2t7-1t7 3V-2Z" fill="#3f97d0"/><path d="M32 -2V-24q-4-7-8-2t-7-1t-7 3V-2Z" fill="#3586bd"/>
+<path d="M-30 -18q3-2 6 0t6 0t5 0M-30 -10q3-2 6 0t6 0t5 0M30 -18q-3-2-6 0t-6 0t-5 0M30 -10q-3-2-6 0t-6 0t-5 0" fill="none" stroke="#a9dcf7" stroke-width="1.3" stroke-linecap="round" opacity=".9"/>`
+const SINAI=`<path d="M-38 -6L-8 -52L4 -40L12 -48L40 -6Z" fill="#9a7b62"/><path d="M-8 -52L-1 -41L-12 -30L-20 -24Z" fill="#b8987c"/><path d="M-8 -52L4 -40L12 -48L6 -36L-2 -42Z" fill="#eadfcf" opacity=".85"/>
+<path d="M-26 -58q-2 -8 7 -8q3 -7 12 -4q8 -4 12 3q8 0 7 9Z" fill="#f4f6fa" opacity=".92"/>
+<path d="M-3 -56l-3 8h4l-3 8" fill="none" stroke="#f3c955" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+const CAMP=`<path d="M-30 -6L-18 -28L-6 -6Z" fill="#d8c3a0"/><path d="M-18 -28L-14 -6H-22Z" fill="#8c6a4a"/><path d="M-18 -28v-4" stroke="#8c6a4a" stroke-width="1.6"/>
+<path d="M2 -6L13 -24L24 -6Z" fill="#cdb38c"/><path d="M13 -24L16 -6H10Z" fill="#7c5a3e"/>
+<path d="M27 -5h8" stroke="#7a4f2a" stroke-width="1.6" stroke-linecap="round"/><path d="M28 -6q3-9 6 0z" fill="#e78a3c"/><path d="M29.6 -6q1.4-4 2.8 0z" fill="#f3c955"/>`;
+// pillar of cloud that goes before you
+const PILLAR=`<path d="M-7 0Q-12 -20 -8 -40Q-14 -50 -6 -58Q-2 -66 6 -60Q14 -56 9 -46Q13 -22 8 0Z" fill="#ffffff" opacity=".55"/><path d="M-3 -10Q-5 -26 -2 -44" stroke="#ffffff" stroke-width="2" opacity=".5" fill="none" stroke-linecap="round"/>`;
 const JPATH='M24 196C110 196 120 120 200 120S300 168 380 132 470 52 576 48';
 let jRO=null;
 function pview(){return LS.get('brp.pview','jour')==='map'?'map':'jour'}
@@ -903,21 +914,24 @@ function drawJourney(S){
   // the planned day for each milestone (25, 50, 75%)
   const mday=q=>{let c=0;for(const p of plan.portions){c+=pw(p);if(c>=q*tw-1e-6)return p.d}return plan.end};
   const still=box.dataset.plan===plan.id;box.classList.toggle('still',still);box.dataset.plan=plan.id;
-    const W=Math.round(Math.max(330,Math.min(600,box.clientWidth||600))),sx=W/600,ns=' vector-effect="non-scaling-stroke"';
-  box.innerHTML=`<svg viewBox="0 0 ${W} 236" role="img" aria-label="${esc(T('Your journey'))}"><g transform="scale(${sx} 1)"><path class="hill"${ns} d="M0 236V170C80 120 150 150 230 110S380 40 460 70 560 60 600 40V236z"/><path class="road"${ns} d="${JPATH}"/><path class="jlane"${ns} d="${JPATH}"/><path class="done"${ns} id="jDone" d="${JPATH}" pathLength="100" style="stroke-dasharray:${still?(f*100).toFixed(2):0} 100"/></g><g id="jMarks"></g></svg>`+
+  const W=Math.round(Math.max(330,Math.min(600,box.clientWidth||600))),sx=W/600,ns=' vector-effect="non-scaling-stroke"';
+  box.innerHTML=`<svg viewBox="0 0 ${W} 236" role="img" aria-label="${esc(T('Your journey'))}"><g transform="scale(${sx} 1)"><path class="hill"${ns} d="M0 236V170C80 120 150 150 230 110S380 40 460 70 560 60 600 40V236z"/><path class="road"${ns} d="${JPATH}"/><path class="jlane"${ns} d="${JPATH}"/><path class="done"${ns} id="jDone" d="${JPATH}" style="stroke-dasharray:0 9999"/></g><g id="jMarks"></g></svg>`+
     `<div class="jstats"><div><span>${esc(T('Target for today'))}</span><b>${Math.round(g*100)}%</b><em><i style="width:${(g*100).toFixed(1)}%"></i></em></div></div>`;
   const path=box.querySelector('.road'),L=path.getTotalLength(),pt=q=>{const p=path.getPointAtLength(L*Math.max(0,Math.min(1,q)));return {x:p.x*sx,y:p.y}};
-  let m='';const a=pt(0),z=pt(1);
-  m+=`<text x="${a.x}" y="${a.y+30}" text-anchor="start" class="p">${esc(T('Start'))}</text>`;
-  // milestone dots, then Moses on top of them, then the dates on top of him (lifted when he stands close by)
-  const y=pt(f),MS=[.25,.5,.75].map(q=>({q,p:pt(q),on:f+1e-9>=q}));
-  for(const {p,on} of MS)m+=`<g class="ms${on?' on':''}"><circle cx="${p.x}" cy="${p.y}" r="8"/></g>`;
+  // the gold line's length in screen units (the road is drawn with non-scaling strokes, so dashes are measured on screen, not in path units)
+  let Ls=0;{let o=pt(0);for(let i=1;i<=160;i++){const q=pt(i/160);Ls+=Math.hypot(q.x-o.x,q.y-o.y);o=q}}Ls*=(box.querySelector('svg').getBoundingClientRect().width||W)/W;const dash=`${(f*Ls).toFixed(1)} 99999`;if(still)$('jDone').style.strokeDasharray=dash;
+  let m='';const z=pt(1);
+  // landmarks of the Exodus instead of numbered milestones: the Red Sea (25%), Mount Sinai (50%), the camp in the wilderness (75%)
+  // a landmark is in full colour once you've passed it; the date and % are in its tooltip, so the picture carries no labels
+  const y=pt(f),LMS=[[.25,'Red Sea',SEA],[.5,'Mount Sinai',SINAI],[.75,'Camp in the wilderness',CAMP]];
+  for(const [q,nm,art] of LMS){const p=pt(q),on=f+1e-9>=q;m+=`<g class="lm${on?' on':''}"><title>${esc(T(nm))} · ${q*100}% · ${esc(fmtS(mday(q)))}</title><g transform="translate(${p.x} ${p.y})">${art}</g></g>`}
+  m+=`<g class="fin${f>=.999?' on':''}"><title>${esc(T('Canaan, the promised land'))}</title><g transform="translate(${z.x} ${z.y})">${CANAAN}</g></g>`;
+  // the pillar of cloud goes just ahead of you
+  if(f<.95){const c=pt(f+.045);m+=`<g class="pillar" transform="translate(${c.x} ${c.y})">${PILLAR}</g>`}
   m+=`<g class="you"><title>${esc(T('Moses with his staff: that’s you'))}</title><ellipse class="h" cx="${y.x}" cy="${y.y}" rx="16" ry="5"/><g transform="translate(${y.x} ${y.y+2}) scale(1.2)">${MOSES}</g><text class="tag" x="${y.x}" y="${y.y+(f<.07?-72:32)}" text-anchor="middle">${esc(T('You'))}</text></g>`;
-  for(const {q,p,on} of MS){const up=Math.abs(p.x-y.x)<46&&f<.999?44:0;m+=`<g class="ms${on?' on':''}"><text x="${p.x}" y="${p.y-34-up}" text-anchor="middle">${esc(fmtS(mday(q)))}</text><text class="p" x="${p.x}" y="${p.y-17-up}" text-anchor="middle">${q*100}%</text></g>`}
-  m+=`<g class="fin${f>=.999?' on':''}"><title>${esc(T('Canaan, the promised land'))}</title><g transform="translate(${z.x} ${z.y})">${CANAAN}</g><text class="p" x="${z.x+4}" y="${z.y+28}" text-anchor="end">${esc(T('Finish'))}</text></g>`;
   if(f<.999&&g>.03&&Math.abs(f-g)>.02){const p=pt(g);m+=`<g class="plan"><circle cx="${p.x}" cy="${p.y}" r="10"/><text class="tag" x="${p.x}" y="${p.y+(Math.abs(f-g)<.08?-72:32)}" text-anchor="middle">${esc(T('Target'))}</text></g>`}
   box.querySelector('#jMarks').innerHTML=m;
-  if(!still)requestAnimationFrame(()=>requestAnimationFrame(()=>{const d=$('jDone');if(d)d.style.strokeDasharray=`${(f*100).toFixed(2)} 100`}));
+  if(!still)requestAnimationFrame(()=>requestAnimationFrame(()=>{const d=$('jDone');if(d)d.style.strokeDasharray=dash}));
 }
 // ---------- the Bible map: every book as a tile that fills as you read it ----------
 const bkShort=b=>{const n=bkLocal(b).replace(/\.\s*/g,' ');const m=n.match(/^(\d)\s*(.*)$/);return m?m[1]+m[2].slice(0,2):n.slice(0,3)};
