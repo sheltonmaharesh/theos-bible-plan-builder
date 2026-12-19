@@ -524,8 +524,8 @@ All browser tests run on a fixed date (Monday 2 March 2026), never touch the rea
 | ST-01 | Days in a row count; today stays open until it is over; a 7-day plan shows 7 slots | Computer + phone |
 | ST-02 | Days off don't break the streak; a Mon–Fri plan shows 5 slots, one per reading day | Computer + phone |
 | ST-03 | A missed reading day starts the streak again (no grace day); best streak is kept | Computer + phone |
-| ST-04 | A skipped day doesn't break the streak | Computer + phone |
-| ST-05 | "Restart from today" turns the missed days into rest days, so the streak goes on | Computer + phone |
+| ST-04 | A skipped day starts the streak again (strict); the best streak shows only when higher than the current one | Computer + phone |
+| ST-05 | "Restart from today" moves the readings but doesn't save the streak | Computer + phone |
 | ST-06 | Several readings on one day count as one day | Computer + phone |
 | ST-07 | The basket is empty at 0 and fills with manna as the streak grows | Computer + phone |
 

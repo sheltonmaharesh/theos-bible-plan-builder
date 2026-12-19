@@ -717,18 +717,16 @@ function unskip(dn){
   if(k>=0)reflowUndone(k,dn);
   persist(plan);renderTracker();toast('Skip undone');if(angelOn())angelSay({msg:'Welcome back! Let’s keep reading together.',kind:'word'});
 }
-// days pushed back by a catch-up are rest days for the streak, like skipped days
-function restMissed(t){const L=lampCalc(),r=new Set(plan.rest||[]);for(const p of plan.portions)if(!done(p)&&p.d<t&&L.kind[p.d]==='miss')r.add(p.d);plan.rest=[...r].sort((a,b)=>a-b)}
 function restartToday(){
   track('catch_up');
   const t=T0(),k=plan.portions.findIndex(p=>!done(p)&&p.d<t);if(k<0)return;
-  restMissed(t);reflowUndone(k,t);persist(plan);renderTracker();toast(`Open readings now start today. You finish ${fmtS(plan.portions[plan.portions.length-1].d)}.`);if(angelOn())angelSay({msg:'A fresh start today. You can do this!',kind:'grace'});
+  reflowUndone(k,t);persist(plan);renderTracker();toast(`Open readings now start today. You finish ${fmtS(plan.portions[plan.portions.length-1].d)}.`);if(angelOn())angelSay({msg:'A fresh start today. You can do this!',kind:'grace'});
 }
 function spreadOut(){
   track('catch_up');
   const t=T0();
   if(plan.end<t){toast('Your planned finish date has passed, so use “Restart from today” instead.');return}
-  restMissed(t);rebalance(plan,Math.max(t,plan.s.start),plan.end);persist(plan);renderTracker();toast(`Open readings spread over the days left. You still finish ${fmtS(plan.end)}.`);if(angelOn())angelSay({msg:'All spread out. A little each day and you’ll still finish on time!',kind:'strength'});
+  rebalance(plan,Math.max(t,plan.s.start),plan.end);persist(plan);renderTracker();toast(`Open readings spread over the days left. You still finish ${fmtS(plan.end)}.`);if(angelOn())angelSay({msg:'All spread out. A little each day and you’ll still finish on time!',kind:'strength'});
 }
 function link(r){const v=plan.s.ver;if(VERS_DE.some(x=>x[0]===v)){const s=r.slice(2,5);return `https://www.bibleserver.com/${encodeURIComponent(v)}/${encodeURIComponent(BOOKS_DE[s[0]].replace('. ','.').replace('Psalmen','Psalm'))}${s[1]}${s[2]>1?'%2C'+s[2]:''}`}return `https://www.biblegateway.com/passage/?search=${encodeURIComponent(readingLinkQuery(r))}&version=${encodeURIComponent(v)}`}
 function readHtml(pi,ri,noAsk){
@@ -913,12 +911,12 @@ function drawTimeline(S){
   {const tb=$('tlbar');tb.classList.toggle('still',tb.dataset.plan===plan.id);tb.dataset.plan=plan.id;tb.innerHTML=h}
   $('tlax').innerHTML=`<span>Start ${fmtS(x0)}</span><span>${S.dw?`Reading as far as ${fmtS(at)} in the plan`:''}</span><span>${S.curEnd>plan.end?`Planned ${fmtS(plan.end)} · now ${fmtS(S.curEnd)}`:`Finish ${fmtS(plan.end)}`}</span>`;
 }
-// ---------- daily manna: a gentle reading streak (named "lamp" in the code from its first version) ----------
-// Each day you read gathers manna. Days off in your plan and days you skipped on purpose don't count against you,
-// and neither do days you pushed back with "Restart from today" or "Spread over the days left". Any other missed reading day puts it out; you simply light it again.
+// ---------- daily manna: the reading streak (named "lamp" in the code from its first version) ----------
+// Each day you read gathers manna. Only the plan's chosen reading days count: days not in the plan are left out.
+// Any chosen reading day without a reading (also a skipped or pushed-back one) starts the streak again.
 function lampCalc(p=plan){
-  const t=T0(),R=new Set(),sk=new Set([...(p.skipped||[]),...(p.rest||[])]);for(const q of p.portions)for(const x of q.x)if(x)R.add(x);
-  const st=p.s.start,rest=d=>sk.has(d)||!dayWeight(p.s,d);let cur=0,best=0,kind={};
+  const t=T0(),R=new Set();for(const q of p.portions)for(const x of q.x)if(x)R.add(x);
+  const st=p.s.start,rest=d=>!dayWeight(p.s,d);let cur=0,best=0,kind={};
   for(let d=st;d<t;d++){if(R.has(d)){cur++;kind[d]='read'}else if(rest(d))kind[d]='rest';else{cur=0;kind[d]='miss'}best=Math.max(best,cur)}
   if(R.has(t)){cur++;kind[t]='read'}else kind[t]=rest(t)?'rest':'open';best=Math.max(best,cur);
   return {cur,best,kind,t}
@@ -941,7 +939,7 @@ function lampHtml(){
   return `<div class="lamp"><div class="lpic">${lampSvg(L.cur)}</div><div class="ltx"><p class="lk">${esc(T('Daily manna'))}</p>`+
    `<h3>${L.cur?esc(T(`${L.cur}-day reading streak`)):esc(T(out?'Gather your manna again today':'Gather today’s manna'))}</h3>`+
    `<p class="small">${out?esc(T('“His compassions fail not. They are new every morning.” Lamentations 3:22–23')):esc(T('“Man does not live on bread alone, but on every word that comes from the mouth of the LORD.” Deuteronomy 8:3'))}</p>`+
-   `<div class="lweek">${wk}</div><p class="small lnote">${L.best?`<span>${esc(T(L.best===1?'Best: 1 day':`Best: ${L.best} days`))}</span> · `:''}<span>${esc(T('Days off and skipped days don’t break it.'))}</span></p></div></div>`;
+   `<div class="lweek">${wk}</div>${L.best>L.cur?`<p class="small lnote">${esc(T(L.best===1?'Best: 1 day':`Best: ${L.best} days`))}</p>`:''}</div></div>`;
 }
 // ---------- today: the reading for today comes first; the numbers come after ----------
 function todayStats(S){
