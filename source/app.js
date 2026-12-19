@@ -901,8 +901,8 @@ const SINAI=`<path d="M-38 -6L-8 -52L4 -40L12 -48L40 -6Z" fill="#9a7b62"/><path 
 const CAMP=`<path d="M-30 -6L-18 -28L-6 -6Z" fill="#d8c3a0"/><path d="M-18 -28L-14 -6H-22Z" fill="#8c6a4a"/><path d="M-18 -28v-4" stroke="#8c6a4a" stroke-width="1.6"/>
 <path d="M2 -6L13 -24L24 -6Z" fill="#cdb38c"/><path d="M13 -24L16 -6H10Z" fill="#7c5a3e"/>
 <path d="M27 -5h8" stroke="#7a4f2a" stroke-width="1.6" stroke-linecap="round"/><path d="M28 -6q3-9 6 0z" fill="#e78a3c"/><path d="M29.6 -6q1.4-4 2.8 0z" fill="#f3c955"/>`;
-// pillar of cloud that goes before you
-const PILLAR=`<path d="M-7 0Q-12 -20 -8 -40Q-14 -50 -6 -58Q-2 -66 6 -60Q14 -56 9 -46Q13 -22 8 0Z" fill="#ffffff" opacity=".55"/><path d="M-3 -10Q-5 -26 -2 -44" stroke="#ffffff" stroke-width="2" opacity=".5" fill="none" stroke-linecap="round"/>`;
+// the cloud that leads you (Exodus 13:21): a wide, low, puffy cloud floating just ahead of Moses
+const GUIDE=`<path d="M-22 0q-7 0-7-6.5q0-7 8-7.5q2-9 12-9q8 0 11.5 6.5q3-2.5 7-2.5q8 0 9 8q6 1 6 6q0 5-6 5Z" fill="#ffffff" opacity=".9"/><path d="M-20 0h38" stroke="#dbe7f3" stroke-width="2" stroke-linecap="round" opacity=".8"/>`;
 const JPATH='M24 196C110 196 120 120 200 120S300 168 380 132 470 52 576 48';
 let jRO=null;
 function pview(){return LS.get('brp.pview','jour')==='map'?'map':'jour'}
@@ -926,8 +926,8 @@ function drawJourney(S){
   const y=pt(f),LMS=[[.25,'Red Sea',SEA],[.5,'Mount Sinai',SINAI],[.75,'Camp in the wilderness',CAMP]];
   for(const [q,nm,art] of LMS){const p=pt(q),on=f+1e-9>=q;m+=`<g class="lm${on?' on':''}"><title>${esc(T(nm))} · ${q*100}% · ${esc(fmtS(mday(q)))}</title><g transform="translate(${p.x} ${p.y})">${art}</g></g>`}
   m+=`<g class="fin${f>=.999?' on':''}"><title>${esc(T('Canaan, the promised land'))}</title><g transform="translate(${z.x} ${z.y})">${CANAAN}</g></g>`;
-  // the pillar of cloud goes just ahead of you
-  if(f<.95){const c=pt(f+.045);m+=`<g class="pillar" transform="translate(${c.x} ${c.y})">${PILLAR}</g>`}
+  // the cloud goes before you, a little ahead and above the road
+  if(f<.95){const c=pt(f+.05);m+=`<g class="guide" transform="translate(${c.x} ${c.y-46})">${GUIDE}</g>`}
   m+=`<g class="you"><title>${esc(T('Moses with his staff: that’s you'))}</title><ellipse class="h" cx="${y.x}" cy="${y.y}" rx="16" ry="5"/><g transform="translate(${y.x} ${y.y+2}) scale(1.2)">${MOSES}</g><text class="tag" x="${y.x}" y="${y.y+(f<.07?-72:32)}" text-anchor="middle">${esc(T('You'))}</text></g>`;
   if(f<.999&&g>.03&&Math.abs(f-g)>.02){const p=pt(g);m+=`<g class="plan"><circle cx="${p.x}" cy="${p.y}" r="10"/><text class="tag" x="${p.x}" y="${p.y+(Math.abs(f-g)<.08?-72:32)}" text-anchor="middle">${esc(T('Target'))}</text></g>`}
   box.querySelector('#jMarks').innerHTML=m;

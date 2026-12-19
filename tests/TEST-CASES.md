@@ -515,7 +515,7 @@ All browser tests run on a fixed date (Monday 2 March 2026), never touch the rea
 | VR-05 | The site has a tab icon, phone icon and web app manifest, all served | Computer + phone |
 | VR-06 | Each reading order (Bible order, chronological, daily mix, M’Cheyne) shows its own small picture | Computer + phone |
 | VR-07 | The Bible map shows all 66 books, marks those outside the plan, the book being read, and finished books | Computer + phone |
-| VR-08 | The journey view shows you as Moses with his staff and the pillar of cloud, landmarks instead of numbered milestones (Red Sea, Mount Sinai, the camp) and Canaan at the finish, with no date labels; switching to Books is remembered after a reload | Computer + phone |
+| VR-08 | The journey view shows you as Moses with his staff with a cloud leading just ahead, landmarks instead of numbered milestones (Red Sea, Mount Sinai, the camp) and Canaan at the finish, with no date labels; switching to Books is remembered after a reload | Computer + phone |
 
 ## Reading streak (Daily manna)
 `tests/streak.spec.mjs` · the streak on Today, the top "reading streak" figure and the streak shared with groups/partners use one count
