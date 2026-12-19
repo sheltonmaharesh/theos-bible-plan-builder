@@ -19,13 +19,13 @@ test.describe('Today first', () => {
     expect(await page.evaluate(() => document.getElementById('progSec').nextElementSibling.id)).toBe('todaySec');
   });
 
-  test('UX-02 “Mark as read” ticks today’s reading, and the streak says “Best: 1 day” (not “1 days”)', async ({ page }) => {
+  test('UX-02 “Mark as read” ticks today’s reading, and the streak says “1-day reading streak”', async ({ page }) => {
     await createQuickPlan(page, 'Gospels in 30 days');
     await page.locator('#todayDone').click();
     await expect(page.locator('#todayBox .tdone')).toHaveText('All read for today. Well done!');
     await expect(page.locator('#todayBox .trd input[type=checkbox]').first()).toBeChecked();
-    await expect(page.locator('#todayBox .lnote')).toContainText('Best: 1 day ·');
-    await expect(page.locator('#todayBox .lnote')).not.toContainText('1 days');
+    await expect(page.locator('#todayBox .lamp h3')).toHaveText('1-day reading streak');
+    await expect(page.locator('#todayBox .lnote')).toHaveCount(0); // best = current, so no separate "Best" line
     await expect(page.locator('#todayBox .tstat')).toContainText('1 day');
   });
 

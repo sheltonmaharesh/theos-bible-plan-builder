@@ -273,7 +273,7 @@ All browser tests run on a fixed date (Monday 2 March 2026), never touch the rea
 | ID | What is checked | Runs on |
 |---|---|---|
 | UX-01 | The plan page opens with the plan and its progress on top, and today’s reading (with a “Read today’s Scripture” link) right below | Computer + phone |
-| UX-02 | “Mark as read” ticks today’s reading, and the streak says “Best: 1 day” (not “1 days”) | Computer + phone |
+| UX-02 | “Mark as read” ticks today’s reading, and the streak says “1-day reading streak” (no separate Best line while best = current) | Computer + phone |
 | UX-03 | Ask Theora sits once in today’s card, as a button, and opens about today’s reading | Computer + phone |
 | UX-04 | The % says what it measures (the plan’s text, by length) | Computer + phone |
 | UX-05 | The main tabs are Today, My plans, Progress, Together and Account, on one row with the name | Computer + phone |
