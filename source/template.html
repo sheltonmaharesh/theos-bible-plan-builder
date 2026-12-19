@@ -720,8 +720,8 @@ details.mo>summary .mbar i{display:block;height:100%;background:var(--gold)}
     <div class="wrap">
       <div class="bar">
         <h2><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>Your readings</h2>
-        <select id="view" aria-label="View"><option value="list">List</option><option value="cal">Calendar</option></select>
-        <select id="filter" aria-label="Show"><option value="all">All days</option><option value="up">From today on</option><option value="open">Not yet read</option></select>
+        <select id="view" aria-label="View"><option value="cal" selected>Calendar</option><option value="list">List</option></select>
+        <select id="filter" aria-label="Show"><option value="all">Whole plan</option><option value="up">Upcoming days</option><option value="open">Still to read</option></select>
         <select id="skipMode" aria-label="When I skip a day"><option value="push">Skip: push plan back</option><option value="keep">Skip: keep finish date</option></select>
       </div>
       <div id="list"></div>
@@ -1743,6 +1743,14 @@ details.mo>summary .mbar::after{content:"";position:absolute;inset:0;background:
 .advc h3{font-size:18px;margin:0 0 6px}
 .advc .hint{color:var(--mute);font-size:14px;margin:0 0 10px}
 .advc .styles{grid-template-columns:minmax(0,1fr)}
+
+.calprog{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;margin:12px 0 10px;font-size:15px}
+.calprog .mcount{font-variant-numeric:tabular-nums;white-space:nowrap}
+.calprog .mbar{position:relative;display:block;height:10px;border-radius:9px;overflow:hidden;background:color-mix(in srgb,var(--ok) 14%,var(--line))}
+.calprog .mbar i{display:block;height:100%;background:var(--ok);border-radius:9px;animation:barfill .9s cubic-bezier(.2,.7,.2,1) both}
+.calprog .mbar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(100% / var(--n,30) - 2px),var(--bg) 0 calc(100% / var(--n,30)));pointer-events:none}
+.calprog .mpct{font-weight:600;color:var(--ok);font-variant-numeric:tabular-nums}
+.calprog:has(.mbar[data-st=done]) .mpct::before{content:"✓ "}
 </style>
 </body>
 </html>

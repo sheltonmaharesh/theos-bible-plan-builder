@@ -58,7 +58,28 @@ test.describe('Plan page', () => {
     await expect(page.locator('#list')).toBeVisible();
   });
 
-  test('K-07 "Not yet read" hides finished days', async ({ page }) => {
+  test('K-06b a new visitor sees the calendar with a month progress bar, and it stays after a refresh', async ({ page }) => {
+    // undo the fixture's List preference (it runs first on the first load only)
+    await page.addInitScript(() => {
+      sessionStorage.setItem('calDefault', '1');
+      if (!sessionStorage.getItem('cleared')) { sessionStorage.setItem('cleared', '1'); localStorage.removeItem('brp.view'); }
+    });
+    await createQuickPlan(page, 'Gospels in 30 days');
+    await expect(page.locator('#view')).toHaveValue('cal');
+    await expect(page.locator('#calBox')).toBeVisible();
+    await expect(page.locator('#list')).toBeHidden();
+    await expect(page.locator('#calBox .calprog .mcount')).toHaveText(/^0 of \d+ days read$/);
+    await page.locator('#calBox input[data-day]').first().check();
+    await expect(page.locator('#calBox .calprog .mcount')).toHaveText(/^1 of \d+ days read$/);
+    await page.reload();
+    await expect(page.locator('#calBox')).toBeVisible();
+    await page.locator('#view').selectOption('list');
+    await page.reload();
+    await expect(page.locator('#view')).toHaveValue('list');
+    await expect(page.locator('#list')).toBeVisible();
+  });
+
+  test('K-07 "Still to read" hides finished days', async ({ page }) => {
     await createQuickPlan(page, 'Gospels in 30 days');
     await page.locator('#list input[data-p="0"]').first().check();
     await page.locator('#filter').selectOption('open');

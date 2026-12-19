@@ -186,7 +186,8 @@ All browser tests run on a fixed date (Monday 2 March 2026), never touch the rea
 | K-04 | Reading links open BibleGateway in a new tab | Computer + phone |
 | K-05 | Skip today moves the reading on by one day (push plan back) | Computer + phone |
 | K-06 | The list can be switched to a calendar and back | Computer + phone |
-| K-07 | "Not yet read" hides finished days | Computer + phone |
+| K-06b | A new visitor sees the calendar (with a month progress bar) by default; it stays after a refresh, and a List choice is remembered | Computer + phone |
+| K-07 | "Still to read" hides finished days | Computer + phone |
 | K-08 | Edit plan keeps ticked readings | Computer + phone |
 | K-09 | Cancel on Edit plan changes nothing | Computer + phone |
 | K-10 | Two plans can be kept and switched between | Computer + phone |
