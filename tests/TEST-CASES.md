@@ -285,6 +285,7 @@ All browser tests run on a fixed date (Monday 2 March 2026), never touch the rea
 | UX-11 | A message Theora starts herself folds away after a few seconds; one you open stays | Computer |
 | UX-12 | The app is called Theora everywhere: header, footer, tab title and public files | Computer + phone |
 | UX-13 | Today’s card and the More menu are in German, with no untranslated text | Computer + phone |
+| UX-14 | Each number shows once on the plan page: no timeline bar, no repeated % / streak / finish date cards, no % on the progress picture | Computer + phone |
 | LP-01 | The start page leads with “Start reading for free”; signing in is a small header button and the form is not on the first screen | Computer + phone |
 | LP-02 | “Start reading for free” opens the plan builder as a guest | Computer + phone |
 | LP-03 | The three plan doors (Whole Bible, New believers, Kids & families) start that plan straight away | Computer + phone |

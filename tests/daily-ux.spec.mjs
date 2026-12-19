@@ -26,7 +26,6 @@ test.describe('Today first', () => {
     await expect(page.locator('#todayBox .trd input[type=checkbox]').first()).toBeChecked();
     await expect(page.locator('#todayBox .lamp h3')).toHaveText('1-day reading streak');
     await expect(page.locator('#todayBox .lnote')).toHaveCount(0); // best = current, so no separate "Best" line
-    await expect(page.locator('#todayBox .tstat')).toContainText('1 day');
   });
 
   test('UX-03 Ask Theora sits once in today’s card, as a button', async ({ page }) => {
@@ -35,6 +34,20 @@ test.describe('Today first', () => {
     await page.locator('#todayAsk').click();
     await expect(page.locator('#qaBox')).toBeVisible();
     await expect(page.locator('#qaAbout')).toContainText('Matthew 1');
+  });
+
+  test('UX-14 each number shows once on the plan page: % read, finish date and streak are not repeated', async ({ page }) => {
+    await createQuickPlan(page, 'Gospels in 30 days');
+    await page.locator('#todayDone').click();
+    await expect(page.locator('#todayBox .lamp h3')).toHaveText('1-day reading streak');
+    await expect(page.locator('#tlbar, #tlax, #todayBox .tstat')).toHaveCount(0); // old timeline bar and today's number cards
+    await expect(page.locator('#tFigs')).not.toContainText('streak');
+    await expect(page.locator('#pjour .jstats')).not.toContainText('You’ve read');
+    await expect(page.locator('#pjour .jstats')).toContainText('Target for today');
+    const pct = (await page.locator('#tPct').textContent()).trim();
+    // the % read appears once (the Journey's own "Target for today" % is a different number that can match on day 1)
+    const text = await page.locator('#tracker').evaluate(el => { const c = el.cloneNode(true); c.querySelectorAll('.jstats').forEach(j => j.remove()); return c.innerText || c.textContent; });
+    expect(text.split(pct).length - 1).toBe(1);
   });
 
   test('UX-04 the % says what it measures', async ({ page }) => {

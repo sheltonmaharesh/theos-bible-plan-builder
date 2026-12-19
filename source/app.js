@@ -853,8 +853,8 @@ function renderHero(){
   const fin=[fmtS(S.curEnd),S.curEnd>plan.end?`finish now · ${S.curEnd-plan.end} day${S.curEnd-plan.end>1?'s':''} after the planned ${fmtS(plan.end)}`:'finish date'];
   if(S.proj&&S.late)fin[1]+=` · at your pace, ${fmtS(S.proj)}`;
   const left=(S.tw-S.dw)/s.wpm/60;
-  const FI=['cal','flag','target','flame'];$('tFigs').innerHTML=[S.t<s.start?[`${num(plan.portions.length)} days`,'of readings in this plan']:[`Day ${num(Math.min(S.dayNo,plan.portions.length))} of ${num(plan.portions.length)}`,'reading days'],status,fin,[S.st?`${S.st} day${S.st>1?'s':''}`:`${left<1?Math.round(left*60)+' min':num(left)+' h'}`,S.st?'reading streak':'of reading left']].map(([b,sp,c],i)=>`<div class="${c||''}"><b>${b}</b><span>${ic(i===3&&!S.st?'clock':FI[i])} ${sp}</span></div>`).join('');
-  drawMap();drawJourney(S);drawTimeline(S);
+  const FI=['cal','flag','target','clock'];$('tFigs').innerHTML=[S.t<s.start?[`${num(plan.portions.length)} days`,'of readings in this plan']:[`Day ${num(Math.min(S.dayNo,plan.portions.length))} of ${num(plan.portions.length)}`,'reading days'],status,fin,[`${left<1?Math.round(left*60)+' min':num(left)+' h'}`,'of reading left']].map(([b,sp,c],i)=>`<div class="${c||''}"><b>${b}</b><span>${ic(FI[i])} ${sp}</span></div>`).join('');
+  drawMap();drawJourney(S);
 }
 // ---------- the journey: a winding road from start to finish, with you and the plan on it ----------
 // Moses walking with his staff; feet at (0,0), about 50 tall
@@ -914,10 +914,9 @@ function drawJourney(S){
   // the planned day for each milestone (25, 50, 75%)
   const mday=q=>{let c=0;for(const p of plan.portions){c+=pw(p);if(c>=q*tw-1e-6)return p.d}return plan.end};
   const still=box.dataset.plan===plan.id;box.classList.toggle('still',still);box.dataset.plan=plan.id;
-  const diff=Math.round((f-g)*100),chip=f>=.999?'':S.late?`<span class="jchip late">${esc(T('Behind'))}</span>`:`<span class="jchip ok">${esc(T(diff>0?'Ahead':'On track'))}</span>`;
   const W=Math.round(Math.max(330,Math.min(600,box.clientWidth||600))),sx=W/600,ns=' vector-effect="non-scaling-stroke"';
   box.innerHTML=`<svg viewBox="0 0 ${W} 236" role="img" aria-label="${esc(T('Your journey'))}"><g transform="scale(${sx} 1)"><path class="hill"${ns} d="M0 236V170C80 120 150 150 230 110S380 40 460 70 560 60 600 40V236z"/><path class="road"${ns} d="${JPATH}"/><path class="jlane"${ns} d="${JPATH}"/><path class="done"${ns} id="jDone" d="${JPATH}" style="stroke-dasharray:0 9999"/></g><g id="jMarks"></g></svg>`+
-    `<div class="jstats"><div class="y"><span>${esc(T('You’ve read'))}${chip}</span><b>${Math.round(f*100)}%</b><em><i style="width:${(f*100).toFixed(1)}%"></i></em></div><div><span>${esc(T('Target for today'))}</span><b>${Math.round(g*100)}%</b><em><i style="width:${(g*100).toFixed(1)}%"></i></em></div></div>`;
+    `<div class="jstats"><div><span>${esc(T('Target for today'))}</span><b>${Math.round(g*100)}%</b><em><i style="width:${(g*100).toFixed(1)}%"></i></em></div></div>`;
   const path=box.querySelector('.road'),L=path.getTotalLength(),pt=q=>{const p=path.getPointAtLength(L*Math.max(0,Math.min(1,q)));return {x:p.x*sx,y:p.y}};
   // the gold line's length in screen units (the road is drawn with non-scaling strokes, so dashes are measured on screen, not in path units)
   let Ls=0;{let o=pt(0);for(let i=1;i<=160;i++){const q=pt(i/160);Ls+=Math.hypot(q.x-o.x,q.y-o.y);o=q}}Ls*=(box.querySelector('svg').getBoundingClientRect().width||W)/W;const dash=`${(f*Ls).toFixed(1)} 99999`;if(still)$('jDone').style.strokeDasharray=dash;
@@ -952,17 +951,6 @@ function drawMap(){
     part('Old Testament',0,39)+part('New Testament',39,66)+
     `<div class="lg"><span><i class="l1"></i>${esc(T('Finished'))}</span><span><i class="l2"></i>${esc(T('Being read'))}</span><span><i class="l3"></i>${esc(T('Not in this plan'))}</span></div>`;
 }
-function drawTimeline(S){
-  const x0=plan.s.start,x1=Math.max(plan.end,S.curEnd,S.t)+1,P=d=>Math.max(0,Math.min(100,(d-x0)/(x1-x0)*100));
-  // where the reader is: date in the plan's own schedule that matches words read
-  let at=x0;for(let i=0;i<plan.pc.length;i+=2){if(plan.pc[i+1]<=S.dw)at=plan.pc[i]+1;else break}
-  let h=`<i class="el" style="width:${P(S.t+1)}%"></i><i class="dn" style="width:${P(at)}%"></i>`;
-  if(S.curEnd>plan.end)h+=`<i class="ext" style="left:${P(plan.end+1)}%;width:${P(S.curEnd+1)-P(plan.end+1)}%"></i>`;
-  for(const d of plan.skipped)h+=`<i class="sk" style="left:${P(d)}%"></i>`;
-  if(S.t>=x0&&S.t<x1)h+=`<i class="nowm" style="left:${P(S.t)}%"></i>`;
-  {const tb=$('tlbar');tb.classList.toggle('still',tb.dataset.plan===plan.id);tb.dataset.plan=plan.id;tb.innerHTML=h}
-  $('tlax').innerHTML=`<span>Start ${fmtS(x0)}</span><span>${S.dw?`Reading as far as ${fmtS(at)} in the plan`:''}</span><span>${S.curEnd>plan.end?`Planned ${fmtS(plan.end)} · now ${fmtS(S.curEnd)}`:`Finish ${fmtS(plan.end)}`}</span>`;
-}
 // ---------- daily manna: the reading streak (named "lamp" in the code from its first version) ----------
 // Each day you read gathers manna. Only the plan's chosen reading days count: days not in the plan are left out.
 // Any chosen reading day without a reading (also a skipped or pushed-back one) starts the streak again.
@@ -994,12 +982,6 @@ function lampHtml(){
    `<div class="lweek">${wk}</div>${L.best>L.cur?`<p class="small lnote">${esc(T(L.best===1?'Best: 1 day':`Best: ${L.best} days`))}</p>`:''}</div></div>`;
 }
 // ---------- today: the reading for today comes first; the numbers come after ----------
-function todayStats(S){
-  const pct=S.tw?S.dw/S.tw*100:0,L=lampCalc();
-  return `<div class="tstat"><button type="button" class="tsi" data-nav="progress"><b>${pct>0&&pct<1?'&lt;1':Math.round(pct)}%</b><span>${esc(T('of the plan read'))}</span></button>`+
-   `<button type="button" class="tsi" data-nav="progress"><b>${esc(T(L.cur===1?'1 day':`${L.cur} days`))}</b><span>${esc(T('reading streak'))}</span></button>`+
-   `<button type="button" class="tsi" data-nav="progress"><b>${esc(fmtS(Math.max(plan.end,S.curEnd)))}</b><span>${esc(T('finish date'))}</span></button></div>`;
-}
 function renderToday(){
   const S=stats(),t=S.t,P=plan.portions,box=$('todayBox'),N=P.length;
   const idx=P.map((p,i)=>i).filter(i=>P[i].d===t);
@@ -1018,7 +1000,7 @@ function renderToday(){
   if(S.late)h+=`<div class="notice"><p style="margin:0 0 10px"><b>${S.lateR} reading${S.lateR>1?'s':''}</b> from earlier days ${S.lateR>1?'are':'is'} still open.</p><div class="acts"><button class="btn" id="restartBtn">${ic('sun')}Restart from today</button>${plan.end>=t?`<button class="btn" id="spreadBtn">${ic('route')}Spread over the days left</button>`:''}<button class="btn" id="showOpen">${ic('list')}Show them</button></div></div>`;
   const skippable=idx.filter(i=>!done(P[i]));
   h+=`<div class="spd">`+(skippable.length?`<button type="button" class="linkbtn" data-skip="${skippable[0]}">${ic('flag')}${esc(T('Skip today'))}</button>`:'<span></span>')+`<label>Reading speed <select class="inp" id="planWpm">${wpmOpts(plan.s.wpm)}</select></label><button type="button" class="linkbtn" id="speedTestP">${ic('clock')}Test my speed</button></div>`;
-  h+='</div><div class="tside">'+todayStats(S)+lampHtml()+'</div>';box.innerHTML=h;
+  h+='</div><div class="tside">'+lampHtml()+'</div>';box.innerHTML=h;
 }
 function monthKey(dn){const [y,m]=ymd(dn);return y*12+m}
 function listItems(){
@@ -1358,9 +1340,9 @@ function msList(b,frac){let prev=0,nxt=false;return `<ul class="bmsl">${b.ms.map
 function renderBuild(){const box=$('buildBox');if(!box||!plan)return;applyProg();if(progMode()==='off')return;if(bFly){bAgain=true;return}
   const k=buildKind(),b=BUILDS[k],frac=buildFrac(),n=Math.floor(frac*b.N+1e-9),key='brp.built2.'+plan.id+'.'+k,seen=LS.get(key,null);
   const pending=seen!=null&&frac>seen+1e-9,fly=pending&&flyOK();if(!fly)LS.set(key,frac);
-  const nx=b.ms.find(m=>frac+1e-9<m[0]),pct=Math.round(frac*100);
+  const nx=b.ms.find(m=>frac+1e-9<m[0]);
   box.innerHTML=`<div class="bpic">${buildSvg(k,frac,pending?seen:null,fly)}</div><div class="binfo"><p class="bk">${esc(T('Your progress picture'))}</p><h2>${esc(T(b.title))}</h2><p class="bref">${esc(bref(b.ref))}</p>`+
-   `<p class="bnum"><b>${pct}%</b><span>${esc(T(`${n} of ${b.N} ${b.unit}`))}</span></p>`+
+   `<p class="bnum"><span>${esc(T(`${n} of ${b.N} ${b.unit}`))}</span></p>`+
    `<p class="bnext">${nx?esc(T(`Next: ${nx[1]} at ${Math.round(nx[0]*100)}%`)):esc(T('Finished! “Well done, good and faithful servant.” Matthew 25:21'))}</p>`+
    msList(b,frac)+
    `<label class="bsel"><span>${esc(T('Picture'))}</span><select id="buildPick">${['auto',...BUILD_ORDER].map(x=>`<option value="${x}"${(BUILDS[plan.build]?plan.build:'auto')===x?' selected':''}>${esc(T(x==='auto'?'Match my plan':BUILDS[x].title))}</option>`).join('')}</select></label></div>`;
