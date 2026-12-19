@@ -85,7 +85,9 @@ test.describe('Look of the plan page', () => {
     await expect(page.locator('#pjour .fin')).toHaveCount(1);
     await expect(page.locator('#pjour .lm')).toHaveCount(3);
     await expect(page.locator('#pjour .lm.on')).toHaveCount(1);
-    await expect(page.locator('#pjour .pillar')).toHaveCount(1);
+    // the cloud that leads you is a wide, low cloud, not a tall pillar
+    await expect(page.locator('#pjour .guide')).toHaveCount(1);
+    await expect(page.locator('#pjour .pillar')).toHaveCount(0);
     await expect(page.locator('#pjour svg text')).toHaveText(['You']);
     await page.locator('[data-pv-tab=map]').click();
     await expect(page.locator('#bmap')).toBeVisible();
