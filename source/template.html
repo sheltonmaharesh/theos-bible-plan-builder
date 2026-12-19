@@ -582,16 +582,6 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--ox);flex:none;mar
 .figs .warn b{color:#ffb39e}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--onox);margin-top:6px}
 .legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
-.tl{margin-top:26px}
-.tlbar{position:relative;height:16px;border-radius:999px;background:#ffffff22;overflow:hidden}
-.tlbar i{position:absolute;top:0;bottom:0;left:0}
-.tlbar .el{background:#ffffff30}
-.tlbar .dn{background:var(--gold)}
-.tlbar .sk{width:2px;background:#ffb39e}
-.tlbar .ext{background:repeating-linear-gradient(45deg,#ffb39e66 0 6px,transparent 6px 12px)}
-.tlbar .nowm{width:3px;background:#fff}
-.tlax{display:flex;justify-content:space-between;font-size:13px;color:var(--onox);margin-top:6px;gap:8px}
-@media(max-width:600px){.tlax span:nth-child(2){display:none}}
 </style>
 <main id="tracker" hidden>
   <section class="th band" id="progSec">
@@ -611,10 +601,6 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--ox);flex:none;mar
           <div class="bmap" id="bmap" hidden></div>
         </div>
       </div>
-    </div>
-    <div class="wrap tl">
-      <div class="tlbar" id="tlbar"></div>
-      <div class="tlax" id="tlax"></div>
     </div>
   </section>
 
@@ -702,7 +688,7 @@ details.mo>summary .mbar i{display:block;height:100%;background:var(--gold)}
 .binfo h2{font-size:clamp(24px,2.6vw,30px);margin:0}
 .binfo .bk{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--gink);margin:0 0 4px}
 .binfo .bref{color:var(--mute);font-size:14px;margin:2px 0 10px}
-.bnum{display:flex;align-items:baseline;gap:10px;margin:0}.bnum b{font-family:var(--serif);font-size:34px;line-height:1}.bnum span{color:var(--mute);font-size:14px}
+.bnum{margin:0}.bnum span{color:var(--mute);font-size:15px}
 .bnext{font-size:14.5px;margin:6px 0 12px}
 .bmsl{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
 .bmsl li{display:flex;gap:10px;align-items:center}
@@ -856,8 +842,6 @@ details.mo>summary .mbar i{display:block;height:100%;background:var(--gold)}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px;margin-top:4px}
 .tcard{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
 .tc-h{display:flex;align-items:center;justify-content:space-between;gap:10px}.tc-h b{font-family:var(--serif);font-size:21px}
-.tstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.tstats span{display:block;font-size:13px;color:var(--mute)}.tstats b{font-family:var(--serif);font-size:20px}
 .tcard .pb{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.tcard .pb i{display:block;height:100%;background:var(--gold)}
 .wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .wk i{font-style:normal;text-align:center;font-size:12px;padding:5px 0;border-radius:6px;background:var(--line);color:var(--mute)}
@@ -1006,7 +990,7 @@ h2.sec{font-size:24px;margin:30px 0 6px}
       <div><b><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>Fits your week</b><span>Choose your reading days, lighter or heavier weekends, and see how many minutes each day takes before you start.</span></div>
       <div><b><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg>Gentle encouragement</b><span>Theora, a friendly angel, shares one of 50 Bible verses, cheers when you finish, and encourages you after a missed day.</span></div>
       <div><b><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Kids and preteens</b><span>Story plans with child-friendly titles and a “talk about it” question each day, plus Jesus stories, Luke & Acts, and Proverbs.</span></div>
-      <div><b><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg>See your progress</b><span>A progress chart, a timeline to your finish date, your reading streak and a calendar view.</span></div>
+      <div><b><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg>See your progress</b><span>A journey to your finish line, a map of the books you’ve read, your reading streak and a calendar view.</span></div>
       <div><b><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>Print it</b><span>Print your plan or save it as a PDF with a box to tick for every reading, for the fridge or your Bible.</span></div>
       <div><b><svg class="ic" aria-hidden="true"><use href="#i-palette"/></svg>Make it yours</b><span>Light, dark or automatic, and 18 colour themes, from Snow and Christmas to Rainbow for kids.</span></div>
       <div><b><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>Free and private</b><span>No ads. Your plans are stored securely in the EU, you can download them any time, and you can delete your account yourself.</span></div>
@@ -1622,10 +1606,6 @@ h1,h2,h3,.figs b,.bnum b,.sitefoot .fbrand,.brand,.byo .pt b,.lh h4,.pc .pt b,.h
 
 /* progress bars: a little thicker, a marker where you are, and they fill in when a page opens */
 @keyframes barfill{from{width:0}}
-.tlbar{height:18px}
-.tlbar .dn{border-radius:999px;animation:barfill 1s cubic-bezier(.2,.7,.2,1) both}
-.tlbar .dn::after{content:"";position:absolute;right:3px;top:3px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004}
-.tlbar .el{border-radius:999px}
 details.mo>summary .mbar{position:relative;height:10px}
 details.mo>summary .mbar i{animation:barfill .9s cubic-bezier(.2,.7,.2,1) both}
 details.mo>summary .mbar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(100% / var(--n,30) - 2px),var(--bg) 0 calc(100% / var(--n,30)));pointer-events:none}
@@ -1677,16 +1657,12 @@ details.mo>summary .mbar::after{content:"";position:absolute;inset:0;background:
 .pjour .tag{font:700 12px Inter,system-ui,sans-serif}
 .pjour .you .tag{fill:var(--gold)}.pjour .plan .tag{fill:#fff}
 @keyframes jpulse{0%{transform:scale(.6);opacity:1}80%,100%{transform:scale(1.9);opacity:0}}
-.jstats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.jstats{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:8px}
 .jstats div{background:#ffffff12;border-radius:12px;padding:10px 12px}
 .jstats div>span{display:block;font-size:13px;color:var(--onox)}
 .jstats b{display:block;font-size:20px;margin:2px 0 6px}
-.jstats .y b{color:var(--gold)}
 .jstats em{display:block;height:6px;border-radius:9px;background:#ffffff22;overflow:hidden}
 .jstats em i{display:block;height:100%;border-radius:9px;background:#fff;animation:barfill 1s cubic-bezier(.2,.7,.2,1) both}
-.jstats .y em i{background:var(--gold)}
-.jchip{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;vertical-align:2px}
-.jchip.ok{background:#4fd18a33;color:#8df0b6}.jchip.late{background:#ff9e8033;color:#ffc2ae}
 .pjour.still .done{transition:none}.pjour.still .jstats em i{animation:none}
 </style>
 <style id="ux">
@@ -1706,7 +1682,6 @@ details.mo>summary .mbar::after{content:"";position:absolute;inset:0;background:
 .tday{padding-block:clamp(18px,3vw,32px) clamp(20px,3vw,36px)}
 .today{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:16px 24px;align-items:start}
 @media(max-width:860px){.today{grid-template-columns:minmax(0,1fr)}}
-.tside{display:grid;gap:16px;align-content:start}
 .tcard{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:18px;padding:clamp(16px,2.6vw,26px);box-shadow:0 10px 30px #00000010}
 .tcard .tk{display:flex;align-items:center;gap:8px;margin:0;font-weight:600;font-size:15px;color:var(--gink)}
 .tcard .tk .ic{width:18px;height:18px}
@@ -1720,13 +1695,7 @@ details.mo>summary .mbar::after{content:"";position:absolute;inset:0;background:
 .tdone{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;background:var(--ok-s,#1b7f4826);color:var(--ok,#1b7f48);font-weight:600}
 .tcard .notice{margin-top:16px}
 .tcard .spd{border-top:1px solid var(--line);padding-top:12px;margin-top:16px;font-size:14px}
-.tstat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.tsi{display:grid;gap:2px;text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
-.tsi:hover{border-color:var(--gink)}
-.tsi b{font-size:22px;line-height:1.15;font-variant-numeric:tabular-nums}
-.tsi span{font-size:13px;color:var(--mute)}
 .today .lamp{grid-column:auto;margin-top:0}
-@media(max-width:520px){.tsi{padding:10px}.tsi b{font-size:18px}}
 /* start page: lead with reading for free; sign-in is a small header button and its own section further down */
 .topsign{order:3;display:inline-flex;align-items:center;min-height:36px;padding:0 16px;border:0;border-radius:999px;background:#fff;color:var(--ox);font:inherit;font-weight:650;font-size:14px;cursor:pointer}
 .topsign:hover{background:color-mix(in srgb,#fff 88%,var(--gold))}.topsign[hidden]{display:none}

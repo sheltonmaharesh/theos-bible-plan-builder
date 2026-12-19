@@ -1,4 +1,4 @@
-// The reading streak ("Daily manna" on Today, the top "reading streak" figure and the streak shared with groups/partners).
+// The reading streak ("Daily manna" on Today, its only place on the plan page, and the streak shared with groups/partners).
 // All tests run on Wednesday 20 Jan 2027, with a plan that started four weeks earlier.
 import { test, expect, createQuickPlan } from './fixtures.mjs';
 
@@ -19,7 +19,6 @@ async function setUp(page, { ticked = [], dow = ALL, skipped = [], rest = [] }) 
   await expect(page.locator('.lamp')).toBeVisible();
 }
 const lamp = page => page.locator('.lamp h3');
-const figure = page => page.locator('#tFigs > div').nth(3);
 
 test.describe('Reading streak', () => {
   test.beforeEach(async ({ page }) => {
@@ -30,7 +29,6 @@ test.describe('Reading streak', () => {
   test('ST-01 days in a row count, and today stays open until it is over', async ({ page }) => {
     await setUp(page, { ticked: [1, 2, 3, 4, 5] });
     await expect(lamp(page)).toHaveText('5-day reading streak');
-    await expect(figure(page)).toContainText('5 days');
     await expect(page.locator('.lweek .ld')).toHaveCount(7);
     await expect(page.locator('.lweek .ld').last()).toHaveClass(/open/);
   });
@@ -38,7 +36,6 @@ test.describe('Reading streak', () => {
   test('ST-02 days off don\'t break the streak, and Daily manna shows one slot per reading day', async ({ page }) => {
     await setUp(page, { ticked: [1, 2, 5, 6, 7, 8, 9], dow: WEEKDAYS });
     await expect(lamp(page)).toHaveText('7-day reading streak');
-    await expect(figure(page)).toContainText('7 days');
     await expect(page.locator('.lweek .ld')).toHaveCount(5);
     await expect(page.locator('.lweek .ld b')).toHaveText(['Th', 'Fr', 'Mo', 'Tu', 'We']);
   });
@@ -46,7 +43,6 @@ test.describe('Reading streak', () => {
   test('ST-03 a missed reading day starts the streak again (no grace day)', async ({ page }) => {
     await setUp(page, { ticked: [0, 1, 3, 4, 5] });
     await expect(lamp(page)).toHaveText('2-day reading streak');
-    await expect(figure(page)).toContainText('2 days');
     await expect(page.locator('.lweek .ld.miss')).toHaveCount(2); // 2 days ago and 6 days ago
     await expect(page.locator('.lweek .ld.grace')).toHaveCount(0);
     await expect(page.locator('.lnote')).toContainText('Best: 3 days');
@@ -55,7 +51,6 @@ test.describe('Reading streak', () => {
   test('ST-04 a skipped day starts the streak again, and the best streak shows only when higher', async ({ page }) => {
     await setUp(page, { ticked: [0, 1, 3, 4, 5], skipped: [2] });
     await expect(lamp(page)).toHaveText('2-day reading streak');
-    await expect(figure(page)).toContainText('2 days');
     await expect(page.locator('.lnote')).toHaveText('Best: 3 days');
     await setUp(page, { ticked: [0, 1, 2] });
     await expect(page.locator('.lnote')).toHaveCount(0);
@@ -82,6 +77,5 @@ test.describe('Reading streak', () => {
   test('ST-06 several readings on one day count as one day', async ({ page }) => {
     await setUp(page, { ticked: [0, 0, 0] });
     await expect(lamp(page)).toHaveText('1-day reading streak');
-    await expect(figure(page)).toContainText('1 day');
   });
 });
