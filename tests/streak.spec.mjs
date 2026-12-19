@@ -52,20 +52,20 @@ test.describe('Reading streak', () => {
     await expect(page.locator('.lnote')).toContainText('Best: 3 days');
   });
 
-  test('ST-04 a skipped day doesn\'t break the streak', async ({ page }) => {
+  test('ST-04 a skipped day starts the streak again, and the best streak shows only when higher', async ({ page }) => {
     await setUp(page, { ticked: [0, 1, 3, 4, 5], skipped: [2] });
-    await expect(lamp(page)).toHaveText('5-day reading streak');
-    await expect(figure(page)).toContainText('5 days');
+    await expect(lamp(page)).toHaveText('2-day reading streak');
+    await expect(figure(page)).toContainText('2 days');
+    await expect(page.locator('.lnote')).toHaveText('Best: 3 days');
+    await setUp(page, { ticked: [0, 1, 2] });
+    await expect(page.locator('.lnote')).toHaveCount(0);
   });
 
-  test('ST-05 "Restart from today" turns the missed days into rest days', async ({ page }) => {
+  test('ST-05 "Restart from today" moves the readings but doesn\'t save the streak', async ({ page }) => {
     await setUp(page, { ticked: [3, 4, 5] });
-    await expect(page.locator('.lamp h3')).toHaveText('Gather your manna again today');
+    await expect(lamp(page)).toHaveText('Gather your manna again today');
     await page.locator('#restartBtn').click();
-    await expect(lamp(page)).toHaveText('3-day reading streak');
-    const rest = await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('brp.plans')))[0].rest);
-    const t = Math.floor(Date.UTC(2027, 0, 20) / 864e5);
-    expect(rest).toEqual(expect.arrayContaining([t - 1, t - 2]));
+    await expect(lamp(page)).toHaveText('Gather your manna again today');
   });
 
   test('ST-07 the basket fills with manna as the streak grows', async ({ page }) => {

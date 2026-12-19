@@ -79,7 +79,7 @@ Sign-in is Supabase Auth (email and password). Names, language, theme and other 
 | Feature | How it works | Code | Tests |
 |---|---|---|---|
 | Theora the angel | Floats in the corner with 50 verses; greets once a day, cheers when today is done, is sad but encouraging after a skip. Tap for another verse; “Hide Theora” leaves a small halo to bring her back; also a switch on Account. | `app.js` `angelSay`, `angelDaily` | X-07 |
-| Daily manna | Streak of reading days in a row (days off, skipped and pushed-back days don’t break it), basket of manna that fills up, best streak. | `app.js` `lampHtml` | ST-01 to ST-07 |
+| Daily manna | Streak of reading days in a row (only the plan’s chosen days count; a skipped or missed day starts it again), basket of manna that fills up, best streak. | `app.js` `lampHtml` | ST-01 to ST-07 |
 | Progress pictures | Nehemiah’s wall, Noah’s ark, the tree by the water, the house on the rock; Theora carries each new piece in. Setting: animated, still or hidden. | `builds.js`, `app.js` `renderBuild`, `setProg` | X-08 |
 | Group temple | The group page builds a temple of living stones from the group’s overall progress. | `builds.js`, `app.js` `renderGroupBuild` | none yet |
 
