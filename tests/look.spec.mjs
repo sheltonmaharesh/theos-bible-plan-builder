@@ -80,11 +80,13 @@ test.describe('Look of the plan page', () => {
     await readShare(page, 0.3);
     await expect(page.locator('#pjour')).toBeVisible();
     await expect(page.locator('#pjour .you')).toHaveCount(1);
-    // you walk as Moses with his staff, towards Canaan, the promised land
+    // you walk as Moses with his staff past the Red Sea, Mount Sinai and the camp, towards Canaan; no date labels on the picture
     await expect(page.locator('#pjour .you .moses')).toHaveCount(1);
     await expect(page.locator('#pjour .fin')).toHaveCount(1);
-    await expect(page.locator('#pjour .ms circle')).toHaveCount(3);
-    await expect(page.locator('#pjour .ms.on circle')).toHaveCount(1);
+    await expect(page.locator('#pjour .lm')).toHaveCount(3);
+    await expect(page.locator('#pjour .lm.on')).toHaveCount(1);
+    await expect(page.locator('#pjour .pillar')).toHaveCount(1);
+    await expect(page.locator('#pjour svg text')).toHaveText(['You']);
     await page.locator('[data-pv-tab=map]').click();
     await expect(page.locator('#bmap')).toBeVisible();
     await expect(page.locator('#pjour')).toBeHidden();
