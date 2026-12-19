@@ -3620,51 +3620,38 @@ function renderHero(){
 }
 // ---------- the journey: a winding road from start to finish, with you and the plan on it ----------
 // Moses walking with his staff; feet at (0,0), about 50 tall
-const MOSES=`<g class="moses"><ellipse cx="0" cy="0" rx="13" ry="3.2" fill="#00000038"/>
-<path d="M12 2L13 -46" stroke="#7a4f2a" stroke-width="2.6" stroke-linecap="round"/>
-<path d="M13 -46q1-7-4.5-7.5q-4.5 0-4.5 4.5" fill="none" stroke="#7a4f2a" stroke-width="2.6" stroke-linecap="round"/>
-<path d="M-4 -1.5h5M3 -1.5h5" stroke="#5a3a22" stroke-width="3" stroke-linecap="round"/>
-<path d="M-8 -1L-6 -27Q0 -31 6 -27L9 -1Z" fill="#c98a4b"/>
-<path d="M-8 -1L-6 -27Q-3 -29.5 0 -29.5L-2 -1Z" fill="#8c5a34"/>
-<path d="M-6.5 -16L7.5 -15.5" stroke="#e0ad2a" stroke-width="2"/>
-<path d="M3 -24Q8 -20 12 -19" fill="none" stroke="#c98a4b" stroke-width="4.2" stroke-linecap="round"/>
-<circle cx="12.4" cy="-19" r="2.3" fill="#d9a273"/>
-<circle cx="0.5" cy="-34" r="5.6" fill="#d9a273"/>
-<path d="M-4.5 -32Q-3 -21 1 -21Q5.5 -22 6 -32Q3.5 -30 1 -30.2Q-2 -30 -4.5 -32Z" fill="#eeeae2"/><circle cx="3.2" cy="-34.6" r=".95" fill="#3a2414"/><path d="M1.4 -36.6h3" stroke="#eeeae2" stroke-width="1"/>
-<path d="M-6.8 -31.5Q-7.5 -41.5 0.5 -41.5Q8.5 -41.5 7.6 -33L6.4 -34.5Q5.2 -38.3 0.5 -38.3Q-4.5 -38.3 -4.8 -34L-6 -24Z" fill="#f2ead8"/>
-<path d="M-5.8 -37.6Q0.5 -40.6 7 -37.4" fill="none" stroke="#8c5a34" stroke-width="1.4"/></g>`;
+const MOSES=`<g class="moses"><ellipse cx="1" cy="0" rx="12" ry="2.4" fill="#000" opacity=".22"/>
+<path d="M12.6 1.2L11.6 -49" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"/><circle cx="11.6" cy="-49.4" r="1.8" fill="var(--gold)"/>
+<path fill="#d8cfbf" d="M-3.4 -43.4C-7.6 -40 -8.4 -32 -7 -27C-9 -18 -11.6 -8 -12.6 0H-7C-6.4 -10 -5.4 -22 -3 -35Z"/>
+<path fill="#f4efe6" d="M-3 -35.4C1.6 -36.6 5 -34.6 6.2 -31.2L8 -21C9 -13 10.6 -6 12 0H1L-2 -3.4L-5.4 0H-9.4C-8.6 -9 -7.4 -20 -5.6 -29C-5.2 -32.4 -4.6 -34.6 -3 -35.4Z"/>
+<circle cx="0.6" cy="-40.2" r="4.9" fill="#f4efe6"/>
+<path fill="#f4efe6" d="M2.6 -37.4C5.6 -36.6 6.4 -33.6 4.6 -30.6L1.6 -33Z"/>
+<path d="M2 -31.6L7.6 -27L11.8 -33" fill="none" stroke="#f4efe6" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>`;
 // Canaan, the promised land: green hills, a palm and a vine; base at (0,0) on the road's end
-const CANAAN=`<circle cx="-14" cy="-30" r="7" fill="#f3c955" opacity=".9"/>
-<path d="M-50 2Q-38 -22 -20 -12Q-8 -30 14 -6L16 2Z" fill="#6fbf73"/>
-<path d="M-34 2Q-20 -12 -4 -6Q6 -12 16 -2V2Z" fill="#4e9f5a"/>
-<path d="M-36 -2Q-35 -18 -31 -30" fill="none" stroke="#8a5a34" stroke-width="2.4" stroke-linecap="round"/>
-<path d="M-31 -30q-9-3-14 3M-31 -30q-6-7-13-5M-31 -30q2-8 9-8M-31 -30q8-2 12 4M-31 -30q-1 6 -6 9" fill="none" stroke="#3f8a4a" stroke-width="2.6" stroke-linecap="round"/>
-<g fill="#7b4fa0"><circle cx="3" cy="-15" r="2.2"/><circle cx="7.2" cy="-15" r="2.2"/><circle cx="5.1" cy="-11.4" r="2.2"/><circle cx="1" cy="-11.4" r="2.2"/><circle cx="9.2" cy="-11.4" r="2.2"/><circle cx="3" cy="-7.8" r="2.2"/><circle cx="7.2" cy="-7.8" r="2.2"/><circle cx="5.1" cy="-4.2" r="2.2"/></g>
-<path d="M5 -17q1-4 4-5" fill="none" stroke="#3f8a4a" stroke-width="1.6" stroke-linecap="round"/>`;
+const CANAAN=`<circle cx="-12" cy="-22" r="14" fill="var(--gold)" opacity=".12"/><circle cx="-12" cy="-22" r="8" fill="var(--gold)" opacity=".9"/>
+<path d="M-54 2C-42 -18 -26 -16 -16 -8C-6 -24 8 -22 18 -2V2Z" fill="var(--gold)" opacity=".5"/>
+<path d="M-40 2C-28 -10 -10 -10 0 -4C6 -8 12 -6 18 0V2Z" fill="var(--gold)" opacity=".85"/>
+<path d="M-30 -5C-30.5 -15 -32 -24 -35.5 -31" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"/>
+<g fill="var(--gold)"><path d="M-35.5 -31Q-42 -36 -48 -31Q-42 -33 -35.5 -31Z"/><path d="M-35.5 -31Q-40 -40 -46 -40Q-40 -37 -35.5 -31Z"/><path d="M-35.5 -31Q-32 -40 -25 -40Q-31 -37 -35.5 -31Z"/><path d="M-35.5 -31Q-28 -35 -22 -30Q-29 -32 -35.5 -31Z"/></g>`;
 // boy collecting manna, kneeling at the left of the basket, picking up a flake
-const BOY=`<g class="boy" transform="translate(-4 -26) scale(1.3)"><path d="M6 87h44" stroke="#00000014" stroke-width="3" stroke-linecap="round"/>
-<path d="M12 86Q10 76 18 74L30 74Q34 80 32 86Z" fill="#d39a6a"/>
-<path d="M9 86h11" stroke="#8b5a35" stroke-width="3.4" stroke-linecap="round"/>
-<path d="M14 76Q8 62 18 52Q26 47 33 52Q38 58 34 76Z" fill="#4f84bd"/>
-<path d="M12 70Q22 72 35 69" stroke="#2f5d8f" stroke-width="2.4" fill="none"/>
-<path d="M28 56Q38 64 41 80" fill="none" stroke="#4f84bd" stroke-width="5" stroke-linecap="round"/>
-<circle cx="41.5" cy="81.5" r="2.6" fill="#d39a6a"/>
-<ellipse cx="45.5" cy="85.5" rx="3.6" ry="2" fill="#fbf5e3" stroke="#d3bd84" stroke-width=".9"/>
-<circle cx="29" cy="43" r="8" fill="#d39a6a"/>
-<path d="M21 42Q20 33 29 33Q37 33 37 40Q33 37 28 38Q24 39 23 45Z" fill="#4a3020"/>
-<circle cx="33.2" cy="44" r="1" fill="#2a1a10"/>
-<path d="M32 47.5q2 1 3.4-.4" fill="none" stroke="#7a4a2a" stroke-width="1" stroke-linecap="round"/></g>`;
+const BOY=`<g class="boy"><path d="M6 88h50" stroke="#1d3a5c" stroke-width="2" stroke-linecap="round" opacity=".12"/>
+<g fill="#3d5f88"><circle cx="39" cy="44.5" r="6.6"/><path d="M16 71C15.5 61 22 51.5 31.5 50C38 49.4 42.5 53 41.5 59L34 71Z"/>
+<path d="M13 69H34L37 87H8C8 80.5 9.6 74 13 69Z"/></g>
+<path d="M37 56Q44 66 47 81" fill="none" stroke="#3d5f88" stroke-width="4.4" stroke-linecap="round"/>
+<path d="M32.6 41.6C34.6 37.4 41.4 36.4 45 40C41 39.4 36.6 40.2 32.6 41.6Z" fill="#2b4669"/>
+<ellipse cx="51" cy="85.6" rx="4" ry="2.2" fill="#fbf5e3" stroke="#d3bd84" stroke-width=".9"/></g>`;
 // Landmarks of the Exodus along the road; each drawn around its point on the road (0,0)
-const SEA=`<path d="M-32 -2V-24q4-7 8-2t7-1t7 3V-2Z" fill="#3f97d0"/><path d="M32 -2V-24q-4-7-8-2t-7-1t-7 3V-2Z" fill="#3586bd"/>
-<path d="M-30 -18q3-2 6 0t6 0t5 0M-30 -10q3-2 6 0t6 0t5 0M30 -18q-3-2-6 0t-6 0t-5 0M30 -10q-3-2-6 0t-6 0t-5 0" fill="none" stroke="#a9dcf7" stroke-width="1.3" stroke-linecap="round" opacity=".9"/>`
-const SINAI=`<path d="M-38 -6L-8 -52L4 -40L12 -48L40 -6Z" fill="#9a7b62"/><path d="M-8 -52L-1 -41L-12 -30L-20 -24Z" fill="#b8987c"/><path d="M-8 -52L4 -40L12 -48L6 -36L-2 -42Z" fill="#eadfcf" opacity=".85"/>
-<path d="M-26 -58q-2 -8 7 -8q3 -7 12 -4q8 -4 12 3q8 0 7 9Z" fill="#f4f6fa" opacity=".92"/>
-<path d="M-3 -56l-3 8h4l-3 8" fill="none" stroke="#f3c955" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`;
-const CAMP=`<path d="M-30 -6L-18 -28L-6 -6Z" fill="#d8c3a0"/><path d="M-18 -28L-14 -6H-22Z" fill="#8c6a4a"/><path d="M-18 -28v-4" stroke="#8c6a4a" stroke-width="1.6"/>
-<path d="M2 -6L13 -24L24 -6Z" fill="#cdb38c"/><path d="M13 -24L16 -6H10Z" fill="#7c5a3e"/>
-<path d="M27 -5h8" stroke="#7a4f2a" stroke-width="1.6" stroke-linecap="round"/><path d="M28 -6q3-9 6 0z" fill="#e78a3c"/><path d="M29.6 -6q1.4-4 2.8 0z" fill="#f3c955"/>`;
+const SEA=`<g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M-40 -4q3-3 6 0t6 0t6 0" /><path d="M-38 -11q3-3 6 0t6 0t6 0" /><path d="M-36 -18q3-3 6 0t6 0t6 0" /><path d="M-34 -25q3-3 6 0t6 0t6 0" /><path d="M22 -4q3-3 6 0t6 0t6 0" /><path d="M20 -11q3-3 6 0t6 0t6 0" /><path d="M18 -18q3-3 6 0t6 0t6 0" /><path d="M16 -25q3-3 6 0t6 0t6 0" /></g>
+<path d="M-34 -30c0-6 7-8 10-4c-3-1-5 1-4 3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M34 -30c0-6-7-8-10-4c3-1 5 1 4 3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>`;
+const SINAI=`<path d="M-50 0L-16 -48L-9 -41L2 -56L48 0Z" fill="currentColor"/>
+<path d="M2 -56L-4 -40L-9 -41Z" fill="#000" opacity=".15"/>
+<path d="M-14 -56C-18 -56 -19 -61 -15 -62C-14 -66 -9 -67 -7 -64C-5 -68 1 -68 2 -63C6 -63 7 -56 3 -56Z" fill="currentColor" opacity=".8"/>`;
+const CAMP=`<path d="M-34 0L-20 -24L-6 0Z" fill="currentColor"/><path d="M-20 -24L-17 0H-23Z" fill="#000" opacity=".18"/>
+<path d="M-2 0L10 -20L22 0Z" fill="currentColor"/><path d="M10 -20L12.4 0H7.6Z" fill="#000" opacity=".18"/>
+<path d="M24 0L32 -13L40 0Z" fill="currentColor" opacity=".8"/>`;
 // the cloud that leads you (Exodus 13:21): a wide, low, puffy cloud floating just ahead of Moses
-const GUIDE=`<path d="M-22 0q-7 0-7-6.5q0-7 8-7.5q2-9 12-9q8 0 11.5 6.5q3-2.5 7-2.5q8 0 9 8q6 1 6 6q0 5-6 5Z" fill="#ffffff" opacity=".9"/><path d="M-20 0h38" stroke="#dbe7f3" stroke-width="2" stroke-linecap="round" opacity=".8"/>`;
+const GUIDE=`<path d="M-24 0C-30 0 -31 -8 -25 -9C-25 -15 -18 -17 -14 -14C-12 -21 -2 -23 3 -17C6 -20 13 -19 14 -13C20 -13 22 -6 18 0Z" fill="#fff" opacity=".7"/>`;
 const JPATH='M24 196C110 196 120 120 200 120S300 168 380 132 470 52 576 48';
 let jRO=null;
 function pview(){return LS.get('brp.pview','jour')==='map'?'map':'jour'}
@@ -3688,8 +3675,8 @@ function drawJourney(S){
   const y=pt(f),LMS=[[.25,'Red Sea',SEA],[.5,'Mount Sinai',SINAI],[.75,'Camp in the wilderness',CAMP]];
   for(const [q,nm,art] of LMS){const p=pt(q),on=f+1e-9>=q;m+=`<g class="lm${on?' on':''}"><title>${esc(T(nm))} · ${q*100}% · ${esc(fmtS(mday(q)))}</title><g transform="translate(${p.x} ${p.y})">${art}</g></g>`}
   m+=`<g class="fin${f>=.999?' on':''}"><title>${esc(T('Canaan, the promised land'))}</title><g transform="translate(${z.x} ${z.y})">${CANAAN}</g></g>`;
-  // the cloud goes before you, a little ahead and above the road
-  if(f<.95){const c=pt(f+.05);m+=`<g class="guide" transform="translate(${c.x} ${c.y-46})">${GUIDE}</g>`}
+  // the cloud goes before you, above and a little ahead of Moses
+  if(f<.95){const c=pt(f);m+=`<g class="guide" transform="translate(${c.x+30} ${c.y-62})">${GUIDE}</g>`}
   m+=`<g class="you"><title>${esc(T('Moses with his staff: that’s you'))}</title><ellipse class="h" cx="${y.x}" cy="${y.y}" rx="16" ry="5"/><g transform="translate(${y.x} ${y.y+2}) scale(1.2)">${MOSES}</g><text class="tag" x="${y.x}" y="${y.y+(f<.07?-72:32)}" text-anchor="middle">${esc(T('You'))}</text></g>`;
   if(f<.999&&g>.03&&Math.abs(f-g)>.02){const p=pt(g);m+=`<g class="plan"><circle cx="${p.x}" cy="${p.y}" r="10"/><text class="tag" x="${p.x}" y="${p.y+(Math.abs(f-g)<.08?-72:32)}" text-anchor="middle">${esc(T('Target'))}</text></g>`}
   box.querySelector('#jMarks').innerHTML=m;
@@ -4515,7 +4502,7 @@ details.mo>summary .mbar::after{content:"";position:absolute;inset:0;background:
 .pjour .jlane{fill:none;stroke:#ffffff40;stroke-width:1.5;stroke-dasharray:2 9;stroke-linecap:round}
 .pjour .done{fill:none;stroke:var(--gold);stroke-width:12;stroke-linecap:round;transition:stroke-dasharray 1.2s cubic-bezier(.2,.7,.2,1)}
 .pjour .hill{fill:#ffffff0b}
-.pjour .lm{opacity:.5;transition:opacity .6s}.pjour .lm.on{opacity:1}
+.pjour .lm{color:#fff;opacity:.22;transition:opacity .6s,color .6s}.pjour .lm.on{color:var(--gold);opacity:.7}
 .pjour .ms circle{fill:var(--ox);stroke:#ffffff66;stroke-width:2.5}
 .pjour .ms.on circle{fill:var(--gold);stroke:var(--gold)}
 .pjour text{fill:var(--onox);font:500 12.5px Inter,system-ui,sans-serif;paint-order:stroke;stroke:#00000026;stroke-width:3px;stroke-linejoin:round}
