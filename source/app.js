@@ -857,6 +857,41 @@ function renderHero(){
   drawMap();drawJourney(S);
 }
 // ---------- the journey: a winding road from start to finish, with you and the plan on it ----------
+// Moses walking with his staff; feet at (0,0), about 50 tall
+const MOSES=`<g class="moses"><ellipse cx="0" cy="0" rx="13" ry="3.2" fill="#00000038"/>
+<path d="M12 2L13 -46" stroke="#7a4f2a" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M13 -46q1-7-4.5-7.5q-4.5 0-4.5 4.5" fill="none" stroke="#7a4f2a" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M-4 -1.5h5M3 -1.5h5" stroke="#5a3a22" stroke-width="3" stroke-linecap="round"/>
+<path d="M-8 -1L-6 -27Q0 -31 6 -27L9 -1Z" fill="#c98a4b"/>
+<path d="M-8 -1L-6 -27Q-3 -29.5 0 -29.5L-2 -1Z" fill="#8c5a34"/>
+<path d="M-6.5 -16L7.5 -15.5" stroke="#e0ad2a" stroke-width="2"/>
+<path d="M3 -24Q8 -20 12 -19" fill="none" stroke="#c98a4b" stroke-width="4.2" stroke-linecap="round"/>
+<circle cx="12.4" cy="-19" r="2.3" fill="#d9a273"/>
+<circle cx="0.5" cy="-34" r="5.6" fill="#d9a273"/>
+<path d="M-4.5 -32Q-3 -21 1 -21Q5.5 -22 6 -32Q3.5 -30 1 -30.2Q-2 -30 -4.5 -32Z" fill="#eeeae2"/><circle cx="3.2" cy="-34.6" r=".95" fill="#3a2414"/><path d="M1.4 -36.6h3" stroke="#eeeae2" stroke-width="1"/>
+<path d="M-6.8 -31.5Q-7.5 -41.5 0.5 -41.5Q8.5 -41.5 7.6 -33L6.4 -34.5Q5.2 -38.3 0.5 -38.3Q-4.5 -38.3 -4.8 -34L-6 -24Z" fill="#f2ead8"/>
+<path d="M-5.8 -37.6Q0.5 -40.6 7 -37.4" fill="none" stroke="#8c5a34" stroke-width="1.4"/></g>`;
+// Canaan, the promised land: green hills, a palm and a vine; base at (0,0) on the road's end
+const CANAAN=`<circle cx="-14" cy="-30" r="7" fill="#f3c955" opacity=".9"/>
+<path d="M-50 2Q-38 -22 -20 -12Q-8 -30 14 -6L16 2Z" fill="#6fbf73"/>
+<path d="M-34 2Q-20 -12 -4 -6Q6 -12 16 -2V2Z" fill="#4e9f5a"/>
+<path d="M-36 -2Q-35 -18 -31 -30" fill="none" stroke="#8a5a34" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M-31 -30q-9-3-14 3M-31 -30q-6-7-13-5M-31 -30q2-8 9-8M-31 -30q8-2 12 4M-31 -30q-1 6 -6 9" fill="none" stroke="#3f8a4a" stroke-width="2.6" stroke-linecap="round"/>
+<g fill="#7b4fa0"><circle cx="3" cy="-15" r="2.2"/><circle cx="7.2" cy="-15" r="2.2"/><circle cx="5.1" cy="-11.4" r="2.2"/><circle cx="1" cy="-11.4" r="2.2"/><circle cx="9.2" cy="-11.4" r="2.2"/><circle cx="3" cy="-7.8" r="2.2"/><circle cx="7.2" cy="-7.8" r="2.2"/><circle cx="5.1" cy="-4.2" r="2.2"/></g>
+<path d="M5 -17q1-4 4-5" fill="none" stroke="#3f8a4a" stroke-width="1.6" stroke-linecap="round"/>`;
+// boy collecting manna, kneeling at the left of the basket, picking up a flake
+const BOY=`<g class="boy" transform="translate(-4 -26) scale(1.3)"><path d="M6 87h44" stroke="#00000014" stroke-width="3" stroke-linecap="round"/>
+<path d="M12 86Q10 76 18 74L30 74Q34 80 32 86Z" fill="#d39a6a"/>
+<path d="M9 86h11" stroke="#8b5a35" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M14 76Q8 62 18 52Q26 47 33 52Q38 58 34 76Z" fill="#4f84bd"/>
+<path d="M12 70Q22 72 35 69" stroke="#2f5d8f" stroke-width="2.4" fill="none"/>
+<path d="M28 56Q38 64 41 80" fill="none" stroke="#4f84bd" stroke-width="5" stroke-linecap="round"/>
+<circle cx="41.5" cy="81.5" r="2.6" fill="#d39a6a"/>
+<ellipse cx="45.5" cy="85.5" rx="3.6" ry="2" fill="#fbf5e3" stroke="#d3bd84" stroke-width=".9"/>
+<circle cx="29" cy="43" r="8" fill="#d39a6a"/>
+<path d="M21 42Q20 33 29 33Q37 33 37 40Q33 37 28 38Q24 39 23 45Z" fill="#4a3020"/>
+<circle cx="33.2" cy="44" r="1" fill="#2a1a10"/>
+<path d="M32 47.5q2 1 3.4-.4" fill="none" stroke="#7a4a2a" stroke-width="1" stroke-linecap="round"/></g>`;
 const JPATH='M24 196C110 196 120 120 200 120S300 168 380 132 470 52 576 48';
 let jRO=null;
 function pview(){return LS.get('brp.pview','jour')==='map'?'map':'jour'}
@@ -874,10 +909,13 @@ function drawJourney(S){
   const path=box.querySelector('.road'),L=path.getTotalLength(),pt=q=>{const p=path.getPointAtLength(L*Math.max(0,Math.min(1,q)));return {x:p.x*sx,y:p.y}};
   let m='';const a=pt(0),z=pt(1);
   m+=`<text x="${a.x}" y="${a.y+30}" text-anchor="start" class="p">${esc(T('Start'))}</text>`;
-  for(const q of [.25,.5,.75]){const p=pt(q),on=f+1e-9>=q;m+=`<g class="ms${on?' on':''}"><circle cx="${p.x}" cy="${p.y}" r="8"/><text x="${p.x}" y="${p.y-34}" text-anchor="middle">${esc(fmtS(mday(q)))}</text><text class="p" x="${p.x}" y="${p.y-17}" text-anchor="middle">${q*100}%</text></g>`}
-  m+=`<g class="ms${f>=.999?' on':''}"><path d="M${z.x-2} ${z.y}V${z.y-30}" stroke="#fff" stroke-width="2.5"/><path d="M${z.x-1} ${z.y-30}h16l-4 6 4 6h-16z" fill="var(--gold)"/><text class="p" x="${z.x+4}" y="${z.y+28}" text-anchor="end">${esc(T('Finish'))}</text></g>`;
-  if(f<.999&&g>.03&&Math.abs(f-g)>.02){const p=pt(g);m+=`<g class="plan"><circle cx="${p.x}" cy="${p.y}" r="10"/><text class="tag" x="${p.x}" y="${p.y+(Math.abs(f-g)<.08?-20:32)}" text-anchor="middle">${esc(T('Target'))}</text></g>`}
-  const y=pt(f);m+=`<g class="you"><circle class="h" cx="${y.x}" cy="${y.y}" r="12"/><circle class="o" cx="${y.x}" cy="${y.y}" r="9"/><text class="tag" x="${y.x}" y="${y.y+(f<.07?-20:32)}" text-anchor="middle">${esc(T('You'))}</text></g>`;
+  // milestone dots, then Moses on top of them, then the dates on top of him (lifted when he stands close by)
+  const y=pt(f),MS=[.25,.5,.75].map(q=>({q,p:pt(q),on:f+1e-9>=q}));
+  for(const {p,on} of MS)m+=`<g class="ms${on?' on':''}"><circle cx="${p.x}" cy="${p.y}" r="8"/></g>`;
+  m+=`<g class="you"><title>${esc(T('Moses with his staff: that’s you'))}</title><ellipse class="h" cx="${y.x}" cy="${y.y}" rx="16" ry="5"/><g transform="translate(${y.x} ${y.y+2}) scale(1.2)">${MOSES}</g><text class="tag" x="${y.x}" y="${y.y+(f<.07?-72:32)}" text-anchor="middle">${esc(T('You'))}</text></g>`;
+  for(const {q,p,on} of MS){const up=Math.abs(p.x-y.x)<46&&f<.999?44:0;m+=`<g class="ms${on?' on':''}"><text x="${p.x}" y="${p.y-34-up}" text-anchor="middle">${esc(fmtS(mday(q)))}</text><text class="p" x="${p.x}" y="${p.y-17-up}" text-anchor="middle">${q*100}%</text></g>`}
+  m+=`<g class="fin${f>=.999?' on':''}"><title>${esc(T('Canaan, the promised land'))}</title><g transform="translate(${z.x} ${z.y})">${CANAAN}</g><text class="p" x="${z.x+4}" y="${z.y+28}" text-anchor="end">${esc(T('Finish'))}</text></g>`;
+  if(f<.999&&g>.03&&Math.abs(f-g)>.02){const p=pt(g);m+=`<g class="plan"><circle cx="${p.x}" cy="${p.y}" r="10"/><text class="tag" x="${p.x}" y="${p.y+(Math.abs(f-g)<.08?-72:32)}" text-anchor="middle">${esc(T('Target'))}</text></g>`}
   box.querySelector('#jMarks').innerHTML=m;
   if(!still)requestAnimationFrame(()=>requestAnimationFrame(()=>{const d=$('jDone');if(d)d.style.strokeDasharray=`${(f*100).toFixed(2)} 100`}));
 }
@@ -910,13 +948,13 @@ function lampCalc(p=plan){
   return {cur,best,kind,t}
 }
 const LAMP_MS=[[7,'A week of daily manna! Keep gathering.'],[30,'30 days! “Give us this day our daily bread.”'],[100,'100 days of manna. He gives faithfully every morning.'],[365,'A whole year of days in the Word!']];
-// the streak picture: a basket that fills with manna as the streak grows; an empty basket with flakes on the ground when it's 0
+// the streak picture: a boy gathering manna into a basket that fills with manna as the streak grows; an empty basket with flakes on the ground when it's 0
 function lampSvg(n){const lv=n<=0?0:n<3?1:n<7?2:n<14?3:n<30?4:5,cnt=[0,3,6,10,15,21][lv];let w='',k=0;
-  for(let r=0;r<6&&k<cnt;r++){const c=6-r;for(let i=0;i<c&&k<cnt;i++,k++)w+=`<ellipse cx="${60+(i-(c-1)/2)*14}" cy="${55-r*6.5}" rx="7.6" ry="4" fill="#fbf5e3" stroke="#d3bd84" stroke-width="1.1"/>`}
-  const flakes=lv?'':[[8,84],[20,88],[102,86],[113,81],[90,89]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="3.4" ry="1.9" fill="#fbf5e3" stroke="#d3bd84" stroke-width=".9"/>`).join('');
-  return `<svg viewBox="0 0 120 92" aria-hidden="true">${flakes}${w}
+  for(let r=0;r<6&&k<cnt;r++){const c=6-r;for(let i=0;i<c&&k<cnt;i++,k++)w+=`<ellipse class="mn" cx="${60+(i-(c-1)/2)*14}" cy="${55-r*6.5}" rx="7.6" ry="4" fill="#fbf5e3" stroke="#d3bd84" stroke-width="1.1"/>`}
+  const flakes=lv?'':[[66,89],[132,86],[142,82],[147,90]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="3.4" ry="1.9" fill="#fbf5e3" stroke="#d3bd84" stroke-width=".9"/>`).join('');
+  return `<svg viewBox="0 0 150 94" aria-hidden="true">${flakes}<g transform="translate(42 7) scale(.9)">${w}
   <path d="M14 58h92l-10 30H24z" fill="#c9a77c"/><path d="M14 58h92" stroke="#a9875c" stroke-width="4.5" stroke-linecap="round"/>
-  <path d="M19 68h82M22 78h76" stroke="#a9875c" stroke-width="1.5" opacity=".7"/><path d="M36 60l-3 27M50 60l-1 27M64 60l1 27M78 60l3 27M92 60l-1 6" stroke="#a9875c" stroke-width="1.2" opacity=".5"/></svg>`}
+  <path d="M19 68h82M22 78h76" stroke="#a9875c" stroke-width="1.5" opacity=".7"/><path d="M36 60l-3 27M50 60l-1 27M64 60l1 27M78 60l3 27M92 60l-1 6" stroke="#a9875c" stroke-width="1.2" opacity=".5"/></g>${BOY}</svg>`}
 function lampHtml(){
   const L=lampCalc(),t=L.t;let wk='';
   // one slot for each reading day in a week (5 on a Mon–Fri plan), the latest ending today; days off are left out

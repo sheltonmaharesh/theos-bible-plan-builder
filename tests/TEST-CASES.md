@@ -515,7 +515,7 @@ All browser tests run on a fixed date (Monday 2 March 2026), never touch the rea
 | VR-05 | The site has a tab icon, phone icon and web app manifest, all served | Computer + phone |
 | VR-06 | Each reading order (Bible order, chronological, daily mix, M’Cheyne) shows its own small picture | Computer + phone |
 | VR-07 | The Bible map shows all 66 books, marks those outside the plan, the book being read, and finished books | Computer + phone |
-| VR-08 | The journey view shows your marker, the 25/50/75% milestones and the finish; switching to Books is remembered after a reload | Computer + phone |
+| VR-08 | The journey view shows you as Moses with his staff, the 25/50/75% milestones and Canaan (the promised land) at the finish; switching to Books is remembered after a reload | Computer + phone |
 
 ## Reading streak (Daily manna)
 `tests/streak.spec.mjs` · the streak on Today, the top "reading streak" figure and the streak shared with groups/partners use one count
@@ -528,7 +528,7 @@ All browser tests run on a fixed date (Monday 2 March 2026), never touch the rea
 | ST-04 | A skipped day starts the streak again (strict); the best streak shows only when higher than the current one | Computer + phone |
 | ST-05 | "Restart from today" moves the readings but doesn't save the streak | Computer + phone |
 | ST-06 | Several readings on one day count as one day | Computer + phone |
-| ST-07 | The basket is empty at 0 and fills with manna as the streak grows | Computer + phone |
+| ST-07 | A boy gathers manna; the basket is empty at 0 and fills as the streak grows | Computer + phone |
 
 ## Live site (only on request)
 `tests/live.spec.mjs` · read-only, runs only with `npm run test:live` (sets `LIVE_URL=https://theorabible.com`)
