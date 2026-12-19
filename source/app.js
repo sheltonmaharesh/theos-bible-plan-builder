@@ -1021,7 +1021,7 @@ function monthHead(k,its){
   return `<h3>${MONL[k%12]} ${Math.floor(k/12)}</h3><span class="mcount">${dn} of ${ps.length} days read</span><span class="mbar" style="--n:${Math.max(1,ps.length)}" data-st="${pc>=100?'done':k===monthKey(T0())?'now':pc>0?'part':''}"><i style="width:${pc}%"></i></span><span class="mpct">${pc}%</span>`;
 }
 function renderList(){
-  if($('view').value==='cal'){track('calendar');$('list').hidden=true;$('calBox').hidden=false;renderCal();return}
+  if($('view').value==='cal'){$('list').hidden=true;$('calBox').hidden=false;renderCal();return}
   $('list').hidden=false;$('calBox').hidden=true;
   const items=listItems(),groups=new Map(),t=T0();
   for(const it of items){const k=monthKey(it.d);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(it)}
@@ -1037,7 +1037,9 @@ function renderCal(){
   const y=Math.floor(calM/12),m=calM%12,first=dnOf(y,m,1),lastD=dnOf(m===11?y+1:y,(m+1)%12,1)-1;
   const byD=new Map();P.forEach((p,i)=>{if(!byD.has(p.d))byD.set(p.d,[]);byD.get(p.d).push(i)});
   const sk=new Set(plan.skipped);
-  let h=`<div class="calnav"><button class="btn" id="calPrev" aria-label="Previous month">‹</button><h3>${MONL[m]} ${y}</h3><button class="btn" id="calNext" aria-label="Next month">›</button></div><div class="cal">`+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="h">${d}</div>`).join('');
+  const mp=P.filter(p=>monthKey(p.d)===calM),mdn=mp.filter(done).length,mpc=mp.length?Math.round(mdn/mp.length*100):0;
+  const bar=mp.length?`<div class="calprog"><span class="mcount">${mdn} of ${mp.length} days read</span><span class="mbar" style="--n:${mp.length}" data-st="${mpc>=100?'done':calM===monthKey(t)?'now':mpc>0?'part':''}"><i style="width:${mpc}%"></i></span><span class="mpct">${mpc}%</span></div>`:'';
+  let h=`<div class="calnav"><button class="btn" id="calPrev" aria-label="Previous month">‹</button><h3>${MONL[m]} ${y}</h3><button class="btn" id="calNext" aria-label="Next month">›</button></div>${bar}<div class="cal">`+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="h">${d}</div>`).join('');
   const lead=(dow(first)+6)%7;
   for(let i=0;i<lead;i++)h+='<div class="c out"></div>';
   for(let d=first;d<=lastD;d++){
@@ -1480,7 +1482,7 @@ function bind(){
       case 'restartBtn':restartToday();break;
       case 'todayDone':{const pis=String(b.dataset.pis||'').split(',').filter(Boolean).map(Number);for(const pi of pis){const p=plan.portions[pi];if(p)p.r.forEach((r,ri)=>{if(!p.x[ri])tick(pi,ri,true)})}break}
       case 'spreadBtn':spreadOut();break;
-      case 'showOpen':$('filter').value='open';$('view').value='list';renderList();$('list').scrollIntoView({behavior:'smooth'});break;
+      case 'showOpen':$('filter').value='open';$('view').value='list';LS.set('brp.view','list');renderList();$('list').scrollIntoView({behavior:'smooth'});break;
       case 'calPrev':calM--;renderCal();break;
       case 'calNext':calM++;renderCal();break;
       case 'copyBtn':track('export_plan');try{navigator.clipboard.writeText(planText()).then(()=>toast('Plan copied. Paste it into a sheet or a note.'),()=>toast('Copying was blocked here.'))}catch(_){toast('Copying was blocked here.')}break;
@@ -1559,6 +1561,7 @@ function bind(){
         break;
     }
   });
+  {const v=LS.get('brp.view','cal');$('view').value=v==='list'?'list':'cal'}
   document.addEventListener('change',e=>{
     const el=e.target;trackSetting(el);
     if(el.dataset.p!=null){tick(+el.dataset.p,+el.dataset.r,el.checked);return}
@@ -1580,7 +1583,8 @@ function bind(){
             case 'buildPick':if(plan){if(el.value==='auto')delete plan.build;else plan.build=el.value;persist(plan);renderBuild()}break;
             case 'switchPlan':if(el.value&&plans[el.value]){cur=el.value;saveLocal();navSel='today';show('plan');window.scrollTo(0,0);toast('Switched to '+plans[cur].name)}break;
             case 'planSel':if(el.value){cur=el.value;saveLocal();show()}break;
-      case 'view':case 'filter':renderList();break;
+      case 'view':if(el.value==='cal')track('calendar');LS.set('brp.view',el.value);renderList();break;
+      case 'filter':renderList();break;
     }
   });
   $('acctMenu').addEventListener('keydown',amKeys);$('moreMenu').addEventListener('keydown',mmKeys);

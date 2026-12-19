@@ -22,6 +22,8 @@ export const test = base.extend({
       if (!localStorage.getItem('brp.lang')) localStorage.setItem('brp.lang', JSON.stringify(l));
       // the "Support it" pop-up must not cover what a test is doing
       localStorage.setItem('brp.giveNever', '1');
+      // most tests were written for the List view; the Calendar default has its own tests (K-06)
+      if (!localStorage.getItem('brp.view') && !sessionStorage.getItem('calDefault')) localStorage.setItem('brp.view', JSON.stringify('list'));
     }, lang);
     await use(page);
     expect(errors, `JavaScript errors on the page in "${testInfo.title}"`).toEqual([]);
@@ -88,6 +90,7 @@ export async function newDevice(browser, testInfo, lang = 'en') {
   await page.addInitScript((l) => {
     if (!localStorage.getItem('brp.lang')) localStorage.setItem('brp.lang', JSON.stringify(l));
     localStorage.setItem('brp.giveNever', '1');
+    if (!localStorage.getItem('brp.view')) localStorage.setItem('brp.view', JSON.stringify('list'));
   }, lang);
   return { page, ctx, done: async () => { await ctx.close(); expect(errors, 'JavaScript errors on the second device').toEqual([]); } };
 }
